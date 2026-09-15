@@ -20,6 +20,10 @@ namespace ErccDev.Foundation.Input.Gamepad
         public InputActionReference leftShoulder;
         public InputActionReference rightShoulder;
 
+        [Header("Menu Buttons (Button actions)")]
+        public InputActionReference startButton;
+        public InputActionReference selectButton;
+
         [Header("Triggers (float actions)")]
         public InputActionReference leftTrigger;
         public InputActionReference rightTrigger;

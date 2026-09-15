@@ -138,6 +138,21 @@ public class GamepadInputSystemTests
         Assert.AreEqual(1, count, "Holding a button should not re-raise ButtonPressed.");
     }
 
+    [Test]
+    public void MenuButtons_StartAndSelect_TrackIndependently()
+    {
+        InvokeSetButton(GamepadButton.Start, true);
+
+        Assert.IsTrue(_system.IsPressed(GamepadButton.Start));
+        Assert.IsFalse(_system.IsPressed(GamepadButton.Select), "Start should not imply Select.");
+
+        InvokeSetButton(GamepadButton.Select, true);
+        InvokeSetButton(GamepadButton.Start, false);
+
+        Assert.IsFalse(_system.IsPressed(GamepadButton.Start));
+        Assert.IsTrue(_system.IsPressed(GamepadButton.Select));
+    }
+
     // ---------- helpers ----------
 
     void SetRawMove(Vector2 value) => SetPrivate(_system, "_rawMove", value);

@@ -91,6 +91,9 @@ namespace ErccDev.Foundation.Input.Gamepad
             BindButton(config.leftShoulder,  GamepadButton.LeftShoulder);
             BindButton(config.rightShoulder, GamepadButton.RightShoulder);
 
+            BindButton(config.startButton,   GamepadButton.Start);
+            BindButton(config.selectButton,  GamepadButton.Select);
+
             Bind(config.leftTrigger,  performed: OnLeftTrigger,  canceled: OnLeftTrigger);
             Bind(config.rightTrigger, performed: OnRightTrigger, canceled: OnRightTrigger);
 
