@@ -156,7 +156,7 @@ namespace ErccDev.Foundation.Input.Touch
         void OnPressStarted(InputAction.CallbackContext ctx)
         {
             _isPressing = true;
-            _pointerPosition = ReadPointer();
+            _pointerPosition = ReadPressPosition(ctx);
             _startPosition = _pointerPosition;
             _currentXState = AxisState.Center;
             _currentYState = AxisState.Center;
@@ -172,7 +172,7 @@ namespace ErccDev.Foundation.Input.Touch
             if (!_isPressing)
                 return;
 
-            _pointerPosition = ReadPointer();
+            _pointerPosition = ReadPressPosition(ctx);
             _isPressing = false;
 
             if (_currentXState != AxisState.Center)
@@ -256,6 +256,19 @@ namespace ErccDev.Foundation.Input.Touch
             if (steer < 0f) return AxisState.Negative;
             if (steer > 0f) return AxisState.Positive;
             return AxisState.Center;
+        }
+
+        /// <summary>
+        /// Reads the position from the pointer that raised the press. The position action may not have
+        /// processed the same event yet, so its value can be stale (origin on the first touch, the
+        /// previous lift point after that). Falls back to the position action for non-pointer devices.
+        /// </summary>
+        Vector2 ReadPressPosition(InputAction.CallbackContext ctx)
+        {
+            if (ctx.control?.device is Pointer pointer)
+                return pointer.position.ReadValue();
+
+            return ReadPointer();
         }
 
         Vector2 ReadPointer()

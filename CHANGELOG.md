@@ -1,3 +1,6 @@
+## [1.3.1] - 29 September 2026
+	- Fixed SteeringTouchInputSystem anchoring a touch at a stale position (screen origin on the first touch, the previous lift point after that): press/release now read the position from the pointer device that raised the press instead of the position action, which may not have processed the same event yet. Works for any Pointer binding (Touchscreen, Mouse, Pen); mouse behaviour is unchanged
+	- Added InputTestFixture-driven PlayMode tests (SteeringTouchPressPositionTests) covering first touch, a second touch at a new point, and mouse press
 ## [1.3.0] - 12 August 2026
 	- Added Gamepad input (Input/Gamepad): controller reader built on the New Input System, a drop-in InputModule<GamepadInputConfig> sibling to the touch/swipe/pinch systems
 	- Segregated contracts by concern: IGamepadSticksInput (Move/Look with radial dead zone + IsConnected), IGamepadButtonsInput (position-based face/shoulder buttons, ButtonPressed/Released + IsPressed), IGamepadTriggersInput (analog LeftTrigger/RightTrigger 0..1 + held flags), IGamepadDpadInput (directional events + IsUp/Down/Left/Right)
