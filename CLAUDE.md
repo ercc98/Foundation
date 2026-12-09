@@ -57,6 +57,6 @@ Distributed via UPM git URL: `https://github.com/ercc98/Foundation.git`.
 
 ## Working in this repo
 - Unity project root is one level up (`ErccDevCorePackage`); this `Foundation` folder is the package under `Assets/`.
-- A `unity-mcp` MCP server is available for driving the Unity editor directly when connected.
+- Drive the Unity editor (compile, run tests, execute C#) via the `unity:unity-cli` skill (Unity CLI), not an MCP server.
 - When adding a feature, add a matching PlayMode test under `Tests/PlayMode/<Module>/`.
 - Versioning: bump `package.json` `version` and update `CHANGELOG.md` on release (keep them in sync).
