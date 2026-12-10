@@ -9,8 +9,12 @@ input=$(cat)
 # Only a real `gh pr create` command counts, not text that merely mentions it
 # (commit message, grep, echo). Needs jq; without it, fall back to a substring match.
 if command -v jq >/dev/null 2>&1; then
-  cmd=$(echo "$input" | jq -r '.tool_input.command // empty' 2>/dev/null | sed -E "s/\"[^\"]*\"//g; s/'[^']*'//g")
-  echo "$cmd" | grep -qE '(^|[;&|])[[:space:]]*(env[[:space:]]+)?gh[[:space:]]+pr[[:space:]]+create([[:space:]]|$)' || exit 0
+  raw=$(echo "$input" | jq -r '.tool_input.command // empty' 2>/dev/null)
+  # Quoted text is ignored, except the script of `bash -c '...'` / `sh -c "..."`.
+  inner=$(echo "$raw" | grep -oE "(bash|sh|zsh)[[:space:]]+-c[[:space:]]+(\"[^\"]*\"|'[^']*')" | sed -E 's/^[a-z]+[[:space:]]+-c[[:space:]]+.//; s/.$//')
+  cmd=$(echo "$raw" | sed -E "s/\"[^\"]*\"//g; s/'[^']*'//g"; echo "$inner")
+  # Global gh flags (`-R owner/repo`, `--repo x`) may sit between `gh` and `pr`.
+  echo "$cmd" | grep -qE '(^|[;&|(`])[[:space:]]*(env[[:space:]]+)?gh[[:space:]]+(-[^[:space:]]+[[:space:]]+([^-[:space:]][^[:space:]]*[[:space:]]+)?)*pr[[:space:]]+create([[:space:]]|$)' || exit 0
 else
   echo "$input" | grep -qE 'gh[[:space:]]+pr[[:space:]]+create' || exit 0
 fi
