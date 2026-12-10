@@ -1,0 +1,56 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "grep -qiE '\"(file_path|notebook_path)\"[[:space:]]*:[[:space:]]*\"[^\"]*\\.meta\"' && { echo 'Blocked: .meta files are managed by Unity (GUIDs). Change the asset through the Unity Editor instead.' >&2; exit 2; }; exit 0",
+            "statusMessage": "Checking for .meta edits..."
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-git.sh\"",
+            "statusMessage": "Checking git command..."
+          },
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-unity-files.sh\"",
+            "statusMessage": "Checking Unity files..."
+          },
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-version-changelog.sh\"",
+            "statusMessage": "Checking version and changelog..."
+          },
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/verify-before-pr.sh\"",
+            "statusMessage": "Checking tests before PR..."
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "Bash(unity status)",
+      "Bash(unity status *)",
+      "Bash(unity command test status)",
+      "Bash(unity command test status *)",
+      "Bash(unity command test run)",
+      "Bash(unity command test run *)"
+    ]
+  }
+}
