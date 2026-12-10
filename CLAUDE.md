@@ -3,7 +3,8 @@
 ## Purpose
 A reusable Unity package of "solid base" scripts the author drops into **new game projects to save time**.
 The goal is a library of classes commonly needed across games (events, audio, input, saving, pooling,
-scene loading, tutorials, cameras, etc.) so each new project starts from a tested foundation instead of scratch.
+scene loading, tutorials, cameras, etc.) so each new project starts from a tested foundation instead of scratch. Favor general, reusable, drop-in
+designs over game-specific logic.
 
 Package: `com.erccdev.foundation` · Unity `6000.2` · depends on Addressables, InputSystem &
 Cinemachine (all declared in `package.json`). Assembly: `ErccDev.Foundation`, root namespace `ErccDev.Foundation`.
@@ -11,18 +12,11 @@ Distributed via UPM git URL: `https://github.com/ercc98/Foundation.git`.
 
 ## Layout
 - `Runtime/` — the library, organized by module. Each file's namespace is `ErccDev.Foundation.<Module>...`.
-  - `Core/` — `Events` (EventBus), `Factories`, `Pooling`, `Save`, `Pause`, `Input`, `Tutorial`,
-    `Gameplay` (session controller), `Animations`, `Achievements` (+ shared `Reward` assets),
-    `Collection` (compendium/album, driven by an authored `CollectionCatalog` SO — the single source
-    of truth the manager and any game-side UI share), `Notifications` (in-game toast queue for unlocks).
-  - `Audio/` — `AudioManagerBase` + `IAudioService`, ScriptableObject sound groups/entries/categories.
-  - `Input/` — touch & swipe systems (`SwipeInputSystem`, `SteeringTouchInputSystem` — 2-axis steering
-    via `IHorizontalTouchInput`/`IVerticalTouchInput`; `PinchInputSystem` — two-finger pinch via
-    `IPinchInput`, reports fingers moving closer/apart and exposes `Scale`/`DeltaPixels` for zoom mapping).
-  - `Loader/` — scene loading (`SceneLoader` / `ISceneLoader`).
-  - `Cameras/` — `CameraShakerBase` + shake profiles.
-  - `Rendering/` — `BillboardSpriteRenderer`.
-  - `Data/`, `Services/`, `Bootstrap/` — profile/settings data, data service base, splash controller.
+  - `Core/` — Events (EventBus), Factories, Pooling, Save, Pause, Input, Tutorial, Gameplay, Animations,
+    Achievements (+ shared `Reward` assets), Collection (driven by an authored `CollectionCatalog` SO — the
+    single source of truth for the manager and any game-side UI), Notifications.
+  - `Audio/`, `Input/` (gamepad, swipe, steering, pinch), `Loader/`, `Cameras/`, `Rendering/`,
+    `Data/`, `Services/`, `Bootstrap/` — explore the folder for the contracts.
 - `Tests/PlayMode/` — PlayMode tests mirroring the Runtime folder structure
   (`ErccDev.Foundation.Tests.asmdef`).
 
@@ -56,7 +50,13 @@ Distributed via UPM git URL: `https://github.com/ercc98/Foundation.git`.
 - Namespaces follow folder path under `ErccDev.Foundation`.
 
 ## Working in this repo
-- Unity project root is one level up (`ErccDevCorePackage`); this `Foundation` folder is the package under `Assets/`.
+- Unity project root is two levels up (`ErccDevCorePackage`); this `Foundation` folder is the package under `Assets/`.
 - Drive the Unity editor (compile, run tests, execute C#) via the `unity:unity-cli` skill (Unity CLI), not an MCP server.
-- When adding a feature, add a matching PlayMode test under `Tests/PlayMode/<Module>/`.
-- Versioning: bump `package.json` `version` and update `CHANGELOG.md` on release (keep them in sync).
+- Run the PlayMode tests with the Editor open: `unity command test run --mode playmode --async-tests true`, then poll `unity command test status` until done.
+- Requires the `unity` CLI on the PATH and the Unity Editor open on the host project (`ErccDevCorePackage`); the CLI cannot run tests without it.
+- When adding a feature, add a matching PlayMode test under `Tests/PlayMode/<Module>/`;
+  use `Tests/PlayMode/Input/` as the model for structure and style.
+- Versioning: keep `package.json` `version` and `CHANGELOG.md` in sync on release (a hook reminds you when opening a PR).
+- For Input System, Cinemachine and Addressables, check the docs for the version in `package.json` (context7 MCP if available) before writing code; don't rely on memory.
+- Whenever a new dependency is added to `package.json`, add it to the list above so it is also looked up via context7.
+- **Compatibility**: no breaking API changes in 1.x (until 2.0); prefer additive changes. Supports Unity 6000.2 and newer only.
