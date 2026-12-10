@@ -2,7 +2,6 @@
 name: side-session
 description: Start a separate Claude Code session for a task, with a short self-contained brief. Only runs when the user types /side-session <task>. Also available as /nueva-sesion.
 argument-hint: <task for the new session> [fork]
-disable-model-invocation: true
 ---
 
 The user wants the task below handled in its own session, without carrying this conversation's weight.

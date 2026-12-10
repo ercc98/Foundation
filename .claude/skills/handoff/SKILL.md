@@ -2,7 +2,6 @@
 name: handoff
 description: Write a short handoff file so a new session can continue this work without inheriting the whole conversation. Only runs when the user types /handoff. Also available as /traspaso.
 argument-hint: [output path]
-disable-model-invocation: true
 ---
 
 Write a handoff note for the current work, so a fresh session can continue from it.

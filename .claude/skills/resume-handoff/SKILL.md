@@ -2,7 +2,6 @@
 name: resume-handoff
 description: Resume work in a new session from a handoff file written by /handoff or /traspaso. Only runs when the user types /resume-handoff. Also available as /retomar.
 argument-hint: [handoff path]
-disable-model-invocation: true
 ---
 
 Resume the work described in a handoff note.

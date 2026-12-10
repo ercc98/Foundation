@@ -1,7 +1,6 @@
 ---
 name: release
 description: Prepare a Foundation release - bump package.json version and write the matching CHANGELOG.md entry. Only runs when the user types /release. Also available as /lanzamiento.
-disable-model-invocation: true
 ---
 
 # Release

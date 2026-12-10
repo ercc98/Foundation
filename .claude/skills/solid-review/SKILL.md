@@ -2,7 +2,6 @@
 name: solid-review
 description: Review the current changes against Foundation's SOLID principles and conventions using the solid-reviewer subagent. Only runs when the user types /solid-review. Also available as /revisar-solid.
 argument-hint: [branch, path or focus]
-disable-model-invocation: true
 ---
 
 Review the current changes with the `solid-reviewer` subagent.
