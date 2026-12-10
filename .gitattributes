@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Hook scripts run under bash: keep LF endings even with autocrlf on Windows
+.claude/hooks/*.sh text eol=lf
