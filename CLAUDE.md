@@ -56,7 +56,7 @@ Distributed via UPM git URL: `https://github.com/ercc98/Foundation.git`.
 - Requires the `unity` CLI on the PATH and the Unity Editor open on the host project (`ErccDevCorePackage`); the CLI cannot run tests without it.
 - When adding a feature, add a matching PlayMode test under `Tests/PlayMode/<Module>/`;
   use `Tests/PlayMode/Input/` as the model for structure and style.
-- Versioning: keep `package.json` `version` and `CHANGELOG.md` in sync on release (a hook reminds you when opening a PR).
+- Versioning: keep `package.json` `version` and `CHANGELOG.md` in sync on release (a hook blocks `gh pr create` when they differ).
 - For Input System, Cinemachine and Addressables, check the docs for the version in `package.json` (context7 MCP if available) before writing code; don't rely on memory.
 - Whenever a new dependency is added to `package.json`, add it to the list above so it is also looked up via context7.
 - **Compatibility**: no breaking API changes in 1.x (until 2.0); prefer additive changes. Supports Unity 6000.2 and newer only.

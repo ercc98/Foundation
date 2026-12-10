@@ -2,6 +2,7 @@
 name: audit-tests
 description: Audit which Foundation modules lack PlayMode tests and propose test cases. Read-only; returns a short table. Use when asked about test coverage of the package. Also available as /auditar-tests.
 context: fork
+agent: Explore
 ---
 
 # Audit PlayMode test coverage (read-only)
