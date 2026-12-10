@@ -12,5 +12,6 @@ echo "$input" | grep -qE 'git[[:space:]]+push[^|;&]*[[:space:]](--force|-f)([^[:
 echo "$input" | grep -qE 'git[[:space:]]+reset[^|;&]*[[:space:]]--hard([^[:alnum:]-]|$)'          && block "git reset --hard"
 echo "$input" | grep -qE 'git[[:space:]]+clean[^|;&]*[[:space:]](--force|-[a-zA-Z]*f)'            && block "git clean -f"
 echo "$input" | grep -qE 'git[[:space:]]+branch[^|;&]*[[:space:]]-D([^[:alnum:]-]|$)'             && block "git branch -D"
+echo "$input" | grep -qE 'git[[:space:]]+(checkout|switch)[^|;&]*[[:space:]](--force|--discard-changes|-[a-zA-Z]*f[a-zA-Z]*)([^[:alnum:]-]|$)' && block "a forced git checkout/switch"
 
 exit 0

@@ -6,7 +6,14 @@
 # Reads the hook JSON from stdin. Exit 2 = block (message goes back to Claude).
 input=$(cat)
 
-echo "$input" | grep -qE 'gh[[:space:]]+pr[[:space:]]+create' || exit 0
+# Only a real `gh pr create` command counts, not text that merely mentions it
+# (commit message, grep, echo). Needs jq; without it, fall back to a substring match.
+if command -v jq >/dev/null 2>&1; then
+  cmd=$(echo "$input" | jq -r '.tool_input.command // empty' 2>/dev/null | sed -E "s/\"[^\"]*\"//g; s/'[^']*'//g")
+  echo "$cmd" | grep -qE '(^|[;&|])[[:space:]]*(env[[:space:]]+)?gh[[:space:]]+pr[[:space:]]+create([[:space:]]|$)' || exit 0
+else
+  echo "$input" | grep -qE 'gh[[:space:]]+pr[[:space:]]+create' || exit 0
+fi
 
 cd "${CLAUDE_PROJECT_DIR:-.}" 2>/dev/null || exit 0
 
