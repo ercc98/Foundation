@@ -1,6 +1,8 @@
+using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.TestTools;
 using ErccDev.Foundation.Core.Events;
 using ErccDev.Foundation.Core.Notifications;
 
@@ -80,6 +82,34 @@ public class NotificationManagerBaseTests
         NotificationService.Notify("via facade", duration: 0f);
 
         Assert.AreEqual(1, fired);
+    }
+
+    [UnityTest]
+    public IEnumerator Disable_Mid_Toast_Then_Enable_Resumes_The_Queue()
+    {
+        var mgr = Build();
+        var seen = new List<string>();
+        mgr.OnNotification += d => seen.Add(d.Title);
+
+        mgr.Notify(new NotificationData("a", duration: 5f));   // starts the AfterDelay coroutine
+        mgr.Notify(Toast("b"));                                // queued behind it
+        yield return null;
+
+        mgr.enabled = false;   // kills the coroutine
+        mgr.enabled = true;    // must resume the pump instead of staying frozen
+
+        Assert.AreEqual(new[] { "a", "b" }, seen.ToArray());
+    }
+
+    [Test]
+    public void Disable_Unregisters_As_Default()
+    {
+        var mgr = Build();
+        Assert.AreSame(mgr, NotificationService.Default);
+
+        mgr.enabled = false;
+
+        Assert.AreNotSame(mgr, NotificationService.Default);
     }
 
     [Test]

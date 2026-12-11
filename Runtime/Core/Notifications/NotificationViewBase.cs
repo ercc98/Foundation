@@ -18,15 +18,37 @@ namespace ErccDev.Foundation.Core.Notifications
 
         protected virtual void OnEnable()
         {
+            Bind();
+            NotificationService.DefaultChanged += OnDefaultChanged;
+        }
+
+        protected virtual void OnDisable()
+        {
+            NotificationService.DefaultChanged -= OnDefaultChanged;
+            Unbind();
+        }
+
+        // ---------- Binding ----------
+
+        private void Bind()
+        {
             _service = notificationService as INotificationService ?? NotificationService.Default;
             if (_service != null)
                 _service.OnNotification += Show;
         }
 
-        protected virtual void OnDisable()
+        private void Unbind()
         {
             if (_service != null)
                 _service.OnNotification -= Show;
+        }
+
+        // The default can register after this view enables (or go away): follow it unless a service is wired explicitly.
+        private void OnDefaultChanged(INotificationService _)
+        {
+            if (notificationService is INotificationService) return;
+            Unbind();
+            Bind();
         }
 
         /// <summary>Render the notification. Called once per notification, in queue order.</summary>

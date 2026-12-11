@@ -32,9 +32,21 @@ namespace ErccDev.Foundation.Core.Notifications
                 DontDestroyOnLoad(gameObject);
         }
 
+        /// <summary>Registers as the default service and resumes the queue. Overrides must call <c>base.OnEnable()</c>.</summary>
         protected virtual void OnEnable()
         {
             NotificationService.SetDefault(this);
+
+            // Coroutines stop on disable: resume the pump so a mid-toast disable can't freeze the queue.
+            _showing = false;
+            if (_queue.Count > 0) ShowNext();
+        }
+
+        /// <summary>Unregisters from the facade. Overrides must call <c>base.OnDisable()</c>, or <c>ClearDefault</c> never runs.</summary>
+        protected virtual void OnDisable()
+        {
+            NotificationService.ClearDefault(this);
+            _showing = false;
         }
 
         // ---------- INotificationService ----------

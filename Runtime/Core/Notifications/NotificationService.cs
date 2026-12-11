@@ -12,6 +12,9 @@ namespace ErccDev.Foundation.Core.Notifications
     {
         private static INotificationService _default = new NullNotificationService();
 
+        /// <summary>Raised whenever <see cref="Default"/> is swapped, so late-binding views can rebind.</summary>
+        public static event Action<INotificationService> DefaultChanged;
+
         /// <summary>Current default notification service (a safe null-object until a manager registers).</summary>
         public static INotificationService Default => _default;
 
@@ -20,8 +23,20 @@ namespace ErccDev.Foundation.Core.Notifications
         /// </summary>
         public static void SetDefault(INotificationService customService)
         {
-            if (customService != null)
-                _default = customService;
+            if (customService == null || ReferenceEquals(_default, customService)) return;
+            _default = customService;
+            DefaultChanged?.Invoke(_default);
+        }
+
+        /// <summary>
+        /// Unregisters a service (e.g. a disabled manager): restores the null object, but only if
+        /// <paramref name="service"/> is still the current default.
+        /// </summary>
+        public static void ClearDefault(INotificationService service)
+        {
+            if (service == null || !ReferenceEquals(_default, service)) return;
+            _default = new NullNotificationService();
+            DefaultChanged?.Invoke(_default);
         }
 
         // ---------- Convenience API ----------
