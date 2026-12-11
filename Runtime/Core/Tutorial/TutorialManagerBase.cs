@@ -34,7 +34,7 @@ namespace ErccDev.Foundation.Core.Tutorial
 
         public virtual void StartTutorial()
         {
-            tutorialMoverPrefab.SetActive(true);
+            if (tutorialMoverPrefab) tutorialMoverPrefab.SetActive(true);
             currentIndex = 0;
         }
 
@@ -43,7 +43,7 @@ namespace ErccDev.Foundation.Core.Tutorial
             currentStepCompleted = false;
             currentStep = steps[currentIndex];
             currentStep.Initialize(Context);
-            ui.Show(currentStep);
+            ui?.Show(currentStep);
         }
 
         protected virtual void Update()
@@ -58,7 +58,7 @@ namespace ErccDev.Foundation.Core.Tutorial
         protected virtual void CompleteStep()
         {
             currentStep.Cleanup();
-            ui.Hide();
+            ui?.Hide();
 
             currentIndex++;            
             currentStepCompleted = true;
@@ -80,7 +80,7 @@ namespace ErccDev.Foundation.Core.Tutorial
         protected virtual IEnumerator DisableGameObjectCorroutine()
         {
             yield return new WaitForSeconds(stepDelay);
-            tutorialMoverPrefab.SetActive(false);
+            if (tutorialMoverPrefab) tutorialMoverPrefab.SetActive(false);
             startedCoroutine = null;
             gameObject.SetActive(false);
         }
@@ -88,12 +88,28 @@ namespace ErccDev.Foundation.Core.Tutorial
         public virtual void SkipTutorial()
         {
             currentStep?.Cleanup();
-            ui.Hide();
+            ui?.Hide();
             EndTutorial();
         }
 
         public virtual void NextStep()
         {
+            if (steps == null) return;
+
+            // Moving on from a step that never completed: release its condition and skip past it.
+            if (currentStep != null && !currentStepCompleted)
+            {
+                currentStep.Cleanup();
+                ui?.Hide();
+                currentIndex++;
+                if (currentIndex >= steps.Count)
+                {
+                    EndTutorial();
+                    return;
+                }
+            }
+
+            if (currentIndex < 0 || currentIndex >= steps.Count) return;   // past the last step
             StartStep();
         }
 

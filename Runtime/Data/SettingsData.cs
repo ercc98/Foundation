@@ -47,9 +47,12 @@ namespace ErccDev.Foundation.Data
 
         public void Clamp()
         {
-            masterVolume = Mathf.Clamp01(masterVolume);
-            musicVolume  = Mathf.Clamp01(musicVolume);
-            sfxVolume    = Mathf.Clamp01(sfxVolume);
+            masterVolume  = Mathf.Clamp01(masterVolume);
+            ambientVolume = Mathf.Clamp01(ambientVolume);
+            musicVolume   = Mathf.Clamp01(musicVolume);
+            sfxVolume     = Mathf.Clamp01(sfxVolume);
+            uiVolume      = Mathf.Clamp01(uiVolume);
+            voiceVolume   = Mathf.Clamp01(voiceVolume);
             qualityLevel = Mathf.Clamp(qualityLevel, 0, 5);
         }
     }

@@ -45,6 +45,7 @@ namespace ErccDev.Foundation.Core.Factories
         public virtual void Recycle(T instance)
         {
             if (_pool == null || !instance) return;
+            if (this) instance.transform.SetParent(transform, false);   // Spawn may have re-parented it; keep local values so RectTransforms aren't distorted
             _pool.Release(instance);
         }
     }

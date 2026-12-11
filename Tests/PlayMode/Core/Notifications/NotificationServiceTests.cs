@@ -30,6 +30,37 @@ public class NotificationServiceTests
     }
 
     [Test]
+    public void ClearDefault_Restores_Null_Object_Only_For_The_Current_Default()
+    {
+        var a = new FakeNotificationService();
+        var b = new FakeNotificationService();
+        NotificationService.SetDefault(a);
+        NotificationService.SetDefault(b);
+
+        NotificationService.ClearDefault(a);   // not current: ignored
+        Assert.AreSame(b, NotificationService.Default);
+
+        NotificationService.ClearDefault(b);
+        Assert.AreNotSame(b, NotificationService.Default);
+        Assert.DoesNotThrow(() => NotificationService.Notify("safe"));
+    }
+
+    [Test]
+    public void SetDefault_And_ClearDefault_Raise_DefaultChanged()
+    {
+        var fake = new FakeNotificationService();
+        int changes = 0;
+        void Handler(INotificationService _) => changes++;
+        NotificationService.DefaultChanged += Handler;
+
+        NotificationService.SetDefault(fake);
+        NotificationService.ClearDefault(fake);
+
+        NotificationService.DefaultChanged -= Handler;
+        Assert.AreEqual(2, changes);
+    }
+
+    [Test]
     public void SetDefault_Ignores_Null()
     {
         var fake = new FakeNotificationService();

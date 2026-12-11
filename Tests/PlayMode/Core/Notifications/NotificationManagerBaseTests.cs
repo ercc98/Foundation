@@ -1,6 +1,8 @@
+using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.TestTools;
 using ErccDev.Foundation.Core.Events;
 using ErccDev.Foundation.Core.Notifications;
 
@@ -80,6 +82,53 @@ public class NotificationManagerBaseTests
         NotificationService.Notify("via facade", duration: 0f);
 
         Assert.AreEqual(1, fired);
+    }
+
+    [UnityTest]
+    public IEnumerator Disable_Mid_Toast_Then_Enable_Resumes_The_Queue()
+    {
+        var mgr = Build();
+        var seen = new List<string>();
+        mgr.OnNotification += d => seen.Add(d.Title);
+
+        mgr.Notify(new NotificationData("a", duration: 5f));   // starts the AfterDelay coroutine
+        mgr.Notify(Toast("b"));                                // queued behind it
+        yield return null;
+
+        mgr.enabled = false;   // kills the coroutine
+        mgr.enabled = true;    // must resume the pump instead of staying frozen
+
+        Assert.AreEqual(new[] { "a", "b" }, seen.ToArray());
+    }
+
+    [UnityTest]
+    public IEnumerator Component_Disable_Cancels_The_Old_Delay_So_Only_One_Pump_Runs()
+    {
+        var mgr = Build();
+        var seen = new List<string>();
+        mgr.OnNotification += d => seen.Add(d.Title);
+
+        mgr.Notify(new NotificationData("a", duration: 0.3f));
+        mgr.Notify(new NotificationData("b", duration: 1f));
+        mgr.Notify(Toast("c"));
+        yield return new WaitForSeconds(0.1f);
+
+        mgr.enabled = false;   // the GameObject stays active, so the old AfterDelay would keep running
+        mgr.enabled = true;    // resumes: shows "b" (1s) now
+        yield return new WaitForSeconds(0.35f);   // past a's original 0.3s delay
+
+        Assert.AreEqual(new[] { "a", "b" }, seen.ToArray(), "The old delay must not advance the queue while b is showing.");
+    }
+
+    [Test]
+    public void Disable_Unregisters_As_Default()
+    {
+        var mgr = Build();
+        Assert.AreSame(mgr, NotificationService.Default);
+
+        mgr.enabled = false;
+
+        Assert.AreNotSame(mgr, NotificationService.Default);
     }
 
     [Test]

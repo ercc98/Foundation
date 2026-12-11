@@ -5,6 +5,10 @@ using System.Collections.Generic;
 
 namespace ErccDev.Foundation.Audio
 {
+    /// <summary>
+    /// Base audio manager. One per project: a duplicate destroys its whole GameObject, so keep it on its own
+    /// GameObject, and subclasses overriding Awake/OnDestroy must call base.
+    /// </summary>
     public abstract class AudioManagerBase : MonoBehaviour, IAudioService
     {
         [Header("Sound Groups (ScriptableObjects)")]
@@ -34,8 +38,17 @@ namespace ErccDev.Foundation.Audio
         // Track current loop per category for precise StopLoop(id)
         private readonly Dictionary<SoundCategory, AudioClip> _currentLoop = new();
 
+        private static AudioManagerBase _instance;
+
         protected virtual void Awake()
         {
+            // One manager per project: a duplicate (e.g. reloading the boot scene) destroys itself.
+            if (_instance != null && _instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+            _instance = this;
             DontDestroyOnLoad(gameObject);
 
             ambientGroup?.Init();
@@ -49,6 +62,12 @@ namespace ErccDev.Foundation.Audio
 
             // Restore toggles/volumes
             LoadPersistedSettings();
+        }
+
+        /// <summary>Releases the singleton slot. Overrides must call <c>base.OnDestroy()</c>.</summary>
+        protected virtual void OnDestroy()
+        {
+            if (_instance == this) _instance = null;
         }
 
         // ---------------- IAudioService ----------------
@@ -67,12 +86,12 @@ namespace ErccDev.Foundation.Audio
             {
                 var voice = NextSfxVoice();
                 ApplyJitter(voice, entry);
-                voice.PlayOneShot(entry.clip, voice.volume);
+                voice.PlayOneShot(entry.clip, 1f);   // volume already set by ApplyJitter
             }
             else
             {
                 ApplyJitter(source, entry);
-                source.PlayOneShot(entry.clip, source.volume);
+                source.PlayOneShot(entry.clip, 1f);  // volume already set by ApplyJitter
             }
         }
 
@@ -121,6 +140,12 @@ namespace ErccDev.Foundation.Audio
         public void SetVolume(SoundCategory category, float volume01)
         {
             PlayerPrefs.SetFloat($"audio_{category}_vol", Mathf.Clamp01(volume01));
+            ApplyVolume(category, volume01);
+        }
+
+        /// <summary>Pushes a volume to the mixer without touching the persisted preference.</summary>
+        protected void ApplyVolume(SoundCategory category, float volume01)
+        {
             float dB = Mathf.Log10(Mathf.Clamp(volume01, 0.0001f, 1f)) * 20f;
             audioMixer?.SetFloat($"{category}Volume", dB);
         }
@@ -130,9 +155,9 @@ namespace ErccDev.Foundation.Audio
             PlayerPrefs.SetInt($"audio_{category}", isOn ? 1 : 0);
             PlayerPrefs.Save();
 
-            // Apply: set to stored vol or 0
+            // Apply: stored vol or 0 (muting must not overwrite the stored vol)
             float vol = isOn ? PlayerPrefs.GetFloat($"audio_{category}_vol", 1f) : 0f;
-            SetVolume(category, vol);
+            ApplyVolume(category, vol);
         }
 
         // ---------------- Helpers ----------------
@@ -190,7 +215,7 @@ namespace ErccDev.Foundation.Audio
             {
                 float vol = PlayerPrefs.GetFloat($"audio_{cat}_vol", 1f);
                 bool  on  = PlayerPrefs.GetInt($"audio_{cat}", 1) == 1;
-                SetVolume(cat, on ? vol : 0f);
+                ApplyVolume(cat, on ? vol : 0f);
             }
         }
     }

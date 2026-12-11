@@ -34,6 +34,26 @@ public class SwipeInputSystemTests
         if (_config != null) UnityEngine.Object.DestroyImmediate(_config);
     }
 
+    private class CountingSwipeSystem : SwipeInputSystem
+    {
+        public int Enables;
+        public override void EnableModule() { Enables++; base.EnableModule(); }
+    }
+
+    [Test]
+    public void ConfigChange_On_Disabled_Component_Does_Not_Re_Enable_Input()
+    {
+        var go = new GameObject("SwipeDisabled_Test");
+        var sys = go.AddComponent<CountingSwipeSystem>();
+        sys.enabled = false;
+        int before = sys.Enables;
+
+        sys.Config = _config;
+
+        Assert.AreEqual(before, sys.Enables, "A disabled module must not enable its actions on config change.");
+        UnityEngine.Object.DestroyImmediate(go);
+    }
+
     [Test]
     public void SmallQuickMovement_FiresTap()
     {

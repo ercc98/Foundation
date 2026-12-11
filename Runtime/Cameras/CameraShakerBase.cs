@@ -21,10 +21,10 @@ namespace ErccDev.Foundation.Cameras
         [Header("Controls")]
         [SerializeField, Tooltip("Scales amplitude & frequency for all shakes.")]
         private float intensityMultiplier = 1f;
-        [SerializeField, Tooltip("Vibrate on mobile when shaking (or use profile flag).")]
-        
+
 #if UNITY_ANDROID || UNITY_IOS
-            private bool vibrateMobile = false;
+        [SerializeField, Tooltip("Vibrate on mobile when shaking (or use profile flag).")]
+        private bool vibrateMobile = false;
 #endif
 
         private CinemachineBasicMultiChannelPerlin perlin;
@@ -65,7 +65,7 @@ namespace ErccDev.Foundation.Cameras
                 return;
             }
 
-            Shake(profile.amplitude, profile.frequency, profile.duration);
+            ApplyShake(profile.amplitude, profile.frequency, profile.duration);
 
 #if UNITY_ANDROID || UNITY_IOS
             if (profile.vibrateMobile || vibrateMobile) Handheld.Vibrate();
@@ -74,12 +74,7 @@ namespace ErccDev.Foundation.Cameras
 
         public void Shake(float amplitude, float frequency, float duration)
         {
-            amplitude = Mathf.Max(0f, amplitude) * intensityMultiplier;
-            frequency = Mathf.Max(0f, frequency) * Mathf.Max(0.01f, intensityMultiplier);
-            duration  = Mathf.Max(0f, duration);
-
-            ApplyNoise(amplitude, frequency);
-            timer = duration;
+            ApplyShake(amplitude, frequency, duration);
 
 #if UNITY_ANDROID || UNITY_IOS
             if (vibrateMobile) Handheld.Vibrate();
@@ -92,6 +87,17 @@ namespace ErccDev.Foundation.Cameras
             ApplyNoise(0f, 0f);
         }
         // --------------------------------
+
+        // Noise + timer only; callers decide about vibration so a profile shake vibrates once.
+        private void ApplyShake(float amplitude, float frequency, float duration)
+        {
+            amplitude = Mathf.Max(0f, amplitude) * intensityMultiplier;
+            frequency = Mathf.Max(0f, frequency) * Mathf.Max(0.01f, intensityMultiplier);
+            duration  = Mathf.Max(0f, duration);
+
+            ApplyNoise(amplitude, frequency);
+            timer = duration;
+        }
 
         private void ApplyNoise(float amplitude, float frequency)
         {

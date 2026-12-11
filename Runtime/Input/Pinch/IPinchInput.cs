@@ -20,7 +20,7 @@ namespace ErccDev.Foundation.Input.Pinch
 
         float Distance      { get; }   // current distance between the two fingers (pixels)
         float StartDistance { get; }   // distance when the pinch began (pixels)
-        float DeltaPixels   { get; }   // signed change since last step (+ apart, - closer), DPI-scaled
+        float DeltaPixels   { get; }   // signed change since last step (+ apart, - closer), raw screen pixels (not DPI-scaled)
         float Scale         { get; }   // current / start distance (1 = unchanged, >1 apart, <1 closer)
         Vector2 Midpoint    { get; }   // screen-space point between the two fingers
     }

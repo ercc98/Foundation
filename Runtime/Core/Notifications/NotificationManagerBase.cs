@@ -21,6 +21,7 @@ namespace ErccDev.Foundation.Core.Notifications
 
         protected readonly Queue<NotificationData> _queue = new();
         protected bool _showing;
+        private Coroutine _delay;
 
         public event Action<NotificationData> OnNotification;
 
@@ -32,9 +33,25 @@ namespace ErccDev.Foundation.Core.Notifications
                 DontDestroyOnLoad(gameObject);
         }
 
+        /// <summary>Registers as the default service and resumes the queue. Overrides must call <c>base.OnEnable()</c>.</summary>
         protected virtual void OnEnable()
         {
             NotificationService.SetDefault(this);
+
+            // Coroutines stop on disable: resume the pump so a mid-toast disable can't freeze the queue.
+            _showing = false;
+            if (_queue.Count > 0) ShowNext();
+        }
+
+        /// <summary>Unregisters from the facade. Overrides must call <c>base.OnDisable()</c>, or <c>ClearDefault</c> never runs.</summary>
+        protected virtual void OnDisable()
+        {
+            NotificationService.ClearDefault(this);
+
+            // Disabling only the component doesn't stop its coroutines: cancel the delay so OnEnable can't start a second pump.
+            if (_delay != null) StopCoroutine(_delay);
+            _delay   = null;
+            _showing = false;
         }
 
         // ---------- INotificationService ----------
@@ -64,7 +81,7 @@ namespace ErccDev.Foundation.Core.Notifications
             // Active object → wait out the duration on a coroutine. Otherwise (or duration <= 0)
             // drain synchronously so order is preserved without a frame delay (handy for tests).
             if (isActiveAndEnabled && data.Duration > 0f)
-                StartCoroutine(AfterDelay(data.Duration));
+                _delay = StartCoroutine(AfterDelay(data.Duration));
             else
                 ShowNext();
         }
@@ -72,6 +89,7 @@ namespace ErccDev.Foundation.Core.Notifications
         private IEnumerator AfterDelay(float duration)
         {
             yield return new WaitForSeconds(duration);
+            _delay = null;
             ShowNext();
         }
     }
