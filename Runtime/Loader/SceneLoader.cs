@@ -20,6 +20,9 @@ namespace ErccDev.Foundation.Loader
         private readonly Dictionary<string, AsyncOperationHandle<SceneInstance>> _addressableHandles = new();
         private AssetReference _lastLoadedAddressableScene;
 
+        /// <summary>True while a load/reload is in progress; further load requests are ignored until it finishes.</summary>
+        public bool IsLoading { get; protected set; }
+
         protected virtual void Awake()
         {
             if (Instance == null)
@@ -61,28 +64,43 @@ namespace ErccDev.Foundation.Loader
         // ---------- Coroutines ----------
         protected virtual IEnumerator LoadSceneCoroutine(string sceneName, bool additive = false)
         {
-            _lastLoadedAddressableScene = null;
-            AsyncOperation op = SceneManager.LoadSceneAsync(
-                sceneName,
-                additive ? LoadSceneMode.Additive : LoadSceneMode.Single
-            );
-            while (!op.isDone) yield return null;
+            if (IsLoading) { Debug.LogWarning($"[SceneLoader] Load of '{sceneName}' ignored: another load is in progress."); yield break; }
+            IsLoading = true;
+            try
+            {
+                _lastLoadedAddressableScene = null;
+                if (!additive) _addressableHandles.Clear();   // Single replaces every scene: tracked handles are stale
+
+                AsyncOperation op = SceneManager.LoadSceneAsync(
+                    sceneName,
+                    additive ? LoadSceneMode.Additive : LoadSceneMode.Single
+                );
+                while (op != null && !op.isDone) yield return null;
+            }
+            finally { IsLoading = false; }
         }
 
         protected virtual IEnumerator LoadSceneCoroutine(AssetReference sceneAssetReference, bool additive = false)
         {
-            _lastLoadedAddressableScene = sceneAssetReference;
+            if (IsLoading) { Debug.LogWarning($"[SceneLoader] Load of '{sceneAssetReference.RuntimeKey}' ignored: another load is in progress."); yield break; }
+            IsLoading = true;
+            try
+            {
+                _lastLoadedAddressableScene = sceneAssetReference;
+                if (!additive) _addressableHandles.Clear();   // Single replaces every scene: tracked handles are stale
 
-            var handle = sceneAssetReference.LoadSceneAsync(
-                additive ? LoadSceneMode.Additive : LoadSceneMode.Single,
-                activateOnLoad: true
-            );
+                var handle = sceneAssetReference.LoadSceneAsync(
+                    additive ? LoadSceneMode.Additive : LoadSceneMode.Single,
+                    activateOnLoad: true
+                );
 
-            // Use RuntimeKey as dictionary key (string)
-            string key = sceneAssetReference.RuntimeKey.ToString();
-            _addressableHandles[key] = handle;
+                // Use RuntimeKey as dictionary key (string)
+                string key = sceneAssetReference.RuntimeKey.ToString();
+                _addressableHandles[key] = handle;
 
-            while (!handle.IsDone) yield return null;
+                while (!handle.IsDone) yield return null;
+            }
+            finally { IsLoading = false; }
         }
 
         protected virtual IEnumerator UnloadSceneCoroutine(string sceneName)
@@ -92,7 +110,7 @@ namespace ErccDev.Foundation.Loader
             if (scene.isLoaded)
             {
                 AsyncOperation op = SceneManager.UnloadSceneAsync(sceneName);
-                while (!op.isDone) yield return null;
+                while (op != null && !op.isDone) yield return null;   // null: last loaded scene can't be unloaded
                 yield break;
             }
 
@@ -132,35 +150,41 @@ namespace ErccDev.Foundation.Loader
 
         protected virtual IEnumerator ReloadSceneCoroutine(string sceneName)
         {
-            // If it’s loaded, unload then load again
-            var scene = SceneManager.GetSceneByName(sceneName);
-            if (scene.isLoaded)
+            if (IsLoading) { Debug.LogWarning($"[SceneLoader] Load of '{sceneName}' ignored: another load is in progress."); yield break; }
+            IsLoading = true;
+            try
             {
-                var unload = SceneManager.UnloadSceneAsync(sceneName);
-                while (!unload.isDone) yield return null;
+                // A Single load replaces every loaded scene (the reloaded one included): no unload needed.
+                _addressableHandles.Clear();
+                var load = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single);
+                while (load != null && !load.isDone) yield return null;
             }
-
-            // Load again
-            var load = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single);
-            while (!load.isDone) yield return null;
+            finally { IsLoading = false; }
         }
 
         protected virtual IEnumerator ReloadSceneCoroutine(AssetReference sceneAssetReference)
         {
-            // If we have a handle tracked for this reference, unload first
-            string key = sceneAssetReference.RuntimeKey.ToString();
-            if (_addressableHandles.TryGetValue(key, out var handle))
+            if (IsLoading) { Debug.LogWarning($"[SceneLoader] Load of '{sceneAssetReference.RuntimeKey}' ignored: another load is in progress."); yield break; }
+            IsLoading = true;
+            try
             {
-                var unloadHandle = Addressables.UnloadSceneAsync(handle, true);
-                while (!unloadHandle.IsDone) yield return null;
-                _addressableHandles.Remove(key);
+                // If we have a handle tracked for this reference, unload first
+                string key = sceneAssetReference.RuntimeKey.ToString();
+                if (_addressableHandles.TryGetValue(key, out var handle))
+                {
+                    var unloadHandle = Addressables.UnloadSceneAsync(handle, true);
+                    while (!unloadHandle.IsDone) yield return null;
+                    _addressableHandles.Remove(key);
+                }
+
+                // Then load again (Single: any other tracked handle is stale)
+                _addressableHandles.Clear();
+                var loadHandle = sceneAssetReference.LoadSceneAsync(LoadSceneMode.Single, activateOnLoad: true);
+                _addressableHandles[key] = loadHandle;
+
+                while (!loadHandle.IsDone) yield return null;
             }
-
-            // Then load again
-            var loadHandle = sceneAssetReference.LoadSceneAsync(LoadSceneMode.Single, activateOnLoad: true);
-            _addressableHandles[key] = loadHandle;
-
-            while (!loadHandle.IsDone) yield return null;
+            finally { IsLoading = false; }
         }
     }
 }

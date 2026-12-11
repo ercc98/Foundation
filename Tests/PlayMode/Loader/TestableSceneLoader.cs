@@ -12,6 +12,8 @@ public class SceneLoaderTests
     {
         public IEnumerator CallUnloadByName(string name)   => base.UnloadSceneCoroutine(name);
         public IEnumerator CallLoadByName(string name, bool additive) => base.LoadSceneCoroutine(name, additive);
+        public IEnumerator CallReloadByName(string name)   => base.ReloadSceneCoroutine(name);
+        public void ForceLoading(bool value)               => IsLoading = value;
     }
 
     private GameObject _go;
@@ -107,5 +109,41 @@ public class SceneLoaderTests
         yield return null;
 
         Assert.IsFalse(SceneManager.GetSceneByName(tempName).isLoaded);
+    }
+
+    [UnityTest]
+    public IEnumerator Load_Is_Ignored_While_Another_Load_Is_In_Progress()
+    {
+        _loader.ForceLoading(true);
+
+        // An invalid name would log an error if the load actually ran; the guard must skip it (with a warning).
+        LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("TestScene_DoesNotExist"));
+        yield return _loader.CallLoadByName("TestScene_DoesNotExist", false);
+
+        Assert.IsTrue(_loader.IsLoading, "A skipped request must not clear the in-progress flag.");
+        _loader.ForceLoading(false);
+    }
+
+    [UnityTest]
+    public IEnumerator Load_With_Invalid_Scene_Does_Not_Throw_And_Resets_IsLoading()
+    {
+        LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex("TestScene_DoesNotExist"));
+
+        yield return _loader.CallLoadByName("TestScene_DoesNotExist", false);   // LoadSceneAsync returns null
+
+        Assert.IsFalse(_loader.IsLoading);
+    }
+
+    [UnityTest]
+    public IEnumerator Reload_Of_The_Only_Loaded_Scene_Does_Not_Throw()
+    {
+        // A runtime scene isn't in the build settings: the Single load logs that one error and returns null.
+        // An exception (the old NRE on a null AsyncOperation) would fail the test on its own.
+        var created = SceneManager.CreateScene("TestScene_Reload");
+        LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex("TestScene_Reload"));
+
+        yield return _loader.CallReloadByName(created.name);
+
+        Assert.IsFalse(_loader.IsLoading);
     }
 }
