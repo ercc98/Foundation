@@ -1,3 +1,18 @@
+## [1.4.0] - 11 December 2026
+	- Added SceneLoader.IsLoading (read-only): true while a load/reload runs; requests made meanwhile are ignored with a warning
+	- Added NotificationService.DefaultChanged event and NotificationService.ClearDefault(service) (restores the null object only if the service is the current default)
+	- Added AudioManagerBase.ApplyVolume (protected) and OnDestroy (protected virtual, overrides must call base): push a volume to the mixer without persisting it
+	- Added protected virtual OnDisable to NotificationManagerBase (overrides must call base.OnDisable() or ClearDefault never runs)
+	- Fixed AudioManagerBase: Toggle(cat, false) and the startup restore no longer overwrite the persisted volume with 0 (Toggle(true) restored a muted category forever). Duplicate managers destroy themselves (keep the manager on its own GameObject)
+	- Changed AudioManagerBase one-shots: PlayOneShot no longer squares the entry volume (volumeScale 1), so SFX/UI/voice play louder than before; re-tune your entry volumes if you compensated
+	- Changed NotificationManagerBase: a disabled manager no longer receives facade notifications (it unregisters; they go to the null object)
+	- Renamed Core/Animations/IAnimationEventDisable.cs to IAnimationDisabler.cs to match its type (GUID and type name unchanged)
+	- Fixed SceneLoader: reloading the only loaded scene no longer throws (UnloadSceneAsync returns null), every AsyncOperation is null-checked, and Single loads clear stale Addressables handles
+	- Fixed Notifications: NotificationViewBase follows the NotificationService default when it changes (a view enabled before the manager no longer stays on the null object); NotificationManagerBase resumes its queue when re-enabled mid-toast and unregisters on disable
+	- Fixed TutorialManagerBase: NextStep past the last step is a no-op, ui and tutorialMoverPrefab are null-guarded, and an uncompleted step is cleaned up (and skipped) before the next one starts
+	- Fixed Factory.Recycle to re-parent the instance back to the factory (local values kept); CameraShakerBase vibrate attributes no longer attach to the perlin field outside mobile and a profile shake vibrates once; SettingsData.Clamp covers every volume; SwipeInputSystem ignores config changes while disabled; corrected the IPinchInput DeltaPixels doc comment
+	- Removed unused cross-module usings from GameSessionController and ITutorialManagerConfig
+	- Added PlayMode tests for the above, including the first Tutorial and Data tests
 ## [1.3.1] - 29 September 2026
 	- Fixed SteeringTouchInputSystem anchoring a touch at a stale position (screen origin on the first touch, the previous lift point after that): press/release now read the position from the pointer device that raised the press instead of the position action, which may not have processed the same event yet. Works for any Pointer binding (Touchscreen, Mouse, Pen); mouse behaviour is unchanged
 	- Added InputTestFixture-driven PlayMode tests (SteeringTouchPressPositionTests) covering first touch, a second touch at a new point, and mouse press
