@@ -1,8 +1,10 @@
 using System;
 using System.IO;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.TestTools;
 using ErccDev.Foundation.Core.Save;
 
 public class SaveServiceTests
@@ -123,6 +125,144 @@ public class SaveServiceTests
 
         Assert.AreEqual("One", so1.id);
         Assert.AreEqual("Two", so2.id);
+    }
+
+    // ---------------------------
+    // Keyed / legacy SaveAllSO format
+    // ---------------------------
+
+    private static TestSO MakeSO(string name, string id, int level)
+    {
+        var so = ScriptableObject.CreateInstance<TestSO>();
+        so.name = name; so.id = id; so.level = level;
+        return so;
+    }
+
+    [Test]
+    public void LoadAllSO_Matches_By_Key_When_The_List_Is_Reordered()
+    {
+        var a = MakeSO("a", "A", 1);
+        var b = MakeSO("b", "B", 2);
+        SaveService.SaveAllSO(new List<ScriptableObject> { a, b }, Path.GetFileName(_testFile));
+
+        var a2 = MakeSO("a", "x", 0);
+        var b2 = MakeSO("b", "y", 0);
+        SaveService.LoadAllSO(new List<ScriptableObject> { b2, a2 }, Path.GetFileName(_testFile));   // swapped order
+
+        Assert.AreEqual("A", a2.id); Assert.AreEqual(1, a2.level);
+        Assert.AreEqual("B", b2.id); Assert.AreEqual(2, b2.level);
+    }
+
+    [Test]
+    public void LoadAllSO_Keeps_Same_Named_Objects_Of_The_Same_Type_Apart()
+    {
+        var first  = MakeSO("dup", "first", 1);
+        var second = MakeSO("dup", "second", 2);
+        SaveService.SaveAllSO(new List<ScriptableObject> { first, second }, Path.GetFileName(_testFile));
+
+        var f2 = MakeSO("dup", "", 0);
+        var s2 = MakeSO("dup", "", 0);
+        SaveService.LoadAllSO(new List<ScriptableObject> { f2, s2 }, Path.GetFileName(_testFile));
+
+        Assert.AreEqual("first", f2.id);
+        Assert.AreEqual("second", s2.id);
+    }
+
+    [Test]
+    public void LoadAllSO_Skips_Objects_Missing_From_The_File_And_Ignores_Extra_Entries()
+    {
+        SaveService.SaveAllSO(new List<ScriptableObject> { MakeSO("a", "A", 1), MakeSO("gone", "G", 9) }, Path.GetFileName(_testFile));
+
+        var a2   = MakeSO("a", "x", 0);
+        var added = MakeSO("new", "keep", 7);
+        SaveService.LoadAllSO(new List<ScriptableObject> { added, a2 }, Path.GetFileName(_testFile));
+
+        Assert.AreEqual("A", a2.id);
+        Assert.AreEqual("keep", added.id, "An object absent from the file keeps its current data.");
+    }
+
+    [Test]
+    public void LoadAllSO_Warns_For_An_Object_Without_A_Saved_Entry()
+    {
+        SaveService.SaveAllSO(new List<ScriptableObject> { MakeSO("a", "A", 1) }, Path.GetFileName(_testFile));
+        var renamed = MakeSO("renamed", "keep", 4);
+
+        LogAssert.Expect(LogType.Warning, new Regex("No saved entry for 'renamed"));
+        SaveService.LoadAllSO(new List<ScriptableObject> { renamed }, Path.GetFileName(_testFile));
+
+        Assert.AreEqual("keep", renamed.id);
+    }
+
+    [Test]
+    public void LoadAllSO_Reads_A_Legacy_Index_Based_File()
+    {
+        string legacy = "{\"jsonData\":[\"{\\\"id\\\":\\\"One\\\",\\\"level\\\":1}\",\"{\\\"id\\\":\\\"Two\\\",\\\"level\\\":2}\"]}";
+        File.WriteAllText(_testFile, legacy);
+
+        var s1 = MakeSO("whatever1", "x", 0);
+        var s2 = MakeSO("whatever2", "y", 0);
+        SaveService.LoadAllSO(new List<ScriptableObject> { s1, s2 }, Path.GetFileName(_testFile));
+
+        Assert.AreEqual("One", s1.id); Assert.AreEqual(1, s1.level);
+        Assert.AreEqual("Two", s2.id); Assert.AreEqual(2, s2.level);
+    }
+
+    [Test]
+    public void SaveAllSO_Still_Writes_The_Legacy_Index_List_For_Older_Readers()
+    {
+        SaveService.SaveAllSO(new List<ScriptableObject> { MakeSO("a", "A", 1) }, Path.GetFileName(_testFile));
+        string json = File.ReadAllText(_testFile);
+        StringAssert.Contains("jsonData", json);
+        StringAssert.Contains("entries", json);
+    }
+
+    // ---------------------------
+    // Corrupt files
+    // ---------------------------
+
+    [Test]
+    public void TryLoadObject_Returns_False_And_Warns_On_Corrupt_Json()
+    {
+        File.WriteAllText(_testFile, "{ not json");
+        LogAssert.Expect(LogType.Warning, new Regex("Could not read"));
+
+        bool ok = SaveService.TryLoadObject(Path.GetFileName(_testFile), out TestData data);
+
+        Assert.IsFalse(ok);
+        Assert.IsNull(data);
+        Assert.IsTrue(File.Exists(_testFile + ".bak"), "A .bak copy of the corrupt file is kept.");
+    }
+
+    [Test]
+    public void LoadSO_And_LoadAllSO_Leave_Data_Untouched_On_Corrupt_Json()
+    {
+        File.WriteAllText(_testFile, "{ not json");
+        var so = MakeSO("a", "keep", 3);
+
+        LogAssert.Expect(LogType.Warning, new Regex("Could not read"));
+        Assert.DoesNotThrow(() => SaveService.LoadSO(so, Path.GetFileName(_testFile)));
+        LogAssert.Expect(LogType.Warning, new Regex("Could not read"));
+        Assert.DoesNotThrow(() => SaveService.LoadAllSO(new List<ScriptableObject> { so }, Path.GetFileName(_testFile)));
+
+        Assert.AreEqual("keep", so.id);
+        Assert.AreEqual(3, so.level);
+    }
+
+    // ---------------------------
+    // Lazy default
+    // ---------------------------
+
+    [Test]
+    public void Default_Is_Created_Lazily_And_Reset_Returns_To_Lazy()
+    {
+        var reset = typeof(SaveService).GetMethod("ResetStatics", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+        var field = typeof(SaveService).GetField("_default", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+
+        reset.Invoke(null, null);
+        Assert.IsNull(field.GetValue(null), "No service is created until first use.");
+
+        Assert.IsInstanceOf<JsonFileSaveService>(SaveService.Default);
+        Assert.IsNotNull(field.GetValue(null));
     }
 
     [Test]
