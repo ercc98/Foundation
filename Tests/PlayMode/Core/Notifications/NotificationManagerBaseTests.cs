@@ -101,6 +101,25 @@ public class NotificationManagerBaseTests
         Assert.AreEqual(new[] { "a", "b" }, seen.ToArray());
     }
 
+    [UnityTest]
+    public IEnumerator Component_Disable_Cancels_The_Old_Delay_So_Only_One_Pump_Runs()
+    {
+        var mgr = Build();
+        var seen = new List<string>();
+        mgr.OnNotification += d => seen.Add(d.Title);
+
+        mgr.Notify(new NotificationData("a", duration: 0.3f));
+        mgr.Notify(new NotificationData("b", duration: 1f));
+        mgr.Notify(Toast("c"));
+        yield return new WaitForSeconds(0.1f);
+
+        mgr.enabled = false;   // the GameObject stays active, so the old AfterDelay would keep running
+        mgr.enabled = true;    // resumes: shows "b" (1s) now
+        yield return new WaitForSeconds(0.35f);   // past a's original 0.3s delay
+
+        Assert.AreEqual(new[] { "a", "b" }, seen.ToArray(), "The old delay must not advance the queue while b is showing.");
+    }
+
     [Test]
     public void Disable_Unregisters_As_Default()
     {

@@ -21,6 +21,7 @@ namespace ErccDev.Foundation.Core.Notifications
 
         protected readonly Queue<NotificationData> _queue = new();
         protected bool _showing;
+        private Coroutine _delay;
 
         public event Action<NotificationData> OnNotification;
 
@@ -46,6 +47,10 @@ namespace ErccDev.Foundation.Core.Notifications
         protected virtual void OnDisable()
         {
             NotificationService.ClearDefault(this);
+
+            // Disabling only the component doesn't stop its coroutines: cancel the delay so OnEnable can't start a second pump.
+            if (_delay != null) StopCoroutine(_delay);
+            _delay   = null;
             _showing = false;
         }
 
@@ -76,7 +81,7 @@ namespace ErccDev.Foundation.Core.Notifications
             // Active object → wait out the duration on a coroutine. Otherwise (or duration <= 0)
             // drain synchronously so order is preserved without a frame delay (handy for tests).
             if (isActiveAndEnabled && data.Duration > 0f)
-                StartCoroutine(AfterDelay(data.Duration));
+                _delay = StartCoroutine(AfterDelay(data.Duration));
             else
                 ShowNext();
         }
@@ -84,6 +89,7 @@ namespace ErccDev.Foundation.Core.Notifications
         private IEnumerator AfterDelay(float duration)
         {
             yield return new WaitForSeconds(duration);
+            _delay = null;
             ShowNext();
         }
     }
