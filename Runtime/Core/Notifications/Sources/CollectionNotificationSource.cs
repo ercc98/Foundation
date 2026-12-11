@@ -23,13 +23,20 @@ namespace ErccDev.Foundation.Core.Notifications.Sources
 
         private ICollectionService _collection;
 
+#if UNITY_EDITOR
+        private void OnValidate()
+        {
+            WiringCheck.Implements<ICollectionService>(this, collectionService, nameof(collectionService));
+        }
+#endif
+
         private void OnEnable()
         {
             _collection = collectionService as ICollectionService;
             if (_collection != null)
                 _collection.OnDiscovered += PushDiscovered;
 
-            EventBus.StartListening("collectionCompleted", PushCompleted);
+            EventBus.StartListening(FoundationEvents.CollectionCompleted, PushCompleted);
         }
 
         private void OnDisable()
@@ -37,7 +44,7 @@ namespace ErccDev.Foundation.Core.Notifications.Sources
             if (_collection != null)
                 _collection.OnDiscovered -= PushDiscovered;
 
-            EventBus.StopListening("collectionCompleted", PushCompleted);
+            EventBus.StopListening(FoundationEvents.CollectionCompleted, PushCompleted);
         }
 
         private void PushDiscovered(CollectionEntryDefinition def)

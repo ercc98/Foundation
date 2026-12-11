@@ -76,7 +76,7 @@ namespace ErccDev.Foundation.Core.Notifications
             var data = _queue.Dequeue();
 
             OnNotification?.Invoke(data);
-            EventBus.Trigger("notificationShown", new() { ["title"] = data.Title });
+            EventBus.Trigger(FoundationEvents.NotificationShown, new() { [FoundationEvents.PayloadTitle] = data.Title });
 
             // Active object → wait out the duration on a coroutine. Otherwise (or duration <= 0)
             // drain synchronously so order is preserved without a frame delay (handy for tests).
