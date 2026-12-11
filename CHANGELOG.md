@@ -1,3 +1,14 @@
+## [1.5.0] - 11 December 2026
+	- Added FoundationEvents (Core/Events): constants for the package's EventBus events (AchievementUnlocked, CollectionEntryDiscovered, CollectionCompleted, NotificationShown) and payload keys (PayloadId, PayloadCount, PayloadTitle); Achievements, Collection and Notifications use them (wire values unchanged)
+	- Added editor-only OnValidate wiring warnings (protected virtual on the base classes: NotificationViewBase, AchievementManagerBase, TutorialManagerBase, TutorialTriggerStepBase; private on CollectionRewardGranter, AchievementNotificationSource, CollectionNotificationSource) when a MonoBehaviour slot does not implement its interface. A subclass declaring its own OnValidate should call base.OnValidate()
+	- Added static-state resets (RuntimeInitializeOnLoadMethod, SubsystemRegistration) for EventBus, SaveService, NotificationService, GameEvents, SceneLoader.Instance, GameDataServiceBase and AudioManagerBase, so Enter Play Mode without domain reload starts clean
+	- Changed EventBus: StartListening now creates the DontDestroyOnLoad bus when none exists (listeners registered before any Awake, e.g. EventCountCondition from AchievementManagerBase.Awake, were silently dropped before). A scene bus that wakes later destroys itself and the first one wins; Trigger with no bus is still a no-op
+	- Changed EventBus.Trigger: each listener runs in its own try/catch (Debug.LogException) so one failing listener no longer stops the rest; dispatch iterates a snapshot, so unsubscribing during a trigger is safe
+	- Changed SaveService: the default JsonFileSaveService is created on first use instead of at type load (no persistentDataPath access or directory creation until needed)
+	- Changed JsonFileSaveService.SaveAllSO: entries are now keyed by SO name + type (repeats get a #n suffix), so reordering the list no longer loads data into the wrong object; the legacy index list is still written alongside, so older package versions can read the file. LoadAllSO uses the keys when present and falls back to list order for legacy files
+	- Fixed JsonFileSaveService: corrupt or unreadable JSON no longer throws: TryLoadObject returns false, LoadSO/LoadAllSO leave the data untouched, all with a warning and a .bak copy of the file
+	- Fixed SplashScreenControllerBase.LoadNow to use SceneLoader.Instance (as ISceneLoader) instead of FindAnyObjectByType, keeping the SceneManager.LoadScene fallback
+	- Added PlayMode tests for the above
 ## [1.4.0] - 11 December 2026
 	- Added SceneLoader.IsLoading (read-only): true while a load/reload runs; requests made meanwhile are ignored with a warning
 	- Added NotificationService.DefaultChanged event and NotificationService.ClearDefault(service) (restores the null object only if the service is the current default)

@@ -16,6 +16,13 @@ namespace ErccDev.Foundation.Core.Notifications
 
         protected INotificationService _service;
 
+        protected virtual void OnValidate()
+        {
+#if UNITY_EDITOR
+            WiringCheck.Implements<INotificationService>(this, notificationService, nameof(notificationService));
+#endif
+        }
+
         protected virtual void OnEnable()
         {
             Bind();

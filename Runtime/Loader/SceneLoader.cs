@@ -16,6 +16,9 @@ namespace ErccDev.Foundation.Loader
     {
         public static SceneLoader Instance { get; private set; }
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => Instance = null;
+
         // Track Addressables scene handles so we can unload by reference or key safely
         private readonly Dictionary<string, AsyncOperationHandle<SceneInstance>> _addressableHandles = new();
         private AssetReference _lastLoadedAddressableScene;

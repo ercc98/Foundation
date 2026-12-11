@@ -20,6 +20,13 @@ namespace ErccDev.Foundation.Core.Notifications.Sources
 
         private IAchievementService _achievements;
 
+#if UNITY_EDITOR
+        private void OnValidate()
+        {
+            WiringCheck.Implements<IAchievementService>(this, achievementService, nameof(achievementService));
+        }
+#endif
+
         private void OnEnable()
         {
             _achievements = achievementService as IAchievementService;

@@ -15,6 +15,9 @@ namespace ErccDev.Foundation.Core.Notifications
         /// <summary>Raised whenever <see cref="Default"/> is swapped, so late-binding views can rebind.</summary>
         public static event Action<INotificationService> DefaultChanged;
 
+        [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() { _default = new NullNotificationService(); DefaultChanged = null; }
+
         /// <summary>Current default notification service (a safe null-object until a manager registers).</summary>
         public static INotificationService Default => _default;
 

@@ -13,6 +13,13 @@ namespace ErccDev.Foundation.Core.Tutorial
         protected ITutorialManager tutorialManager;
         protected bool triggered;
 
+        protected virtual void OnValidate()
+        {
+#if UNITY_EDITOR
+            WiringCheck.Implements<ITutorialManager>(this, tutorialManagerProvider, nameof(tutorialManagerProvider));
+#endif
+        }
+
         protected virtual void Awake()
         {
             tutorialManager = tutorialManagerProvider as ITutorialManager;

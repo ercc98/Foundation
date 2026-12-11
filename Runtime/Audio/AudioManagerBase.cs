@@ -40,6 +40,9 @@ namespace ErccDev.Foundation.Audio
 
         private static AudioManagerBase _instance;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => _instance = null;
+
         protected virtual void Awake()
         {
             // One manager per project: a duplicate (e.g. reloading the boot scene) destroys itself.

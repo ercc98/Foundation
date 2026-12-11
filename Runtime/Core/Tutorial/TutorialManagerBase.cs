@@ -25,6 +25,13 @@ namespace ErccDev.Foundation.Core.Tutorial
         public bool IsRunning => currentStep != null;
         public event Action OnTutorialEnded;   
 
+        protected virtual void OnValidate()
+        {
+#if UNITY_EDITOR
+            WiringCheck.Implements<ITutorialStepUI>(this, uiProvider, nameof(uiProvider));
+#endif
+        }
+
         protected virtual void Awake()
         {
             ui = uiProvider as ITutorialStepUI;

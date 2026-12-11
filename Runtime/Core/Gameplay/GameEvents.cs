@@ -8,6 +8,9 @@ namespace ErccDev.Foundation.Core.Gameplay
         public static event Action GameStarted;
         public static event Action GameOver;
 
+        [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() { GameStarted = null; GameOver = null; }
+
         public static void RaiseGameStarted() => GameStarted?.Invoke();
         public static void RaiseGameOver()    => GameOver?.Invoke();
     }
