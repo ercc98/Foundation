@@ -60,6 +60,9 @@ namespace ErccDev.Foundation.Input.Swipe
 
         protected override void OnAfterConfigChange()
         {
+            if (!isActiveAndEnabled)
+                return;
+
             DisableModule();
             EnableModule();
         }

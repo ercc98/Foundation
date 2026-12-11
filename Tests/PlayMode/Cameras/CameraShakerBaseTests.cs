@@ -26,6 +26,18 @@ public class CameraShakerBaseTests
         if (_profile != null) UnityEngine.Object.DestroyImmediate(_profile);
     }
 
+#if !UNITY_ANDROID && !UNITY_IOS
+    [Test]
+    public void Vibrate_Attributes_Do_Not_Leak_Onto_Perlin_Field_On_Desktop()
+    {
+        var f = typeof(CameraShakerBase).GetField("perlin",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        Assert.IsEmpty(f.GetCustomAttributes(typeof(SerializeField), false),
+            "perlin must not be serialized by a stray [SerializeField].");
+        Assert.IsEmpty(f.GetCustomAttributes(typeof(TooltipAttribute), false));
+    }
+#endif
+
     [Test]
     public void NewShaker_IsNotShaking()
     {

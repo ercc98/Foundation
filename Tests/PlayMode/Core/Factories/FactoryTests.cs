@@ -122,6 +122,22 @@ public class FactoryTests
     }
 
     [Test]
+    public void Recycle_Reparents_Instance_Back_To_Factory()
+    {
+        _factory.CallAwake();
+        var other = new GameObject("OtherParent").transform;
+
+        var instance = _factory.Spawn(Vector3.zero, Quaternion.identity, other);
+        Assert.AreSame(other, instance.transform.parent);
+
+        _factory.Recycle(instance);
+
+        Assert.AreSame(_factory.transform, instance.transform.parent);
+        Assert.AreEqual(Vector3.zero, instance.transform.localPosition, "Recycle must not alter local values.");
+        Object.DestroyImmediate(other.gameObject);
+    }
+
+    [Test]
     public void Recycle_Is_Safe_When_Pool_Not_Warmed()
     {
         // No Awake(), no Spawn()
