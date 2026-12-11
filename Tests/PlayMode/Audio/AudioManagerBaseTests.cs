@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
@@ -217,7 +218,42 @@ public class AudioManagerBaseTests
 
         _mgr.Toggle(SoundCategory.UI, false);
         Assert.AreEqual(0, PlayerPrefs.GetInt("audio_UI", 1));
-        // Stored preferred volume remains in prefs; SetVolume(0) is applied internally to mixer (not asserted here)
-        //Assert.AreEqual(0.3f, PlayerPrefs.GetFloat("audio_UI_vol", -1f), 1e-4);
+        // Muting is applied to the mixer only: the stored preferred volume must survive.
+        Assert.AreEqual(0.3f, PlayerPrefs.GetFloat("audio_UI_vol", -1f), 1e-4);
+
+        _mgr.Toggle(SoundCategory.UI, true);
+        Assert.AreEqual(0.3f, PlayerPrefs.GetFloat("audio_UI_vol", -1f), 1e-4, "Toggle(true) must restore the preferred volume, not 0.");
+    }
+
+    [Test]
+    public void Awake_With_Muted_Category_Keeps_Persisted_Volume()
+    {
+        PlayerPrefs.SetFloat("audio_Music_vol", 0.6f);
+        PlayerPrefs.SetInt("audio_Music", 0);
+
+        _mgr.SendMessage("Awake", SendMessageOptions.DontRequireReceiver);   // LoadPersistedSettings
+
+        Assert.AreEqual(0.6f, PlayerPrefs.GetFloat("audio_Music_vol", -1f), 1e-4);
+    }
+
+    [UnityTest]
+    public IEnumerator Destroying_The_Manager_Frees_The_Singleton_Slot()
+    {
+        UnityEngine.Object.DestroyImmediate(_mgr.gameObject);
+
+        var next = new GameObject("AudioManagerNext").AddComponent<TestAudioManager>();
+        yield return null;   // a blocked duplicate would be destroyed by now
+        Assert.IsTrue(next != null, "The slot must be free after the previous manager is destroyed.");
+        UnityEngine.Object.DestroyImmediate(next.gameObject);
+    }
+
+    [UnityTest]
+    public IEnumerator Duplicate_Manager_Destroys_Itself()
+    {
+        var dup = new GameObject("AudioManagerDuplicate").AddComponent<TestAudioManager>();   // Awake runs on AddComponent
+        yield return null;
+
+        Assert.IsTrue(dup == null, "A second manager must be destroyed by the singleton guard.");
+        Assert.IsTrue(_mgr != null, "The original manager must survive.");
     }
 }
