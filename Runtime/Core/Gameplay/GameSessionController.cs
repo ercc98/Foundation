@@ -1,6 +1,5 @@
 using System;
 using UnityEngine;
-using ErccDev.Foundation.Audio;
 
 namespace ErccDev.Foundation.Core.Gameplay
 {
