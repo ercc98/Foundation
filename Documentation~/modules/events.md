@@ -36,7 +36,11 @@ Use the constants in `FoundationEvents`:
 | `CollectionEntryDiscovered` | `PayloadId`: entry id |
 | `CollectionCompleted` | `PayloadCount`: entries discovered |
 | `NotificationShown` | `PayloadTitle`: title |
+| `TutorialStarted` | `PayloadId`: tutorial id |
+| `TutorialStepStarted` | `PayloadId`: step id |
+| `TutorialStepCompleted` | `PayloadId`: step id |
 | `TutorialStepSkipped` | `PayloadId`: step id |
+| `TutorialEnded` | `PayloadId`: tutorial id, `PayloadSkipped`: `true` when it was skipped (bool) |
 
 ## Good to know
 

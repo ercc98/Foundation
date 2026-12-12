@@ -1,5 +1,19 @@
 # Migration guide
 
+## 2.2 → 2.3: Tutorial has its own assembly
+
+The Tutorial module (`ErccDev.Foundation.Core.Tutorial`) moved from `ErccDev.Foundation` to the new assembly `ErccDev.Foundation.Tutorial`.
+
+- **Your own asmdef references `ErccDev.Foundation` and uses any Tutorial type**: add `ErccDev.Foundation.Tutorial` to its references. Tutorial types alone do not need `ErccDev.Foundation.Save`.
+- **Your scripts are in `Assembly-CSharp`** (no asmdef): nothing to do.
+
+Scripts keep their GUIDs and the namespace is unchanged, so scenes, prefabs, assets and saved progress need nothing.
+
+Also check this, if you subclass `TutorialRunnerBase`:
+
+- It has new members: `Started`, `StepStarted`, `StepCompleted`, `StepSkipped`, `Ended`, `LastEndReason`, `CurrentCondition`, `TutorialId`, `ResetProgress`, `ResolveResumeIndex`, `cloneConditions`, `resumeFromSavedStep` and `tutorialId`. If your class already declares one, you get the warning `CS0108` or `CS0114`: rename yours, or add `new` or `override`. A serialized field with the same name must be renamed, because Unity does not support serializing it twice.
+- The runner reads the condition through `CurrentCondition` and no longer calls `TutorialStep.Initialize`, `IsCompleted` and `Cleanup`. If you replace `StartStep` without calling the base method, it still runs on the step as before.
+
 ## 2.1 → 2.2: Input has its own assembly
 
 The Input module (`ErccDev.Foundation.Input`, and `InputModule<T>` / `IInputModule<T>`) moved from `ErccDev.Foundation` to the new assembly `ErccDev.Foundation.Input`.

@@ -1,3 +1,15 @@
+## [2.3.0] - 12 December 2026
+	- Changed packaging (migration note, see MIGRATION.md): Tutorial is now its own assembly, ErccDev.Foundation.Tutorial, autoReferenced and always compiled, in Runtime/Tutorial. The core assembly does not reference it. A consumer asmdef that references ErccDev.Foundation by name and uses any Tutorial type must also reference ErccDev.Foundation.Tutorial; Assembly-CSharp needs nothing. Scripts keep their GUIDs and the namespace is still ErccDev.Foundation.Core.Tutorial
+	- Added ITutorialEvents, implemented by TutorialRunnerBase: Started, StepStarted, StepCompleted, StepSkipped and Ended. A listener, ITutorialStepUI.Hide or condition Cleanup that throws is now logged and does not stop the tutorial
+	- Added TutorialEndReason and TutorialRunnerBase.LastEndReason: Skipped only when SkipTutorial ended the tutorial
+	- Added FoundationEvents.TutorialStarted, TutorialStepStarted, TutorialStepCompleted and TutorialEnded, the payload key PayloadSkipped, and TutorialRunnerBase.tutorialId / TutorialId (falls back to the save key)
+	- Added TutorialRunnerBase.cloneConditions (off by default, recommended on) and CurrentCondition: each step runs on a copy of its condition, so runners that share a condition asset do not share its state
+	- Added the conditions EventBusCondition, InputActionCondition and TimerCondition (ErccDev/Tutorial/Conditions), and TutorialSignal, a component that raises an EventBus event from a Button
+	- Added TutorialRunnerBase.resumeFromSavedStep (off by default), ResetProgress and the overridable ResolveResumeIndex: an unfinished tutorial continues after the last step completed or skipped, found by id if the list was reordered
+	- Added TutorialProgressStore (Load, Save, IsCompleted, Reset): reads or resets the progress of a tutorial without a runner. TutorialProgress gained stepIndex and stepId; existing saves still load
+	- Fixed calling NextStep or SkipTutorial from a TutorialStepSkipped listener, which skipped the same step again without end
+	- Subclass note (CS0108, CS0114): new members on TutorialRunnerBase: Started, StepStarted, StepCompleted, StepSkipped, Ended, LastEndReason, CurrentCondition, TutorialId, ResetProgress, ResolveResumeIndex, cloneConditions, resumeFromSavedStep and tutorialId
+	- Moved the Tutorial tests to their own test assembly and added PlayMode tests for the above
 ## [2.2.0] - 12 December 2026
 	- Changed packaging (migration note, see MIGRATION.md): Input is now its own assembly, ErccDev.Foundation.Input, autoReferenced and dependent only on the Input System; the core assembly no longer references Unity.InputSystem. InputModule<T> and IInputModule<T> move to Runtime/Input/Module with the same namespace (ErccDev.Foundation.Core.Input). A consumer asmdef that references ErccDev.Foundation by name and uses any Input type must also reference ErccDev.Foundation.Input; Assembly-CSharp needs nothing. Scripts keep their GUIDs and namespaces are unchanged
 	- Added TapInputSystem (ITapInput, ILongPressInput, TapInputConfig): tap, double tap and long press with hold progress
