@@ -32,6 +32,7 @@ public class AssemblyGatingTests
     [TestCase("ErccDev.Foundation.Cameras",   "com.unity.cinemachine",  "FOUNDATION_CINEMACHINE")]
     [TestCase("ErccDev.Foundation.Loader",    "com.unity.addressables", "FOUNDATION_ADDRESSABLES")]
     [TestCase("ErccDev.Foundation.Bootstrap", "com.unity.addressables", "FOUNDATION_ADDRESSABLES")]
+    [TestCase("ErccDev.Foundation.Save.Newtonsoft", "com.unity.nuget.newtonsoft-json", "FOUNDATION_NEWTONSOFT")]
     public void Optional_Assembly_Is_Gated_By_Its_Package(string assembly, string package, string define)
     {
         var asmdef = Load(assembly);
@@ -49,5 +50,6 @@ public class AssemblyGatingTests
         var pkg  = System.IO.File.ReadAllText(System.IO.Path.Combine(root, "package.json"));
         StringAssert.DoesNotContain("com.unity.cinemachine", pkg);
         StringAssert.DoesNotContain("com.unity.addressables", pkg);
+        StringAssert.DoesNotContain("com.unity.nuget.newtonsoft-json", pkg);
     }
 }

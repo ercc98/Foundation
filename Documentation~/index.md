@@ -1,14 +1,14 @@
 # ErccDev Foundation documentation
 
-Reusable base systems for Unity 6000.2 and newer. This documentation describes version 2.0.1.
+Reusable base systems for Unity 6000.2 and newer. This documentation describes version 2.1.0.
 
 ## Guides
 
 - [Getting started](getting-started.md): install the package and wire a new game.
 - [Architecture](architecture.md): assemblies, layers and how the modules talk to each other.
-- [Saving](saving.md): how data is identified on disk, and how not to lose it.
+- [Saving](saving.md): files and key-value data, encryption, versioning, and how not to lose it.
 - [Decisions](decisions.md): why the package is built the way it is.
-- [Migrating from 1.x](../MIGRATION.md) and [changelog](../CHANGELOG.md).
+- [Migration guide](../MIGRATION.md) and [changelog](../CHANGELOG.md).
 
 ## Modules
 

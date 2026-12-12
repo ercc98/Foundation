@@ -1,0 +1,31 @@
+{
+    "name": "ErccDev.Foundation.Save.Newtonsoft.Tests",
+    "rootNamespace": "",
+    "references": [
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner",
+        "ErccDev.Foundation.Save",
+        "ErccDev.Foundation.Save.Newtonsoft"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll",
+        "Newtonsoft.Json.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS",
+        "FOUNDATION_NEWTONSOFT"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.nuget.newtonsoft-json",
+            "expression": "[3.2.1,4.0.0)",
+            "define": "FOUNDATION_NEWTONSOFT"
+        }
+    ],
+    "noEngineReferences": false
+}
