@@ -28,7 +28,7 @@ Import them from **Package Manager → ErccDev Foundation → Samples**:
 ## Installation (UPM via Git URL)
 1. Open Unity and navigate to **Window → Package Manager**.
 2. Click the **+** button and select **Add package from git URL...**.
-3. Enter the repository URL: `https://github.com/ercc98/Foundation.git`.
+3. Enter the repository URL pinned to a release tag: `https://github.com/ercc98/Foundation.git#v2.0.0`. Without a revision Unity installs the default branch (`develop`), which can be unstable; `#main` follows the latest release.
 4. Click **Add** to install the package.
 
 ### Manifest snippet
@@ -36,7 +36,7 @@ If you prefer editing `Packages/manifest.json` directly, add the dependency:
 
 ```json
 "dependencies": {
-  "com.erccdev.foundation": "https://github.com/ercc98/Foundation.git",
+  "com.erccdev.foundation": "https://github.com/ercc98/Foundation.git#v2.0.0",
   // ...other dependencies
 }
 ```
@@ -51,6 +51,11 @@ If you prefer editing `Packages/manifest.json` directly, add the dependency:
 ## Tests
 PlayMode tests live in `Tests/PlayMode` (mirroring `Runtime`) and EditMode tests in `Tests/EditMode`. The Loader, Cameras and Bootstrap tests have their own test assemblies that compile only with the matching optional package. Run them from the Test Runner, or with `unity command test run --mode playmode|editmode`.
 
+## Branches and releases
+- `develop` is the default branch: all work lands here through pull requests from feature branches.
+- `main` only holds released code. A release is a pull request from `develop` to `main`, followed by the tag `vX.Y.Z` and a GitHub release on the merge commit.
+- Both branches are protected (pull request required, no force-push, no deletion).
+
 ## Contributing
-Issues and pull requests are welcome. Please follow Unity C# coding conventions and keep module-specific changes scoped to their respective folders.
+Issues and pull requests are welcome; open them against `develop`. Please follow Unity C# coding conventions and keep module-specific changes scoped to their respective folders.
 
