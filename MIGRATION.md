@@ -22,8 +22,43 @@ EventBus.Trigger("gameStarted");
 
 ### `ICollectible`, `SettingsData`, `PlayerProfileData` → your own types
 Import the **Deprecation Templates** sample (`ErccDev.Foundation.Samples.Templates`) and move the files into your game
-namespace. Members are identical; the `CreateAssetMenu` paths are `ErccDev/Templates/...` (edit them). They are new
-classes, so assets created from the old ScriptableObjects must be recreated.
+namespace. Members are identical; the `CreateAssetMenu` paths are `ErccDev/Templates/...` (edit them).
+
+**Existing assets: re-point them, don't recreate them.** They are new classes with a new script GUID, so old assets show a
+missing script. With the project under version control, replace the old GUID with the one in your copy's `.cs.meta` in the
+`m_Script` line of each `.asset`. The values and every reference to the asset are kept.
+
+| Old script | GUID in 1.x |
+|---|---|
+| `SettingsData` | `24a43b12bd971d74cb6e215137a4fb43` |
+| `PlayerProfileData` | `053226bf002d1524faecbaeea8f2d95f` |
+
+**Existing saves: convert the keys before the first load, or that data is lost.** Since 1.5.0 `SaveAllSO` (and so
+`GameDataServiceBase`) stores each ScriptableObject under `asset name|full type name`. Moving the class to your namespace
+changes the key: the old entry is not loaded (only a warning is logged) and the next save overwrites the file. Keep the
+asset names, and rename the type in the file once, before loading:
+```csharp
+// in your GameDataServiceBase subclass (System.IO; default JSON service and folder)
+protected override void Awake()
+{
+    MigrateSaveKeys();   // before base.Awake(), which loads
+    base.Awake();
+}
+
+void MigrateSaveKeys()
+{
+    string path = Path.Combine(Application.persistentDataPath, FileName);
+    if (!File.Exists(path)) return;
+
+    string json     = File.ReadAllText(path);
+    string migrated = json.Replace("|ErccDev.Foundation.Data.SettingsData",      "|" + typeof(SettingsData).FullName)
+                          .Replace("|ErccDev.Foundation.Data.PlayerProfileData", "|" + typeof(PlayerProfileData).FullName);
+    if (migrated != json) File.WriteAllText(path, migrated);
+}
+```
+Files written before 1.5.0 have no keys and load by list order: keep the order of `BuildObjects()`. The same loss happens
+whenever you rename a saved asset, its class or its namespace. To avoid it, implement `ISaveKeyProvider` with a fixed
+`SaveKey`; adding it to an object that already has saves also changes its key (to `key:<SaveKey>`), so convert those too.
 
 ### `TutorialManagerBase` / `TutorialTriggerStepBase` → `TutorialRunnerBase`
 Subclass `TutorialRunnerBase` and use its opt-in flags: `stepsWaitForNextStep` (trigger-gated flow), `tutorialMover`,
@@ -47,6 +82,17 @@ Differences: gated `NextStep()` only starts the next step and is ignored while a
 without the flag `NextStep()`/`SkipTutorial()` act only on `skippable` steps; the old manager always disabled its
 GameObject 6 s after the end, the runner needs `disableOnEnd`; `tutorialMoverPrefab` is now `tutorialMover`, so
 reassign it on your prefabs.
+
+`CompleteStep()` has no equivalent to override. To react when a step completes (not when it is skipped), compare the step
+around `base.Update()`. It runs after the next step has started, and misses a step asset listed twice in a row:
+```csharp
+protected override void Update()
+{
+    var step = currentStep;
+    base.Update();
+    if (step != null && currentStep != step) OnStepCompleted(step);   // your method
+}
+```
 
 ## Breaking changes in 2.0
 
