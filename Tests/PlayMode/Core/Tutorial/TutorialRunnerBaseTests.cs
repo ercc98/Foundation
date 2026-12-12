@@ -1,9 +1,13 @@
+using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.TestTools;
 using ErccDev.Foundation.Core.Events;
 using ErccDev.Foundation.Core.Save;
 using ErccDev.Foundation.Core.Tutorial;
+
+#pragma warning disable 0618   // TutorialManagerBase / TutorialTriggerStepBase are deprecated; still covered until 2.0
 
 public class TutorialRunnerBaseTests
 {
@@ -46,6 +50,10 @@ public class TutorialRunnerBaseTests
         {
             steps = s; uiProvider = uiMb; autoStart = auto; saveKey = key;
             ui = uiMb as ITutorialStepUI;
+        }
+        public void Setup(GameObject mover, bool gated = false, bool disable = false, float delay = 0f)
+        {
+            tutorialMover = mover; stepsWaitForNextStep = gated; disableOnEnd = disable; endDisableDelay = delay;
         }
         public void Tick()      => Update();
         public void CallStart() => Start();
@@ -280,6 +288,143 @@ public class TutorialRunnerBaseTests
         Assert.IsTrue(second.IsRunning);
     }
 
+    // ---------- Trigger-gated stepping, mover, disable on end ----------
+
+    [Test]
+    public void Gated_StartTutorial_Waits_For_NextStep_And_Each_Completed_Step_Waits_Again()
+    {
+        var r = CreateRunner();
+        r.Setup(null, gated: true);
+        r.StartTutorial();
+        Assert.IsTrue(r.IsRunning);
+        Assert.IsNull(r.CurrentStep, "Nothing starts until a trigger calls NextStep.");
+
+        r.NextStep();
+        Assert.AreSame(_steps[0], r.CurrentStep);
+
+        _conds[0].Done = true; r.Tick();
+        Assert.IsNull(r.CurrentStep, "A completed step does not start the next one by itself.");
+        Assert.IsTrue(r.IsRunning);
+
+        r.NextStep();
+        Assert.AreSame(_steps[1], r.CurrentStep);
+        _conds[1].Done = true; r.Tick();
+        Assert.IsFalse(r.IsRunning, "The last completed step ends the tutorial.");
+    }
+
+    [Test]
+    public void Gated_SkipTutorial_While_Waiting_Ends_It()
+    {
+        var r = CreateRunner();
+        r.Setup(null, gated: true);
+        int ended = 0; r.OnTutorialEnded += () => ended++;
+        r.StartTutorial();
+
+        r.SkipTutorial();
+
+        Assert.IsFalse(r.IsRunning);
+        Assert.AreEqual(1, ended);
+    }
+
+    [Test]
+    public void Mover_Is_Active_While_Running_And_Disabled_After_The_End()
+    {
+        var mover = Track(new GameObject("mover"));
+        mover.SetActive(false);
+        var r = CreateRunner();
+        r.Setup(mover);                    // no delay: disabled right at the end
+        r.StartTutorial();
+        Assert.IsTrue(mover.activeSelf);
+
+        _conds[0].Done = true; r.Tick();
+        _conds[1].Done = true; r.Tick();
+
+        Assert.IsFalse(mover.activeSelf);
+    }
+
+    [Test]
+    public void DisableOnEnd_Disables_The_Runner_GameObject()
+    {
+        var r = CreateRunner();
+        r.Setup(null, disable: true);
+        r.StartTutorial();
+        r.SkipTutorial();
+
+        Assert.IsFalse(r.gameObject.activeSelf);
+    }
+
+    [Test]
+    public void Gated_NextStep_Is_Ignored_While_A_Step_Is_Active_And_While_Idle()
+    {
+        var r = CreateRunner();
+        r.Setup(null, gated: true);
+        r.NextStep();
+        Assert.IsFalse(r.IsRunning, "Idle: NextStep does nothing.");
+
+        r.StartTutorial();
+        r.NextStep();                       // starts s0
+        r.NextStep();                       // a trigger re-entering mid-step
+
+        Assert.AreSame(_steps[0], r.CurrentStep, "The active step is not skipped.");
+        Assert.IsEmpty(_skippedIds);
+    }
+
+    [UnityTest]
+    public IEnumerator Mover_Is_Disabled_After_The_Delay()
+    {
+        var mover = Track(new GameObject("mover"));
+        var r = CreateRunner();
+        r.Setup(mover, delay: 0.05f);
+        r.StartTutorial();
+        r.SkipTutorial();
+        Assert.IsTrue(mover.activeSelf, "Still on during the delay.");
+
+        yield return new WaitForSeconds(0.2f);
+
+        Assert.IsFalse(mover.activeSelf);
+    }
+
+    [UnityTest]
+    public IEnumerator Restarting_During_The_Delay_Cancels_The_Pending_Disable()
+    {
+        var mover = Track(new GameObject("mover"));
+        var r = CreateRunner();
+        r.Setup(mover, delay: 0.05f);
+        r.StartTutorial();
+        r.SkipTutorial();
+        r.StartTutorial();                  // new run inside the delay
+
+        yield return new WaitForSeconds(0.2f);
+
+        Assert.IsTrue(mover.activeSelf, "The stale disable must not hit the new run.");
+        Assert.IsTrue(r.IsRunning);
+    }
+
+    [Test]
+    public void Disabling_The_Runner_During_The_Delay_Turns_The_Mover_Off()
+    {
+        var mover = Track(new GameObject("mover"));
+        var r = CreateRunner();
+        r.Setup(mover, delay: 5f);
+        r.StartTutorial();
+        r.SkipTutorial();
+
+        r.gameObject.SetActive(false);
+
+        Assert.IsFalse(mover.activeSelf);
+    }
+
+    [Test]
+    public void Defaults_Keep_The_Old_Behavior()
+    {
+        var r = CreateRunner();
+        r.StartTutorial();
+        _conds[0].Done = true; r.Tick();
+        _conds[1].Done = true; r.Tick();
+
+        Assert.IsTrue(r.gameObject.activeSelf, "No mover, no disableOnEnd: nothing is switched off.");
+    }
+
     // ---------- TutorialManagerBase raises the same event ----------
 
     [Test]
@@ -294,3 +439,4 @@ public class TutorialRunnerBaseTests
         CollectionAssert.AreEqual(new[] { "s0" }, _skippedIds);
     }
 }
+#pragma warning restore 0618
