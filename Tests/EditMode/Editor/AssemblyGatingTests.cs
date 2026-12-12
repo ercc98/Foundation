@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using NUnit.Framework;
 using UnityEditor;
+using PackageInfo = UnityEditor.PackageManager.PackageInfo;
 using UnityEngine;
 
 /// <summary>The optional assemblies compile only when their package is installed (versionDefines + defineConstraints).</summary>
@@ -10,13 +11,23 @@ public class AssemblyGatingTests
     [Serializable] private class VersionDefine { public string name, expression, define; }
     [Serializable] private class Asmdef { public string name; public string[] defineConstraints; public VersionDefine[] versionDefines; }
 
-    private static Asmdef Load(string assemblyName)
+    private static string AssetPathOf(string assemblyName)
     {
         var guid = AssetDatabase.FindAssets(assemblyName + " t:AssemblyDefinitionAsset")
                                 .FirstOrDefault(g => AssetDatabase.GUIDToAssetPath(g).EndsWith("/" + assemblyName + ".asmdef"));
         Assert.IsNotNull(guid, assemblyName + ".asmdef not found");
-        return JsonUtility.FromJson<Asmdef>(System.IO.File.ReadAllText(AssetDatabase.GUIDToAssetPath(guid)));
+        return AssetDatabase.GUIDToAssetPath(guid);
     }
+
+    // Works both embedded (Assets/...) and installed through UPM (Packages/... resolves into the package cache).
+    private static string DiskPath(string assetPath)
+    {
+        var info = PackageInfo.FindForAssetPath(assetPath);
+        return info == null ? assetPath : System.IO.Path.Combine(info.resolvedPath, assetPath.Substring(info.assetPath.Length + 1));
+    }
+
+    private static Asmdef Load(string assemblyName)
+        => JsonUtility.FromJson<Asmdef>(System.IO.File.ReadAllText(DiskPath(AssetPathOf(assemblyName))));
 
     [TestCase("ErccDev.Foundation.Cameras",   "com.unity.cinemachine",  "FOUNDATION_CINEMACHINE")]
     [TestCase("ErccDev.Foundation.Loader",    "com.unity.addressables", "FOUNDATION_ADDRESSABLES")]
@@ -33,8 +44,9 @@ public class AssemblyGatingTests
     {
         Assert.IsEmpty(Load("ErccDev.Foundation").defineConstraints);
 
-        var pkg = System.IO.File.ReadAllText(AssetDatabase.GUIDToAssetPath(AssetDatabase.FindAssets("package t:TextAsset", new[] { "Assets/Foundation" })
-                                    .First(g => AssetDatabase.GUIDToAssetPath(g).EndsWith("/package.json"))));
+        var root = PackageInfo.FindForAssetPath(AssetPathOf("ErccDev.Foundation"))?.resolvedPath
+                   ?? System.IO.Path.GetDirectoryName(System.IO.Path.GetDirectoryName(AssetPathOf("ErccDev.Foundation")));
+        var pkg  = System.IO.File.ReadAllText(System.IO.Path.Combine(root, "package.json"));
         StringAssert.DoesNotContain("com.unity.cinemachine", pkg);
         StringAssert.DoesNotContain("com.unity.addressables", pkg);
     }
