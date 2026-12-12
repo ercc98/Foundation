@@ -1,3 +1,20 @@
+# Migration guide
+
+## 2.0 → 2.1: Save has its own assembly
+
+The Save module (`ErccDev.Foundation.Core.Save`) moved from `ErccDev.Foundation` to the new assembly `ErccDev.Foundation.Save`.
+
+- **Your own asmdef references `ErccDev.Foundation` and uses any Save type** (`SaveService`, `ISaveService`, `GameDataServiceBase`...): add `ErccDev.Foundation.Save` to its references. Otherwise it fails with `CS0012` or `CS0246`.
+- **Your scripts are in `Assembly-CSharp`** (no asmdef): nothing to do.
+
+Scripts keep their GUIDs and namespaces are unchanged, so scenes, prefabs, assets and save files need nothing.
+
+Also check these, if your game depends on them:
+
+- The copy of an unreadable save file is now `.corrupt` (it was `.bak`). `.bak` is now the previous good file, and it is restored automatically.
+- If you delete save files with `File.Delete`, use `SaveService.Delete` instead. A plain `File.Delete` leaves the `.bak`, so the next load restores the old save.
+- `SaveObject` with a primitive, string, enum, array or list now saves the value. It used to write `{}`.
+
 # Migrating from 1.x to 2.0
 
 2.0.0 removes everything 1.8.0 deprecated and applies the breaking changes below. Compile on 1.8.x first: every

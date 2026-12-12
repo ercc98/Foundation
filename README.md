@@ -2,12 +2,13 @@
 
 ErccDev Foundation provides a set of reusable Unity utilities intended to speed up common gameplay, audio, and scene-management tasks across projects.
 
-**Version 2.0.1** · Unity 6000.2+ · requires the Input System. Upgrading from 1.x? Read [MIGRATION.md](MIGRATION.md) and the [CHANGELOG](CHANGELOG.md).
+**Version 2.1.0** · Unity 6000.2+ · requires the Input System. Upgrading from 1.x? Read [MIGRATION.md](MIGRATION.md) and the [CHANGELOG](CHANGELOG.md).
 
 **Documentation:** [start here](Documentation~/index.md) for the setup guide, architecture, saving guide and a page per module.
 
 ## Features
-- **Core**: Event bus (`EventBus`, with the package's event names in `FoundationEvents`), object factories and pooling (`IPoolable`), save-system primitives (`SaveService`, `GameDataServiceBase`), pause and gameplay-session services, tutorials, haptics, and lightweight animation helpers.
+- **Core**: Event bus (`EventBus`, with the package's event names in `FoundationEvents`), object factories and pooling (`IPoolable`), saving (`SaveService`, `SaveStore`, `GameDataServiceBase`), pause and gameplay-session services, tutorials, haptics, and lightweight animation helpers.
+  - **Save** (own assembly, `ErccDev.Foundation.Save`): JSON files with automatic backup restore, a cached key-value store (`SaveStore.Set("coins", 10)`), optional schema versions with migration, gzip and AES encryption with an integrity check, and an optional Newtonsoft serializer for dictionaries, sets and polymorphism. See the [saving guide](Documentation~/saving.md).
   - **FoundationRoot** (`Core/Bootstrap`): drop-in bootstrap that wires only the services you assign (EventBus, Save, Notifications, Audio, Loader); menu `ErccDev/Foundation/Create Foundation Root`.
   - **Services** (`IServiceContext`, `ServiceContext`, `GameContext`): one type-keyed service registry handed to achievement conditions, rewards and tutorial steps.
   - **Achievements**: Achievement system with persistent progress; conditions and rewards receive an `IServiceContext`.
@@ -30,7 +31,7 @@ Import them from **Package Manager → ErccDev Foundation → Samples**:
 ## Installation (UPM via Git URL)
 1. Open Unity and navigate to **Window → Package Manager**.
 2. Click the **+** button and select **Add package from git URL...**.
-3. Enter the repository URL pinned to a release tag: `https://github.com/ercc98/Foundation.git#v2.0.1`. Without a revision Unity installs the default branch (`develop`), which can be unstable; `#main` follows the latest release.
+3. Enter the repository URL pinned to a release tag: `https://github.com/ercc98/Foundation.git#v2.1.0`. Without a revision Unity installs the default branch (`develop`), which can be unstable; `#main` follows the latest release.
 4. Click **Add** to install the package.
 
 ### Manifest snippet
@@ -38,7 +39,7 @@ If you prefer editing `Packages/manifest.json` directly, add the dependency:
 
 ```json
 "dependencies": {
-  "com.erccdev.foundation": "https://github.com/ercc98/Foundation.git#v2.0.1",
+  "com.erccdev.foundation": "https://github.com/ercc98/Foundation.git#v2.1.0",
   // ...other dependencies
 }
 ```
@@ -47,12 +48,12 @@ If you prefer editing `Packages/manifest.json` directly, add the dependency:
 - Utilities are organized by module (Core, Audio, Input, Loader, Bootstrap, Cameras, Rendering); import the namespace relevant to the system you want to use.
 - Components are designed to be drop-in and lightweight—the package ships no prefabs: subclass or add the components yourself, and see the **Quick Start** sample for a wired scene.
 - The package follows standard Unity assembly definition conventions so it can be safely included in editor and runtime assemblies.
-- Assemblies: the core `ErccDev.Foundation` has no Cinemachine or Addressables dependency, and `package.json` no longer declares them. `ErccDev.Foundation.Cameras` (Cinemachine 3.1.6 up to 4.0), `.Loader` (Addressables 2.7.4 up to 3.0) and `.Bootstrap` (splash, needs Loader) are optional, auto-referenced assemblies that compile only when their package is installed in your project (`versionDefines` + `defineConstraints`); on a version below those floors the module silently drops out. Install Cinemachine/Addressables yourself if you use them; an asmdef that references `ErccDev.Foundation` by name must add the ones it uses.
+- Assemblies: the core `ErccDev.Foundation` has no Cinemachine or Addressables dependency, and `package.json` no longer declares them. `ErccDev.Foundation.Cameras` (Cinemachine 3.1.6 up to 4.0), `.Loader` (Addressables 2.7.4 up to 3.0) and `.Bootstrap` (splash, needs Loader) are optional, auto-referenced assemblies that compile only when their package is installed in your project (`versionDefines` + `defineConstraints`); on a version below those floors the module silently drops out. `ErccDev.Foundation.Save` is always compiled and `ErccDev.Foundation.Save.Newtonsoft` needs Newtonsoft Json (`com.unity.nuget.newtonsoft-json` 3.2.1 up to 4.0). Install Cinemachine/Addressables yourself if you use them; an asmdef that references `ErccDev.Foundation` by name must add the ones it uses.
 - Saving: `SaveAllSO` and `GameDataServiceBase` identify each ScriptableObject by asset name and full type name. Renaming a saved asset, its class or its namespace drops its saved data, unless the class implements `ISaveKeyProvider` from the start.
 - Quick start: add a `FoundationRoot` (menu `ErccDev/Foundation/Create Foundation Root`) and assign only the services you need. Import the **Quick Start** sample from the Package Manager for a working scene.
 
 ## Tests
-PlayMode tests live in `Tests/PlayMode` (mirroring `Runtime`) and EditMode tests in `Tests/EditMode`. The Loader, Cameras and Bootstrap tests have their own test assemblies that compile only with the matching optional package. Run them from the Test Runner, or with `unity command test run --mode playmode|editmode`.
+PlayMode tests live in `Tests/PlayMode` (mirroring `Runtime`) and EditMode tests in `Tests/EditMode`. The Save tests have their own assembly. The Loader, Cameras, Bootstrap and Save.Newtonsoft tests have test assemblies that compile only with the matching optional package. Run them from the Test Runner, or with `unity command test run --mode playmode|editmode`.
 
 ## Branches and releases
 - `develop` is the default branch: all work lands here through pull requests from feature branches.

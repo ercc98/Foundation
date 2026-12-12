@@ -7,7 +7,7 @@ scene loading, tutorials, cameras, etc.) so each new project starts from a teste
 designs over game-specific logic.
 
 Package: `com.erccdev.foundation` · Unity `6000.2` · depends on InputSystem (declared in `package.json`);
-Addressables and Cinemachine are optional (the Loader/Bootstrap and Cameras assemblies compile only when the game installs them). Assembly: `ErccDev.Foundation`, root namespace `ErccDev.Foundation`.
+Addressables, Cinemachine and Newtonsoft (`com.unity.nuget.newtonsoft-json`) are optional (the Loader/Bootstrap, Cameras and Save.Newtonsoft assemblies compile only when the game installs them). Assembly: `ErccDev.Foundation`, root namespace `ErccDev.Foundation`.
 Distributed via UPM git URL: `https://github.com/ercc98/Foundation.git`.
 
 ## Layout
@@ -21,6 +21,9 @@ Distributed via UPM git URL: `https://github.com/ercc98/Foundation.git`.
   - `Loader/` (Addressables), `Cameras/` (Cinemachine) and `Bootstrap/` (splash) are their own assemblies
     (`ErccDev.Foundation.Loader|Cameras|Bootstrap`), gated by `versionDefines` + `defineConstraints` so they compile only when
     Addressables/Cinemachine are installed; core must not reference them. Their tests live in their own gated test asmdefs.
+  - `Core/Save/` is its own assembly, `ErccDev.Foundation.Save`, always compiled and referenced by core. It may use only `System.*` and
+    `UnityEngine.*`, never another Foundation type (`SaveAssemblyTests` checks it). `Core/Save/NewtonsoftJson/`
+    (`ErccDev.Foundation.Save.Newtonsoft`) is gated by Newtonsoft the same way as the optional modules.
 - `Editor/` - editor-only assembly `ErccDev.Foundation.Editor` (menu items, validators).
 - `Samples~/` - UPM samples (not imported by Unity); author them in a temp folder under `Assets/`, then copy here.
 - `Tests/PlayMode/` — PlayMode tests mirroring the Runtime folder structure
@@ -65,6 +68,6 @@ Distributed via UPM git URL: `https://github.com/ercc98/Foundation.git`.
 - When adding a feature, add a matching PlayMode test under `Tests/PlayMode/<Module>/`;
   use `Tests/PlayMode/Input/` as the model for structure and style.
 - Versioning: keep `package.json` `version` and `CHANGELOG.md` in sync on release (a hook blocks `gh pr create` when they differ).
-- For Input System, Cinemachine and Addressables, check the docs for the version in `package.json` (Input System) or in the optional asmdefs' `versionDefines` (Cinemachine, Addressables) (context7 MCP if available) before writing code; don't rely on memory.
+- For Input System, Cinemachine, Addressables and Newtonsoft, check the docs for the version in `package.json` (Input System) or in the optional asmdefs' `versionDefines` (Cinemachine, Addressables, Newtonsoft) (context7 MCP if available) before writing code; don't rely on memory.
 - Whenever a new dependency is added to `package.json` or an optional asmdef's `versionDefines`, add it to the list above so it is also looked up via context7.
 - **Compatibility**: 2.0.0 was the breaking release (see MIGRATION.md); from here on no breaking API changes within 2.x, prefer additive changes. Supports Unity 6000.2 and newer only.

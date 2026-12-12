@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -10,56 +9,47 @@ namespace ErccDev.Foundation.Core.Save
     /// Writes/reads files under a base directory (by default Application.persistentDataPath).
     /// Supports ScriptableObjects (overwrite) and plain serializable objects.
     /// </summary>
-    public class JsonFileSaveService : ISaveService
+    /// <remarks>
+    /// The serializer applies to the plain object API only. ScriptableObjects always use JsonUtility: they are loaded by
+    /// overwriting an existing asset, which other serializers cannot do correctly.
+    /// </remarks>
+    public class JsonFileSaveService : ISaveService, ISaveFileOps
     {
-        private readonly string _baseDirectory;
+        private readonly ISaveSerializer _serializer;
 
         /// <param name="baseDirectory">
         /// Optional base directory for all save files.
         /// If null or empty, uses Application.persistentDataPath.
         /// </param>
-        public JsonFileSaveService(string baseDirectory = null)
-        {
-            if (string.IsNullOrWhiteSpace(baseDirectory))
-                _baseDirectory = Application.persistentDataPath;
-            else
-                _baseDirectory = baseDirectory;
+        public JsonFileSaveService(string baseDirectory = null) : this(new SaveFileStorage(baseDirectory), null) { }
 
-            if (!Directory.Exists(_baseDirectory))
-                Directory.CreateDirectory(_baseDirectory);
+        /// <param name="storage">Where and how the files are written (folder, versioning, compression, encryption).</param>
+        /// <param name="serializer">Serializer of the plain object API. Null uses JsonUtilitySaveSerializer.</param>
+        public JsonFileSaveService(SaveFileStorage storage, ISaveSerializer serializer)
+        {
+            Storage     = storage ?? throw new ArgumentNullException(nameof(storage));
+            _serializer = serializer ?? new JsonUtilitySaveSerializer();
         }
 
-        private string GetFilePath(string fileName)
-        {
-            if (string.IsNullOrWhiteSpace(fileName))
-                throw new ArgumentException("fileName cannot be null/empty.", nameof(fileName));
-
-            return Path.Combine(_baseDirectory, fileName);
-        }
+        /// <summary>The files behind this service. Pass it to SaveStore.Configure to share the folder and options.</summary>
+        public SaveFileStorage Storage { get; }
 
         // ---------- ScriptableObject API ----------
 
         public void SaveSO<T>(T data, string fileName, bool pretty = true) where T : ScriptableObject
         {
             if (!data) return;
-            string json = JsonUtility.ToJson(data, pretty);
-            AtomicWrite(GetFilePath(fileName), json);
+            Storage.Write(fileName, JsonUtility.ToJson(data, pretty));
         }
 
         public void LoadSO<T>(T data, string fileName) where T : ScriptableObject
         {
             if (!data) return;
-            string path = GetFilePath(fileName);
-            if (File.Exists(path))
-            {
-                try { JsonUtility.FromJsonOverwrite(File.ReadAllText(path), data); }
-                catch (Exception e) { WarnCorrupt(path, e); }   // unreadable file: keep the current data
-            }
-            else
-            {
-                // If no file exists yet, save the current default state
+            if (Storage.TryRead(fileName, json => { JsonUtility.FromJsonOverwrite(RequireText(json), data); return true; }, out _)) return;
+
+            // If no file exists yet, save the current default state (an unreadable file keeps the current data)
+            if (!Storage.Exists(fileName))
                 SaveSO(data, fileName);
-            }
         }
 
         /// <summary>
@@ -91,8 +81,7 @@ namespace ErccDev.Foundation.Core.Save
                 payload.entries.Add(new JsonEntry { key = keys[i], json = soJson });
             }
 
-            string json = JsonUtility.ToJson(payload, pretty);
-            AtomicWrite(GetFilePath(fileName), json);
+            Storage.Write(fileName, JsonUtility.ToJson(payload, pretty));
         }
 
         /// <summary>Loads by key when the file has entries; a legacy index-only file falls back to list order.</summary>
@@ -100,81 +89,55 @@ namespace ErccDev.Foundation.Core.Save
         {
             if (dataObjects == null || dataObjects.Count == 0) return;
 
-            string path = GetFilePath(fileName);
-            if (!File.Exists(path)) return;
+            if (!Storage.TryRead(fileName, json => JsonUtility.FromJson<JsonDataList>(RequireText(json)), out var payload) || payload == null) return;
 
-            try
+            string path = Storage.PathOf(fileName);
+            if (payload.entries != null && payload.entries.Count > 0)
             {
-                var payload = JsonUtility.FromJson<JsonDataList>(File.ReadAllText(path));
-                if (payload == null) return;
+                var byKey = new Dictionary<string, string>(payload.entries.Count, StringComparer.Ordinal);
+                foreach (var e in payload.entries)
+                    if (e != null && e.key != null) byKey[e.key] = e.json;
 
-                if (payload.entries != null && payload.entries.Count > 0)
+                var keys = BuildKeys(dataObjects);
+                for (int i = 0; i < dataObjects.Count; i++)
                 {
-                    var byKey = new Dictionary<string, string>(payload.entries.Count, StringComparer.Ordinal);
-                    foreach (var e in payload.entries)
-                        if (e != null && e.key != null) byKey[e.key] = e.json;
-
-                    var keys = BuildKeys(dataObjects);
-                    for (int i = 0; i < dataObjects.Count; i++)
+                    if (!dataObjects[i]) continue;
+                    if (!byKey.TryGetValue(keys[i], out var soJson))
                     {
-                        if (!dataObjects[i]) continue;
-                        if (!byKey.TryGetValue(keys[i], out var soJson))
-                        {
-                            Debug.LogWarning($"[JsonFileSaveService] No saved entry for '{keys[i]}' in '{path}' (renamed or new asset?); keeping its current data.");
-                            continue;
-                        }
-                        TryOverwrite(soJson, dataObjects[i], path);
+                        Debug.LogWarning($"[JsonFileSaveService] No saved entry for '{keys[i]}' in '{path}' (renamed or new asset?); keeping its current data.");
+                        continue;
                     }
-                    return;
+                    TryOverwrite(soJson, dataObjects[i], path);
                 }
-
-                if (payload.jsonData == null) return;
-                for (int i = 0; i < dataObjects.Count && i < payload.jsonData.Count; i++)
-                {
-                    if (!dataObjects[i] || string.IsNullOrEmpty(payload.jsonData[i])) continue;
-                    TryOverwrite(payload.jsonData[i], dataObjects[i], path);
-                }
+                return;
             }
-            catch (Exception e) { WarnCorrupt(path, e); }
+
+            if (payload.jsonData == null) return;
+            for (int i = 0; i < dataObjects.Count && i < payload.jsonData.Count; i++)
+            {
+                if (!dataObjects[i] || string.IsNullOrEmpty(payload.jsonData[i])) continue;
+                TryOverwrite(payload.jsonData[i], dataObjects[i], path);
+            }
         }
 
         // ---------- Plain object API ----------
 
         public void SaveObject<T>(T data, string fileName, bool pretty = true)
-        {
-            string json = JsonUtility.ToJson(data, pretty);
-            AtomicWrite(GetFilePath(fileName), json);
-        }
+            => Storage.Write(fileName, _serializer.Serialize(data, pretty));
 
         public bool TryLoadObject<T>(string fileName, out T data)
-        {
-            string path = GetFilePath(fileName);
-            if (File.Exists(path))
-            {
-                try
-                {
-                    data = JsonUtility.FromJson<T>(File.ReadAllText(path));
-                    return true;
-                }
-                catch (Exception e) { WarnCorrupt(path, e); }
-            }
+            => Storage.TryRead(fileName, _serializer.Deserialize<T>, out data);
 
-            data = default;
-            return false;
-        }
+        // ---------- File API ----------
+
+        public bool Exists(string fileName) => Storage.Exists(fileName);
+        public bool Delete(string fileName) => Storage.Delete(fileName);
 
         // ---------- Helpers ----------
 
-        private void AtomicWrite(string path, string contents)
-        {
-            string tmp = path + ".tmp";
-            File.WriteAllText(tmp, contents);
-
-            if (File.Exists(path))
-                File.Replace(tmp, path, null);
-            else
-                File.Move(tmp, path);
-        }
+        /// <summary>A ScriptableObject file is never empty, but JsonUtility accepts empty text without an error.</summary>
+        private static string RequireText(string json)
+            => string.IsNullOrWhiteSpace(json) ? throw new FormatException("the file is empty") : json;
 
         /// <summary>
         /// ISaveKeyProvider.SaveKey when implemented, else SO name + type. Repeated keys get a "#n" suffix by list order
@@ -205,13 +168,6 @@ namespace ErccDev.Foundation.Core.Save
             if (string.IsNullOrEmpty(json)) return;
             try { JsonUtility.FromJsonOverwrite(json, target); }
             catch (Exception e) { Debug.LogWarning($"[JsonFileSaveService] Skipped a corrupt entry for '{target.name}' in '{path}': {e.Message}"); }
-        }
-
-        /// <summary>Keeps a copy of the unreadable file (.bak) before the next save overwrites it.</summary>
-        private static void WarnCorrupt(string path, Exception e)
-        {
-            try { File.Copy(path, path + ".bak", true); } catch { /* best effort */ }
-            Debug.LogWarning($"[JsonFileSaveService] Could not read '{path}' (copy kept as .bak): {e.Message}");
         }
 
         [Serializable]

@@ -251,7 +251,8 @@ public class SaveServiceTests
 
         Assert.IsFalse(ok);
         Assert.IsNull(data);
-        Assert.IsTrue(File.Exists(_testFile + ".bak"), "A .bak copy of the corrupt file is kept.");
+        Assert.IsTrue(File.Exists(_testFile + ".corrupt"), "A .corrupt copy of the unreadable file is kept.");
+        Assert.IsFalse(File.Exists(_testFile + ".bak"), ".bak is reserved for the last good file.");
     }
 
     [Test]
