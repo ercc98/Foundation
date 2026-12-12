@@ -135,6 +135,7 @@ SaveService.Delete("run-stats.json");
 
 - `Exists` is also true when only the `.bak` is left, because a load would restore it.
 - `Delete` removes the file and its `.tmp`, `.bak` and `.corrupt` copies. It returns true when the file existed.
+- `Delete` throws an `ArgumentException` when the name points outside the save folder (`..` or an absolute path).
 - Do not delete save files with `File.Delete`. It leaves the `.bak`, so the next load brings the old save back.
 - A custom `ISaveService` supports them by also implementing `ISaveFileOps`. Without it, both calls log a warning and return false.
 
@@ -213,7 +214,7 @@ new NewtonsoftSaveSerializer(typeof(Sword), typeof(Potion));
 - It saves the same fields as `JsonUtility`: public ones and private ones with `[SerializeField]`. Properties are ignored.
 - It reads what the default serializer wrote, so you can switch after a release. The exception is a class saved as `null`, which the default serializer writes as empty text: here it counts as unreadable.
 - Switching back works for plain classes only, not for single values, arrays or lists.
-- Delegates and references to Unity objects are skipped.
+- Delegates and references to Unity objects are skipped, also in arrays, lists and other generic collections.
 - Unity types without public fields (`Rect`, `Bounds`, `Vector2Int`, `Vector3Int`, `RectInt`, `BoundsInt`, `LayerMask`, `AnimationCurve`, `Gradient`) are not supported and throw when you save. Store their values in your own fields. Check this before you switch a released game, because `JsonUtility` does save them.
 - On IL2CPP with managed stripping set to Medium or High, keep the constructors and fields of your own save classes with `[Preserve]` or a `link.xml`.
 

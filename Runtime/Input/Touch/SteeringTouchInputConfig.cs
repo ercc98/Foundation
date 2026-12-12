@@ -25,5 +25,9 @@ namespace ErccDev.Foundation.Input.Touch
         [Header("Relative Mode (Vertical)")]
         [Min(0f)] public float minDragPixelsY = 10f;
         [Min(1f)] public float maxDragPixelsY = 200f;
+
+        [Header("UI")]
+        [Tooltip("Ignore a touch that starts over UI, until it is released. Needs a PointerUIFilter: the uGUI assembly installs one.")]
+        public bool ignorePressOverUI = false;
     }
 }

@@ -1,5 +1,6 @@
 using System;
 using ErccDev.Foundation.Core.Input;
+using ErccDev.Foundation.Input.Shared;
 using UnityEngine;
 using ETouch = UnityEngine.InputSystem.EnhancedTouch;
 
@@ -8,7 +9,8 @@ namespace ErccDev.Foundation.Input.Pinch
     /// <summary>
     /// Two-finger pinch input. Polls the two active fingers each frame (EnhancedTouch) and raises
     /// <see cref="PinchedIn"/> / <see cref="PinchedOut"/> as they move closer or apart. Extra fingers
-    /// are ignored (the first two are tracked) when <see cref="PinchInputConfig.lockToFirstTwoFingers"/>.
+    /// are ignored (the first two are tracked) when <see cref="PinchInputConfig.lockToFirstTwoFingers"/>; when a
+    /// tracked finger lifts and two remain, the pinch ends and a new one starts.
     /// </summary>
     public class PinchInputSystem : InputModule<PinchInputConfig>, IPinchInput
     {
@@ -32,9 +34,19 @@ namespace ErccDev.Foundation.Input.Pinch
         float   _deltaPixels;
         Vector2 _midpoint;
 
+        readonly TwoFingerTracker _fingers = new();
+
         // EnhancedTouchSupport is reference-counted, so paired Enable/Disable plays nice with other modules.
-        public override void EnableModule()  => ETouch.EnhancedTouchSupport.Enable();
-        public override void DisableModule() => ETouch.EnhancedTouchSupport.Disable();
+        public override void EnableModule() => ETouch.EnhancedTouchSupport.Enable();
+
+        public override void DisableModule()
+        {
+            ETouch.EnhancedTouchSupport.Disable();
+            _fingers.Reset();
+
+            if (_isPinching)
+                EndPinch();
+        }
 
         protected override void ValidateOrWarn()
         {
@@ -47,21 +59,19 @@ namespace ErccDev.Foundation.Input.Pinch
         void Update()
         {
             if (config == null)
-                return;
-
-            var touches = ETouch.Touch.activeTouches;
-
-            bool tooFew  = touches.Count < 2;
-            bool tooMany = touches.Count > 2 && !config.lockToFirstTwoFingers;
-
-            if (tooFew || tooMany)
             {
                 if (_isPinching)
                     EndPinch();
                 return;
             }
 
-            EvaluatePinch(touches[0].screenPosition, touches[1].screenPosition);
+            bool hasPair = _fingers.TryGetPair(config.FingerSettings, out var fingerA, out var fingerB, out bool pairChanged);
+
+            if (_isPinching && (!hasPair || pairChanged))
+                EndPinch();
+
+            if (hasPair && isActiveAndEnabled)
+                EvaluatePinch(fingerA, fingerB);
         }
 
         // Drives the pinch from two screen-space finger positions. Isolated so it can be unit-driven.

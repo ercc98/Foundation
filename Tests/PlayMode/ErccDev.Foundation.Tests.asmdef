@@ -5,10 +5,7 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "ErccDev.Foundation",
-        "ErccDev.Foundation.Save",
-        "Unity.InputSystem",
-        "Unity.InputSystem.IntegrationTests",
-        "Unity.InputSystem.TestFramework"
+        "ErccDev.Foundation.Save"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

@@ -139,6 +139,41 @@ public class SwipeInputSystemTests
         Assert.IsFalse(fired, "Movement between the tap and swipe thresholds should be ignored.");
     }
 
+    // ---------- Payload and limits ----------
+
+    [Test]
+    public void Swipe_Raises_Swiped_With_Its_Data_After_The_Directional_Event()
+    {
+        var log = new System.Collections.Generic.List<string>();
+        SwipeData data = default;
+        _system.SwipeRight += () => log.Add("right");
+        _system.Swiped     += d => { log.Add("swiped"); data = d; };
+
+        Resolve(new Vector2(100f, 0f), 0.5f);
+
+        CollectionAssert.AreEqual(new[] { "right", "swiped" }, log);
+        Assert.AreEqual(SwipeDirection.Right, data.Direction);
+        Assert.AreEqual(new Vector2(100f, 0f), data.Delta);
+        Assert.AreEqual(0.5f, data.Duration, 1e-4f);
+        Assert.AreEqual(200f, data.Speed, 1e-2f);
+    }
+
+    [TestCase(0f, 0f,    true,  TestName = "Slow_Drag_Is_A_Swipe_By_Default")]
+    [TestCase(0.5f, 0f,  false, TestName = "Slow_Drag_Over_MaxSwipeTime_Is_Not_A_Swipe")]
+    [TestCase(0f, 100f,  false, TestName = "Slow_Drag_Under_MinSwipeSpeed_Is_Not_A_Swipe")]
+    [TestCase(0f, 20f,   true,  TestName = "Slow_Drag_Over_MinSwipeSpeed_Is_A_Swipe")]
+    public void Swipe_Limits(float maxTime, float minSpeed, bool expected)
+    {
+        _config.maxSwipeTime  = maxTime;
+        _config.minSwipeSpeed = minSpeed;
+        bool swiped = false;
+        _system.Swiped += _ => swiped = true;
+
+        Resolve(new Vector2(100f, 0f), 3f);   // 33 px/s
+
+        Assert.AreEqual(expected, swiped);
+    }
+
     // ---------- helpers ----------
 
     void Resolve(Vector2 delta, double heldFor) =>

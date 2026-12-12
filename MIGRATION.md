@@ -1,5 +1,20 @@
 # Migration guide
 
+## 2.1 → 2.2: Input has its own assembly
+
+The Input module (`ErccDev.Foundation.Input`, and `InputModule<T>` / `IInputModule<T>`) moved from `ErccDev.Foundation` to the new assembly `ErccDev.Foundation.Input`.
+
+- **Your own asmdef references `ErccDev.Foundation` and uses any Input type**: add `ErccDev.Foundation.Input` to its references. Add `ErccDev.Foundation.Input.UGUI` too if you use `VirtualJoystick` or `EventSystemPointerUIFilter`.
+- **Your scripts are in `Assembly-CSharp`** (no asmdef): nothing to do.
+
+Scripts keep their GUIDs and namespaces are unchanged, so scenes, prefabs and settings assets need nothing.
+
+Also check these, if your game depends on them:
+
+- Disabling a swipe, steering or pinch component during a touch now raises `EndTouch` or `PinchEnded`. A disabled gamepad component raises `ButtonReleased` for what was held, even if another component still uses the action.
+- A component no longer disables an action that your code had already enabled, or that another component still uses. If you relied on that, disable the action yourself.
+- In the Editor, pinch now responds to left Alt + left mouse button. Set `mouseSimulation` to `Off` in its settings to avoid it.
+
 ## 2.0 → 2.1: Save has its own assembly
 
 The Save module (`ErccDev.Foundation.Core.Save`) moved from `ErccDev.Foundation` to the new assembly `ErccDev.Foundation.Save`.
