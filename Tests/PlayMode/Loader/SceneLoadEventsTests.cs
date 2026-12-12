@@ -60,6 +60,23 @@ public class SceneLoadEventsTests
     }
 
     [UnityTest]
+    public IEnumerator A_Throwing_Subscriber_Does_Not_Stop_Later_Subscribers()
+    {
+        var other = new List<string>();
+        _loader.LoadCompleted += () => throw new System.InvalidOperationException("boom");
+        _loader.LoadCompleted += () => other.Add("late");        // subscribed after the thrower
+        _loader.Progress      += _ => throw new System.InvalidOperationException("boom");
+        _loader.Progress      += p => other.Add("late-progress");
+        LogAssert.Expect(LogType.Error, new Regex("TestScene_DoesNotExist"));
+        LogAssert.Expect(LogType.Exception, new Regex("boom"));   // Progress
+        LogAssert.Expect(LogType.Exception, new Regex("boom"));   // LoadCompleted
+
+        yield return _loader.CallLoadByName("TestScene_DoesNotExist");
+
+        CollectionAssert.AreEqual(new[] { "late-progress", "late" }, other);
+    }
+
+    [UnityTest]
     public IEnumerator A_Throwing_Subscriber_Does_Not_Break_The_Load()
     {
         _loader.LoadStarted += () => throw new System.InvalidOperationException("boom");

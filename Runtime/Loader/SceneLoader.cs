@@ -33,13 +33,28 @@ namespace ErccDev.Foundation.Loader
         public event Action        LoadCompleted;
 
         private void NotifyStarted()          => Raise(LoadStarted);
-        private void NotifyProgress(float p)  { try { Progress?.Invoke(Mathf.Clamp01(p)); } catch (Exception e) { Debug.LogException(e); } }
+        private void NotifyProgress(float p)  => Raise(Progress, Mathf.Clamp01(p));
         private void NotifyCompleted()        => Raise(LoadCompleted);
 
+        // Each subscriber runs on its own: one that throws is logged and the rest (a loading screen's LoadCompleted) still get called.
         private static void Raise(Action evt)
         {
-            try { evt?.Invoke(); }
-            catch (Exception e) { Debug.LogException(e); }   // a failing subscriber must not break the load
+            if (evt == null) return;
+            foreach (Action handler in evt.GetInvocationList())
+            {
+                try { handler(); }
+                catch (Exception e) { Debug.LogException(e); }
+            }
+        }
+
+        private static void Raise<T>(Action<T> evt, T arg)
+        {
+            if (evt == null) return;
+            foreach (Action<T> handler in evt.GetInvocationList())
+            {
+                try { handler(arg); }
+                catch (Exception e) { Debug.LogException(e); }
+            }
         }
 
         protected virtual void Awake()
