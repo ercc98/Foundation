@@ -6,7 +6,7 @@ namespace ErccDev.Foundation.Core.Tutorial.Conditions
 {
     /// <summary>
     /// Completes after an Input Action is performed a number of times while the step is active.
-    /// Can enable the action for the duration of the step; it only disables what it enabled.
+    /// The game enables the action; with enableIfDisabled the condition does it for the duration of the step.
     /// </summary>
     [CreateAssetMenu(menuName = "ErccDev/Tutorial/Conditions/Input Action")]
     public class InputActionCondition : TutorialCondition
@@ -14,8 +14,8 @@ namespace ErccDev.Foundation.Core.Tutorial.Conditions
         public InputActionReference action;
         [Min(1)] public int count = 1;
 
-        [Tooltip("Enable the action when the step starts if nobody has, and disable it again when the step ends. Turn it off if the game or another condition also manages the action.")]
-        public bool enableIfDisabled = true;
+        [Tooltip("Enable the action when the step starts if nobody has, and disable it again when the step ends. Only for actions nothing else uses: an input component that starts using it during the step stops responding.")]
+        public bool enableIfDisabled = false;
 
         private InputAction _action;   // the one we subscribed to, even if the reference changes mid-step
         private bool _enabledHere;
@@ -29,7 +29,12 @@ namespace ErccDev.Foundation.Core.Tutorial.Conditions
             if (_action == null) return;
 
             _action.performed += OnPerformed;
-            if (!enableIfDisabled || _action.enabled) return;
+            if (_action.enabled) return;
+            if (!enableIfDisabled)
+            {
+                Debug.LogWarning($"[{GetType().Name}] '{name}': the action '{_action.name}' is disabled, so the step won't complete until something enables it.", this);
+                return;
+            }
             _action.Enable();
             _enabledHere = true;
         }

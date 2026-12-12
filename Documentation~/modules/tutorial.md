@@ -84,7 +84,7 @@ Create them from **ErccDev > Tutorial > Conditions**. Namespace: `ErccDev.Founda
 | Condition | Completes when |
 |---|---|
 | `EventBusCondition` | The event `eventName` was raised `count` times. With `payloadId`, only events with that `FoundationEvents.PayloadId` count |
-| `InputActionCondition` | The action was performed `count` times. With `enableIfDisabled`, it enables the action during the step and disables it afterwards |
+| `InputActionCondition` | The action was performed `count` times. The action must be enabled by your game or an input component. With `enableIfDisabled` (off by default), the condition enables it during the step and disables it afterwards |
 | `TimerCondition` | `seconds` have passed. `unscaledTime` keeps counting while the game is paused |
 
 They count only while their step is active.
@@ -136,6 +136,6 @@ Turn on `cloneConditions` to give each step its own copy. It is off only to keep
 ## Limits
 
 - A step with no condition never completes. If it is not `skippable` either, the tutorial gets stuck.
-- `InputActionCondition` disables the action it enabled, even if another script or runner started using it during the step. If something else needs that action, enable it yourself and turn off `enableIfDisabled`.
+- With `enableIfDisabled` on, `InputActionCondition` disables the action it enabled, even if an input component, script or runner started using it during the step. Turn it on only for actions nothing else uses.
 - An action of type Value is performed every time its value changes, so use a Button action with `count`.
 - The end delay uses scaled time, so it stops while `Time.timeScale` is 0.

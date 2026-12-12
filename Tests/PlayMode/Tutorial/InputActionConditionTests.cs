@@ -1,6 +1,8 @@
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.TestTools;
 using ErccDev.Foundation.Core.Tutorial.Conditions;
 
 /// <summary>Drives InputActionCondition through a real Input System device.</summary>
@@ -35,6 +37,7 @@ public class InputActionConditionTests : InputTestFixture
     [Test]
     public void InputActionCondition_Completes_On_Performed_Count()
     {
+        _jump.Enable();
         _condition.count = 2;
         _condition.Initialize(null);
 
@@ -50,6 +53,7 @@ public class InputActionConditionTests : InputTestFixture
     [Test]
     public void InputActionCondition_Restores_The_Enabled_State_On_Cleanup()
     {
+        _condition.enableIfDisabled = true;
         _condition.Initialize(null);
         Assert.IsTrue(_jump.enabled);
         _condition.Cleanup();
@@ -64,11 +68,25 @@ public class InputActionConditionTests : InputTestFixture
     [Test]
     public void InputActionCondition_Leaves_A_Disabled_Action_Alone_When_EnableIfDisabled_Is_Off()
     {
-        _condition.enableIfDisabled = false;
+        LogAssert.Expect(LogType.Warning, new Regex("Jump"));
 
-        _condition.Initialize(null);
+        _condition.Initialize(null);   // off is the default
 
         Assert.IsFalse(_jump.enabled);
+    }
+
+    [Test]
+    public void InputActionCondition_By_Default_Keeps_An_Action_Enabled_By_Others_During_The_Step()
+    {
+        LogAssert.Expect(LogType.Warning, new Regex("Jump"));
+        _condition.Initialize(null);
+        _jump.Enable();   // an input component starts using it mid-step
+
+        PressAndRelease(_keyboard.spaceKey);
+        Assert.IsTrue(_condition.IsCompleted());
+
+        _condition.Cleanup();
+        Assert.IsTrue(_jump.enabled);
     }
 
     [Test]

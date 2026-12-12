@@ -9,7 +9,11 @@ The Tutorial module (`ErccDev.Foundation.Core.Tutorial`) moved from `ErccDev.Fou
 
 Scripts keep their GUIDs and the namespace is unchanged, so scenes, prefabs, assets and saved progress need nothing.
 
-Also check this, if you subclass `TutorialRunnerBase`:
+Also check this, if your game depends on it:
+
+- An exception thrown by `ITutorialStepUI.Hide` or by a condition's `Cleanup` is now logged and the tutorial continues. It used to reach the code that called `NextStep` or `SkipTutorial`, so a `try`/`catch` there no longer sees it.
+
+And this, if you subclass `TutorialRunnerBase`:
 
 - It has new members: `Started`, `StepStarted`, `StepCompleted`, `StepSkipped`, `Ended`, `LastEndReason`, `CurrentCondition`, `TutorialId`, `ResetProgress`, `ResolveResumeIndex`, `cloneConditions`, `resumeFromSavedStep` and `tutorialId`. If your class already declares one, you get the warning `CS0108` or `CS0114`: rename yours, or add `new` or `override`. A serialized field with the same name must be renamed, because Unity does not support serializing it twice.
 - The runner reads the condition through `CurrentCondition` and no longer calls `TutorialStep.Initialize`, `IsCompleted` and `Cleanup`. If you replace `StartStep` without calling the base method, it still runs on the step as before.
