@@ -1,3 +1,15 @@
+## [Unreleased]
+	- Changed packaging (migration note, see MIGRATION.md): Save is now its own assembly, ErccDev.Foundation.Save, with no dependency on the rest of Foundation. A consumer asmdef that references ErccDev.Foundation by name and uses any type in ErccDev.Foundation.Core.Save must also reference ErccDev.Foundation.Save; Assembly-CSharp needs nothing. Scripts keep their GUIDs and namespaces are unchanged
+	- Added SaveService.Exists and SaveService.Delete through the new ISaveFileOps, implemented by JsonFileSaveService. ISaveService is unchanged: with a custom service that does not implement ISaveFileOps they warn and return false
+	- Added SaveFileStorage (atomic writes, backup and recovery) and the events SaveService.FileRecovered and SaveService.FileCorrupt: when a file is unreadable, or missing after an interrupted write, its .bak is loaded and restored
+	- Changed: .bak is now the previous good file. The copy of an unreadable file is .corrupt (it was .bak). An empty file now counts as unreadable for LoadSO and LoadAllSO. Games that reset progress with File.Delete must use SaveService.Delete, or the .bak brings the save back
+	- Added SaveFileOptions (SchemaVersion, Migrator, Transforms) and ISaveMigrator: optional schema version in a small file header and a hook that upgrades the JSON before it is parsed. With the default options files are byte-identical to 2.0.x
+	- Added ISaveTransform with GzipSaveTransform and AesHmacSaveTransform (AES-256 with an HMAC-SHA256 integrity check), and the SaveSecuritySettings asset (ErccDev/Save/Security Settings). Plain files still load after turning encryption on
+	- Added ISaveSerializer, JsonUtilitySaveSerializer (default) and JsonFileSaveService(SaveFileStorage, ISaveSerializer). Subclass note: JsonFileSaveService gained the public members Storage, Exists and Delete
+	- Changed: SaveObject / TryLoadObject with a primitive, string, enum, array or list now saves the value (it used to write {}). Other System types JsonUtility cannot write (Dictionary, HashSet, DateTime...) still give {}, now with a warning
+	- Added the optional assembly ErccDev.Foundation.Save.Newtonsoft, compiled only with com.unity.nuget.newtonsoft-json 3.2.1 up to 4.0 (FOUNDATION_NEWTONSOFT): NewtonsoftSaveSerializer adds dictionaries, sets and polymorphism limited to the known types you list
+	- Added SaveStore, ISaveStore and FileSaveStore: key-value data cached in memory and written on Flush, on pause, on quit (SaveStoreFlusher) and optionally every AutoFlushInterval seconds
+	- Rewrote the saving guide and added PlayMode tests for the above, in their own test assemblies
 ## [2.0.1] - 11 December 2026
 	- Documentation release: no runtime, editor or API changes since 2.0.0
 	- Added package documentation (Documentation~): setup guide, architecture, saving guide, design decisions and one page per module, linked from the README. The Audio, Input, Loader and Pooling pages list the known issues and how to avoid them

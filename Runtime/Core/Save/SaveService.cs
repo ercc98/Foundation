@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -12,7 +13,18 @@ namespace ErccDev.Foundation.Core.Save
         private static ISaveService _default;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() => _default = null;   // back to the lazy default
+        private static void ResetStatics()
+        {
+            _default      = null;   // back to the lazy default
+            FileRecovered = null;
+            FileCorrupt   = null;
+        }
+
+        /// <summary>An unreadable or missing file was loaded from its .bak. Argument: file name.</summary>
+        public static event Action<string> FileRecovered;
+
+        /// <summary>A file could not be read and no backup could replace it. Argument: file name.</summary>
+        public static event Action<string> FileCorrupt;
 
         /// <summary>
         /// Current default save service (a JsonFileSaveService, created on first use).
@@ -49,5 +61,25 @@ namespace ErccDev.Foundation.Core.Save
 
         public static bool TryLoadObject<T>(string fileName, out T data)
             => Default.TryLoadObject(fileName, out data);
+
+        // ---------- File API ----------
+
+        /// <summary>True when there is something to load. False, with a warning, when the service has no ISaveFileOps.</summary>
+        public static bool Exists(string fileName) => FileOps()?.Exists(fileName) ?? false;
+
+        /// <summary>Deletes the file and its siblings; true when it existed. False, with a warning, when the service has no ISaveFileOps.</summary>
+        public static bool Delete(string fileName) => FileOps()?.Delete(fileName) ?? false;
+
+        // ---------- Helpers ----------
+
+        private static ISaveFileOps FileOps()
+        {
+            if (Default is ISaveFileOps ops) return ops;
+            Debug.LogWarning($"[SaveService] {Default.GetType().Name} does not implement ISaveFileOps");
+            return null;
+        }
+
+        internal static void RaiseRecovered(string fileName) => FileRecovered?.Invoke(fileName);
+        internal static void RaiseCorrupt(string fileName)   => FileCorrupt?.Invoke(fileName);
     }
 }

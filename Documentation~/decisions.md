@@ -8,6 +8,8 @@ Why the package works the way it does, and when to reconsider. Add an entry when
 
 **Why:** those packages are heavy and many games do not use them. Splitting the rest would add references to every game's asmdef without removing a dependency.
 
+**Exception:** Save is its own assembly, with no dependency on the rest, so it can become a separate package. See its [design notes](saving.md#design-notes).
+
 **Cost:** unused modules such as Achievements are always installed. Below the supported version, an optional module disappears without a warning.
 
 **Reconsider if:** a core module needs a new package.

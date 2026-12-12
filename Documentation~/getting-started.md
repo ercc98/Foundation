@@ -18,10 +18,11 @@ Install these only if you use the module:
 |---|---|---|
 | Loader, Splash | Addressables | 2.7.4 up to 3.0 |
 | Cameras | Cinemachine | 3.1.6 up to 4.0 |
+| Newtonsoft serializer for [Saving](saving.md#newtonsoft) | `com.unity.nuget.newtonsoft-json` | 3.2.1 up to 4.0 |
 
 Outside those ranges the module does not compile and Unity gives no warning: you only see "type not found" errors in your code.
 
-If your scripts have their own asmdef, reference `ErccDev.Foundation`, plus `ErccDev.Foundation.Loader`, `.Cameras` or `.Bootstrap` if you use them.
+If your scripts have their own asmdef, reference `ErccDev.Foundation`, plus `ErccDev.Foundation.Save`, `.Save.Newtonsoft`, `.Loader`, `.Cameras` or `.Bootstrap` if you use them.
 
 ## 2. Create the root
 

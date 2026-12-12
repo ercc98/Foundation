@@ -1,6 +1,6 @@
 # Architecture
 
-Foundation is one core assembly plus three optional ones. Games subclass its base classes, configure them with ScriptableObjects and reach the shared services through static facades.
+Foundation is one core assembly, a Save assembly and four optional ones. Games subclass its base classes, configure them with ScriptableObjects and reach the shared services through static facades.
 
 ## Assemblies
 
@@ -16,12 +16,17 @@ graph TD
     Cameras["ErccDev.Foundation.Cameras"] --> Core
     Editor["ErccDev.Foundation.Editor<br/>(Editor only)"] --> Core
     Core["ErccDev.Foundation<br/>(core)"] --> InputSystem[Input System]
+    Core --> Save["ErccDev.Foundation.Save"]
+    SaveNewtonsoft["ErccDev.Foundation.Save.Newtonsoft"] --> Save
+    SaveNewtonsoft --> Newtonsoft[Newtonsoft Json]
+    Game -.-> SaveNewtonsoft
     Loader --> Addressables
     Cameras --> Cinemachine
 ```
 
 - The core never references an optional assembly.
-- Loader and Bootstrap compile only with Addressables installed, and Cameras only with Cinemachine (`versionDefines` and `defineConstraints`).
+- Save is its own assembly and depends on nothing else in Foundation. The reasons are in its [design notes](saving.md#design-notes).
+- Loader and Bootstrap compile only with Addressables installed, Cameras only with Cinemachine and Save.Newtonsoft only with Newtonsoft Json (`versionDefines` and `defineConstraints`).
 - Each optional assembly has its own gated test assembly.
 
 ## Layers in the core
