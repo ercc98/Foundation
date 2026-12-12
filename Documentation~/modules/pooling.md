@@ -35,7 +35,7 @@ factory.Recycle(bullet);
 - Create the instances from an inactive prefab if `OnEnable` should not run while the pool fills up.
 - `ObjectPool<T>` can be used without a factory. Its instances come back inactive, so activate them yourself.
 
-## Known issue in 2.0.0
+## Known issue in 2.0.1
 
 **Recycle each instance once.** Recycling it twice puts it in the pool twice, and two later spawns return the same object. This happens easily when a timer and a collision both recycle a bullet. Guard it:
 

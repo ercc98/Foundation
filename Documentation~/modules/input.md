@@ -66,7 +66,7 @@ Buttons are named by position (`South`, `East`, `West`, `North`), so the same co
 
 Each component enables and disables its actions. If two components share an action, disabling one also stops the other. Use separate actions when they are not active at the same time.
 
-## Known issues in 2.0.0
+## Known issues in 2.0.1
 
 - **Swipe:** the starting point can be out of date, so the first tap can be read as a swipe. Steering does not have this problem.
 - **Swipe and steering:** if you disable the component during a touch, `IsTouching` stays `true` and `EndTouch` is not raised. Disable it after the touch ends.

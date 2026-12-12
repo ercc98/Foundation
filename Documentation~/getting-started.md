@@ -7,7 +7,7 @@ This guide takes an empty project to a scene where the shared services are runni
 Add the package to `Packages/manifest.json`, pinned to a release tag:
 
 ```json
-"com.erccdev.foundation": "https://github.com/ercc98/Foundation.git#v2.0.0"
+"com.erccdev.foundation": "https://github.com/ercc98/Foundation.git#v2.0.1"
 ```
 
 Without a tag Unity installs the `develop` branch, which can be unstable.

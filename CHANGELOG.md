@@ -1,3 +1,9 @@
+## [2.0.1] - 11 December 2026
+	- Documentation release: no runtime, editor or API changes since 2.0.0
+	- Added package documentation (Documentation~): setup guide, architecture, saving guide, design decisions and one page per module, linked from the README. The Audio, Input, Loader and Pooling pages list the known issues and how to avoid them
+	- Fixed MIGRATION.md: moving SettingsData / PlayerProfileData to a game namespace changes their save key, so data saved with 1.5.0 or newer was not loaded. The guide now includes a one-time key conversion, explains how to re-point existing assets instead of recreating them, and how to react to a completed tutorial step without CompleteStep()
+	- Fixed README.md: added the gamepad module, removed the mention of prefabs the package does not ship, documented how saved ScriptableObjects are identified and the develop/main branch flow
+	- Added documentationUrl and changelogUrl to package.json
 ## [2.0.0] - 11 December 2026
 	- BREAKING (see MIGRATION.md): removed what 1.8.0 deprecated: GameEvents, ICollectible, SettingsData, PlayerProfileData, TutorialManagerBase and TutorialTriggerStepBase (use GameSessionController / EventBus, the "Deprecation Templates" sample and TutorialRunnerBase)
 	- BREAKING: IAchievementContext and ITutorialContext are removed; IAchievementCondition/AchievementCondition/AchievementDefinition.Initialize, IReward/Reward.Grant, ITutorialCondition/TutorialCondition/TutorialStep.Initialize and ITutorialManagerConfig.SetContext now take IServiceContext. GameContext is a plain ServiceContext with a fluent Add, and TutorialContext (same body) is now [Obsolete] and removed in 3.0, and the namespace cycle between Core.Services and Achievements/Tutorial is gone
