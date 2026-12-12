@@ -72,7 +72,18 @@ namespace ErccDev.Foundation.Core.Bootstrap
 
         protected virtual void BootSave()
         {
-            if (saveService is ISaveService svc) SaveService.SetDefault(svc);
+            if (saveService is not ISaveService svc) return;
+
+            // The facade outlives scenes: keep the service's object alive (a prefab asset is instantiated first).
+            var go = saveService.gameObject;
+            if (!go.scene.IsValid())
+            {
+                var clone = Instantiate(saveService);
+                svc = (ISaveService)clone;
+                go  = clone.gameObject;
+            }
+            DontDestroyOnLoad(go.transform.root.gameObject);
+            SaveService.SetDefault(svc);
         }
 
         protected virtual void BootNotifications()

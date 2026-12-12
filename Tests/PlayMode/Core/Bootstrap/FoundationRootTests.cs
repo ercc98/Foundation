@@ -116,6 +116,20 @@ public class FoundationRootTests
     }
 
     [Test]
+    public void Assigned_Save_Service_Object_Survives_Scene_Loads()
+    {
+        var save   = Make("Save").AddComponent<FakeSave>();
+        var before = SaveService.Default;
+
+        try
+        {
+            MakeRoot(r => Wire(r, "saveService", save));
+            Assert.AreEqual("DontDestroyOnLoad", save.gameObject.scene.name, "The save object must persist like the root does.");
+        }
+        finally { SaveService.SetDefault(before); }
+    }
+
+    [Test]
     public void Non_Save_Component_In_Save_Slot_Is_Ignored()
     {
         var plain  = Make("Plain").AddComponent<MarkerBehaviour>();
