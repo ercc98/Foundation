@@ -1,0 +1,85 @@
+# Architecture
+
+Foundation is one core assembly plus three optional ones. Games subclass its base classes, configure them with ScriptableObjects and reach the shared services through static facades.
+
+## Assemblies
+
+```mermaid
+graph TD
+    Game[Your game] --> Core
+    Game -.-> Loader
+    Game -.-> Cameras
+    Game -.-> Splash
+    Splash["ErccDev.Foundation.Bootstrap<br/>(splash)"] --> Loader
+    Splash --> Core
+    Loader["ErccDev.Foundation.Loader"] --> Core
+    Cameras["ErccDev.Foundation.Cameras"] --> Core
+    Editor["ErccDev.Foundation.Editor<br/>(Editor only)"] --> Core
+    Core["ErccDev.Foundation<br/>(core)"] --> InputSystem[Input System]
+    Loader --> Addressables
+    Cameras --> Cinemachine
+```
+
+- The core never references an optional assembly.
+- Loader and Bootstrap compile only with Addressables installed, and Cameras only with Cinemachine (`versionDefines` and `defineConstraints`).
+- Each optional assembly has its own gated test assembly.
+
+## Layers in the core
+
+Dependencies point down, and there are no cycles.
+
+| Layer | Modules | Depends on |
+|---|---|---|
+| Startup | `FoundationRoot` | Events, Save, Notifications, Audio |
+| Bridges | `AchievementNotificationSource`, `CollectionNotificationSource`, `CollectionRewardGranter`, `CollectionCompletionCondition`, `UnlockCollectionEntryReward` | The modules they connect |
+| Progression | Achievements, Collection, Tutorial, Notifications | Events and, depending on the module, Save, Services, Rewards and Validation |
+| Shared contracts | Rewards | Services |
+| Infrastructure | Events, Save, Services, Pooling, Factories, Haptics, Validation | Nothing, except Factories on Pooling |
+| Standalone | Audio, Input, Pause, Gameplay, Animations, Rendering | No other module; Input uses the Input System |
+
+`FoundationRoot` takes the loader as a plain GameObject, so the core needs no reference to the Loader assembly.
+
+## Patterns
+
+| Pattern | Purpose | Example |
+|---|---|---|
+| Interface and base class | Subclass and override only what you need | `IAudioService`, `AudioManagerBase` |
+| Static facade over a replaceable service | Call in one line, swap the implementation | `SaveService.SetDefault(...)` |
+| ScriptableObject data | Author content and settings without code | `AchievementDefinition`, `SoundGroup` |
+| String event bus | Communicate without references | `EventBus`, `FoundationEvents` |
+| Service context | Give conditions and rewards access to the game | `IServiceContext` |
+| Optional bridge | Connect two modules that do not know each other | `CollectionRewardGranter` |
+
+## How an achievement unlocks
+
+```mermaid
+sequenceDiagram
+    participant G as Game
+    participant E as EventBus
+    participant C as Condition
+    participant A as Achievement manager
+    participant S as SaveService
+    participant N as Notifications
+    G->>E: Trigger("enemyKilled")
+    E->>C: counts the event
+    C->>A: ProgressChanged (autoEvaluate)
+    A->>A: Evaluate() and Unlock()
+    A->>G: Reward.Grant(context)
+    A->>S: saves the progress
+    A->>N: OnUnlocked, through the bridge
+    A->>E: Trigger("achievementUnlocked")
+```
+
+With `autoEvaluate` off, your game calls `Evaluate()` itself.
+
+## Startup and lifetime
+
+`FoundationRoot` runs at execution order -1000 and starts EventBus, Save, Notifications, Audio and Loader, in that order.
+
+Static state resets at `SubsystemRegistration`, so the services also work with domain reload disabled.
+
+## Where it departs from the patterns
+
+- Audio has no static facade. [Audio](modules/audio.md) shows a small subclass that adds global access.
+- `GameContext` is a plain class and cannot be assigned in the inspector. [Getting started](getting-started.md#4-connect-your-game-to-conditions-and-rewards) has the adapter.
+- `FoundationRoot` is concrete on purpose: you override its `Boot*` steps.
