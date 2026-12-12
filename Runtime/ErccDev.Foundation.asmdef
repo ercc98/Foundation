@@ -2,8 +2,7 @@
     "name": "ErccDev.Foundation",
     "rootNamespace": "ErccDev.Foundation",
     "references": [
-        "ErccDev.Foundation.Save",
-        "Unity.InputSystem"
+        "ErccDev.Foundation.Save"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

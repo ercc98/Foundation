@@ -1,5 +1,7 @@
 using System;
 using ErccDev.Foundation.Core.Input;
+using ErccDev.Foundation.Input.Shared;
+using ErccDev.Foundation.Input.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Scripting.APIUpdating;
@@ -98,42 +100,18 @@ namespace ErccDev.Foundation.Input.Touch
             Positive
         }
 
+        readonly PointerActions _pointer = new();
+
         public override void EnableModule()
         {
-            if (config?.pointerPress != null)
-            {
-                var press = config.pointerPress.action;
-                press.started += OnPressStarted;
-                press.canceled += OnPressCanceled;
-                press.Enable();
-            }
-
-            if (config?.pointerPosition != null)
-            {
-                var position = config.pointerPosition.action;
-                position.performed += OnPointerMoved;
-                position.canceled += OnPointerMoved;
-                position.Enable();
-            }
+            if (config != null)
+                _pointer.Bind(config.pointerPress, config.pointerPosition, OnPressStarted, OnPressCanceled, OnPointerMoved);
         }
 
         public override void DisableModule()
         {
-            if (config?.pointerPress != null)
-            {
-                var press = config.pointerPress.action;
-                press.started -= OnPressStarted;
-                press.canceled -= OnPressCanceled;
-                press.Disable();
-            }
-
-            if (config?.pointerPosition != null)
-            {
-                var position = config.pointerPosition.action;
-                position.performed -= OnPointerMoved;
-                position.canceled -= OnPointerMoved;
-                position.Disable();
-            }
+            _pointer.Unbind();
+            EndPress();
         }
 
         protected override void ValidateOrWarn()
@@ -150,13 +128,19 @@ namespace ErccDev.Foundation.Input.Touch
                 return;
 
             DisableModule();
-            EnableModule();
+
+            if (isActiveAndEnabled)   // ending the gesture raises events: a listener may have disabled it
+                EnableModule();
         }
 
         void OnPressStarted(InputAction.CallbackContext ctx)
         {
+            _pointerPosition = PointerReader.ReadPressPosition(ctx, config?.pointerPosition);
+
+            if (config != null && config.ignorePressOverUI && PointerUIFilter.IsOverUI(_pointerPosition))
+                return;
+
             _isPressing = true;
-            _pointerPosition = ReadPressPosition(ctx);
             _startPosition = _pointerPosition;
             _currentXState = AxisState.Center;
             _currentYState = AxisState.Center;
@@ -172,7 +156,16 @@ namespace ErccDev.Foundation.Input.Touch
             if (!_isPressing)
                 return;
 
-            _pointerPosition = ReadPressPosition(ctx);
+            _pointerPosition = PointerReader.ReadPressPosition(ctx, config?.pointerPosition);
+            EndPress();
+        }
+
+        // Shared by the real release and by disabling the module mid-touch.
+        void EndPress()
+        {
+            if (!_isPressing)
+                return;
+
             _isPressing = false;
 
             if (_currentXState != AxisState.Center)
@@ -256,26 +249,6 @@ namespace ErccDev.Foundation.Input.Touch
             if (steer < 0f) return AxisState.Negative;
             if (steer > 0f) return AxisState.Positive;
             return AxisState.Center;
-        }
-
-        /// <summary>
-        /// Reads the position from the pointer that raised the press. The position action may not have
-        /// processed the same event yet, so its value can be stale (origin on the first touch, the
-        /// previous lift point after that). Falls back to the position action for non-pointer devices.
-        /// </summary>
-        Vector2 ReadPressPosition(InputAction.CallbackContext ctx)
-        {
-            if (ctx.control?.device is Pointer pointer)
-                return pointer.position.ReadValue();
-
-            return ReadPointer();
-        }
-
-        Vector2 ReadPointer()
-        {
-            return config?.pointerPosition != null
-                ? config.pointerPosition.action.ReadValue<Vector2>()
-                : Vector2.zero;
         }
 
         float GetAbsoluteSteeringX() => AbsoluteSteering(NormalizedX, config.centerDeadZoneNormalizedX);

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using ErccDev.Foundation.Core.Input;
+using ErccDev.Foundation.Input.Shared;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -106,6 +107,24 @@ namespace ErccDev.Foundation.Input.Gamepad
                 _teardown[i]?.Invoke();
 
             _teardown.Clear();
+            ReleaseHeld();
+        }
+
+        // The callbacks are gone by now, so nothing else cancels what is held.
+        void ReleaseHeld()
+        {
+            if (_rawMove != Vector2.zero) { _rawMove = Vector2.zero; MoveChanged?.Invoke(Move); }
+            if (_rawLook != Vector2.zero) { _rawLook = Vector2.zero; LookChanged?.Invoke(Look); }
+
+            if (_rawLeftTrigger  != 0f) { _rawLeftTrigger  = 0f; LeftTriggerChanged?.Invoke(LeftTrigger); }
+            if (_rawRightTrigger != 0f) { _rawRightTrigger = 0f; RightTriggerChanged?.Invoke(RightTrigger); }
+
+            _rawDpad = Vector2.zero;
+            EvaluateDpadX();
+            EvaluateDpadY();
+
+            for (var button = GamepadButton.South; button <= GamepadButton.Select; button++)
+                SetButton(button, false);
         }
 
         protected override void ValidateOrWarn()
@@ -122,7 +141,9 @@ namespace ErccDev.Foundation.Input.Gamepad
                 return;
 
             DisableModule();
-            EnableModule();
+
+            if (isActiveAndEnabled)   // ending the gesture raises events: a listener may have disabled it
+                EnableModule();
         }
 
         // ---------- Wiring helpers ----------
@@ -136,6 +157,10 @@ namespace ErccDev.Foundation.Input.Gamepad
                 return;
 
             var action = reference.action;
+
+            // Acquired first, so the teardown (in reverse) unsubscribes before the action is disabled.
+            InputActionLease.Acquire(action);
+            _teardown.Add(() => InputActionLease.Release(action));
 
             if (started != null)
             {
@@ -154,9 +179,6 @@ namespace ErccDev.Foundation.Input.Gamepad
                 action.canceled += canceled;
                 _teardown.Add(() => action.canceled -= canceled);
             }
-
-            action.Enable();
-            _teardown.Add(action.Disable);
         }
 
         void BindButton(InputActionReference reference, GamepadButton button)
@@ -283,17 +305,7 @@ namespace ErccDev.Foundation.Input.Gamepad
 
         Vector2 ApplyRadialDeadZone(Vector2 raw)
         {
-            if (config == null)
-                return Vector2.zero;
-
-            float deadZone = Mathf.Clamp01(config.stickDeadZone);
-            float magnitude = raw.magnitude;
-
-            if (magnitude <= deadZone)
-                return Vector2.zero;
-
-            float scaled = Mathf.InverseLerp(deadZone, 1f, magnitude);
-            return raw.normalized * Mathf.Clamp01(scaled);
+            return config != null ? DeadZone.Radial(raw, config.stickDeadZone) : Vector2.zero;
         }
 
         float ApplyTriggerThreshold(float value)

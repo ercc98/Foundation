@@ -1,3 +1,4 @@
+using ErccDev.Foundation.Input.Shared;
 using UnityEngine;
 
 namespace ErccDev.Foundation.Core.Input
@@ -23,8 +24,7 @@ namespace ErccDev.Foundation.Core.Input
 
         protected virtual void Awake()
         {
-            var dpi = Screen.dpi;
-            DpiScale = dpi <= 0 ? 1f : dpi / 160f;
+            DpiScale = ScreenDpi.Scale;
             ValidateOrWarn();
         }
 

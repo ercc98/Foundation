@@ -1,6 +1,6 @@
 # Architecture
 
-Foundation is one core assembly, a Save assembly and four optional ones. Games subclass its base classes, configure them with ScriptableObjects and reach the shared services through static facades.
+Foundation is one core assembly, a Save and an Input assembly, and five optional ones. Games subclass its base classes, configure them with ScriptableObjects and reach the shared services through static facades.
 
 ## Assemblies
 
@@ -15,8 +15,13 @@ graph TD
     Loader["ErccDev.Foundation.Loader"] --> Core
     Cameras["ErccDev.Foundation.Cameras"] --> Core
     Editor["ErccDev.Foundation.Editor<br/>(Editor only)"] --> Core
-    Core["ErccDev.Foundation<br/>(core)"] --> InputSystem[Input System]
-    Core --> Save["ErccDev.Foundation.Save"]
+    Splash --> InputSystem
+    Core["ErccDev.Foundation<br/>(core)"] --> Save["ErccDev.Foundation.Save"]
+    Game --> Input["ErccDev.Foundation.Input"]
+    Input --> InputSystem[Input System]
+    Game -.-> InputUGUI
+    InputUGUI["ErccDev.Foundation.Input.UGUI"] --> Input
+    InputUGUI --> UGUI[Unity UI]
     SaveNewtonsoft["ErccDev.Foundation.Save.Newtonsoft"] --> Save
     SaveNewtonsoft --> Newtonsoft[Newtonsoft Json]
     Game -.-> SaveNewtonsoft
@@ -26,7 +31,8 @@ graph TD
 
 - The core never references an optional assembly.
 - Save is its own assembly and depends on nothing else in Foundation. The reasons are in its [design notes](saving.md#design-notes).
-- Loader and Bootstrap compile only with Addressables installed, Cameras only with Cinemachine and Save.Newtonsoft only with Newtonsoft Json (`versionDefines` and `defineConstraints`).
+- Input is its own assembly too. It depends only on the Input System, and no other Foundation assembly references it.
+- Loader and Bootstrap compile only with Addressables installed, Cameras only with Cinemachine, Save.Newtonsoft only with Newtonsoft Json and Input.UGUI only with Unity UI (`versionDefines` and `defineConstraints`).
 - Each optional assembly has its own gated test assembly.
 
 ## Layers in the core
@@ -40,7 +46,7 @@ Dependencies point down, and there are no cycles.
 | Progression | Achievements, Collection, Tutorial, Notifications | Events and, depending on the module, Save, Services, Rewards and Validation |
 | Shared contracts | Rewards | Services |
 | Infrastructure | Events, Save, Services, Pooling, Factories, Haptics, Validation | Nothing, except Factories on Pooling |
-| Standalone | Audio, Input, Pause, Gameplay, Animations, Rendering | No other module; Input uses the Input System |
+| Standalone | Audio, Pause, Gameplay, Animations, Rendering | No other module |
 
 `FoundationRoot` takes the loader as a plain GameObject, so the core needs no reference to the Loader assembly.
 

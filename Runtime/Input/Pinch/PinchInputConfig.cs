@@ -1,4 +1,6 @@
+using ErccDev.Foundation.Input.Shared;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace ErccDev.Foundation.Input.Pinch
 {
@@ -12,5 +14,16 @@ namespace ErccDev.Foundation.Input.Pinch
         [Header("Behaviour")]
         [Tooltip("When more than two fingers touch the screen, keep tracking the first two instead of cancelling the pinch.")]
         public bool lockToFirstTwoFingers = true;
+
+        [Header("UI")]
+        [Tooltip("Ignore every finger that starts over UI, until it is released. Needs a PointerUIFilter: the uGUI assembly installs one.")]
+        public bool ignorePressOverUI = false;
+
+        [Header("Mouse simulation")]
+        [Tooltip("Drive the two fingers with the mouse: hold the modifier and the left button, then drag. EditorOnly never runs in a build.")]
+        public MouseSimulationMode mouseSimulation = MouseSimulationMode.EditorOnly;
+        public Key simulationModifier = Key.LeftAlt;
+
+        internal TwoFingerSettings FingerSettings => new(lockToFirstTwoFingers, ignorePressOverUI, mouseSimulation, simulationModifier);
     }
 }

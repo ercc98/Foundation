@@ -1,17 +1,20 @@
 using System;
 using ErccDev.Foundation.Core.Input;
+using ErccDev.Foundation.Input.Shared;
+using ErccDev.Foundation.Input.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace ErccDev.Foundation.Input.Swipe
 {
-    public class SwipeInputSystem : InputModule<SwipeInputConfig>, ISwipeInput, ITouchInput
+    public class SwipeInputSystem : InputModule<SwipeInputConfig>, ISwipeInput, ISwipeDataInput, ITouchInput
     {
         public event Action SwipeLeft;
         public event Action SwipeRight;
         public event Action SwipeUp;
         public event Action SwipeDown;
         public event Action Tap;
+        public event Action<SwipeData> Swiped;
         public event Action StartTouch;
         public event Action EndTouch;
         public bool IsTouching => _isPressing;
@@ -22,32 +25,22 @@ namespace ErccDev.Foundation.Input.Swipe
         double  _startTime;
         bool    _isPressing;
 
+        readonly PointerActions _pointer = new();
+
         public override void EnableModule()
         {
-            if (config?.pointerPress != null)
-            {
-                var press = config.pointerPress.action;
-                press.started  += OnPressStarted;
-                press.canceled += OnPressCanceled;
-                press.Enable();
-            }
-
-            if (config?.pointerPosition != null)
-                config.pointerPosition.action.Enable();
+            if (config != null)
+                _pointer.Bind(config.pointerPress, config.pointerPosition, OnPressStarted, OnPressCanceled);
         }
 
         public override void DisableModule()
         {
-            if (config?.pointerPress != null)
-            {
-                var press = config.pointerPress.action;
-                press.started  -= OnPressStarted;
-                press.canceled -= OnPressCanceled;
-                press.Disable();
-            }
+            _pointer.Unbind();
 
-            if (config?.pointerPosition != null)
-                config.pointerPosition.action.Disable();
+            if (!_isPressing) return;
+            _isPressing = false;   // interrupted: the touch ends, but it resolves to nothing
+
+            EndTouch?.Invoke();
         }
 
         protected override void ValidateOrWarn()
@@ -64,15 +57,22 @@ namespace ErccDev.Foundation.Input.Swipe
                 return;
 
             DisableModule();
-            EnableModule();
+
+            if (isActiveAndEnabled)   // ending the gesture raises events: a listener may have disabled it
+                EnableModule();
         }
 
         void OnPressStarted(InputAction.CallbackContext ctx)
         {
+            var position = PointerReader.ReadPressPosition(ctx, config?.pointerPosition);
+
+            if (config != null && config.ignorePressOverUI && PointerUIFilter.IsOverUI(position))
+                return;
+
             _isPressing = true;
             _startTime  = ctx.time;
-            _startPos   = ReadPointer();
-            
+            _startPos   = position;
+
             StartTouch?.Invoke();
         }
 
@@ -81,12 +81,14 @@ namespace ErccDev.Foundation.Input.Swipe
             if (!_isPressing) return;
             _isPressing = false;
 
-            EndTouch?.Invoke();
-
-            Vector2 delta   = ReadPointer() - _startPos;
+            Vector2 delta   = PointerReader.ReadPressPosition(ctx, config?.pointerPosition) - _startPos;
             double  heldFor = ctx.time - _startTime;
 
-            ResolveGesture(delta, heldFor);
+            int session = _pointer.Session;
+            EndTouch?.Invoke();
+
+            if (session == _pointer.Session)
+                ResolveGesture(delta, heldFor);
         }
 
         // Pure decision: turns a drag delta + hold time into a tap or directional swipe.
@@ -103,26 +105,41 @@ namespace ErccDev.Foundation.Input.Swipe
                 return;
             }
 
-            if (delta.magnitude >= minSwipe)
+            if (delta.magnitude < minSwipe || IsTooSlow(delta, heldFor))
+                return;
+
+            var swipe = new SwipeData(_startPos, _startPos + delta, (float)heldFor, DirectionOf(delta));
+
+            int session = _pointer.Session;
+
+            switch (swipe.Direction)
             {
-                if (Mathf.Abs(delta.x) > Mathf.Abs(delta.y))
-                {
-                    if (delta.x > 0f) SwipeRight?.Invoke();
-                    else              SwipeLeft?.Invoke();
-                }
-                else
-                {
-                    if (delta.y > 0f) SwipeUp?.Invoke();
-                    else              SwipeDown?.Invoke();
-                }
+                case SwipeDirection.Left:  SwipeLeft?.Invoke();  break;
+                case SwipeDirection.Right: SwipeRight?.Invoke(); break;
+                case SwipeDirection.Up:    SwipeUp?.Invoke();    break;
+                case SwipeDirection.Down:  SwipeDown?.Invoke();  break;
             }
+
+            if (session == _pointer.Session)
+                Swiped?.Invoke(swipe);
         }
 
-        Vector2 ReadPointer()
+        bool IsTooSlow(Vector2 delta, double heldFor)
         {
-            return config?.pointerPosition != null
-                ? config.pointerPosition.action.ReadValue<Vector2>()
-                : Vector2.zero;
+            if (config.maxSwipeTime > 0f && heldFor > config.maxSwipeTime)
+                return true;
+
+            return config.minSwipeSpeed > 0f && delta.magnitude < config.minSwipeSpeed * DpiScale * heldFor;
         }
+
+        static SwipeDirection DirectionOf(Vector2 delta)
+        {
+            if (Mathf.Abs(delta.x) > Mathf.Abs(delta.y))
+                return delta.x > 0f ? SwipeDirection.Right : SwipeDirection.Left;
+
+            return delta.y > 0f ? SwipeDirection.Up : SwipeDirection.Down;
+        }
+
+        Vector2 ReadPointer() => config != null ? PointerReader.Read(config.pointerPosition) : Vector2.zero;
     }
 }
