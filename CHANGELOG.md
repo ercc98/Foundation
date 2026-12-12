@@ -12,6 +12,8 @@
 	- Fixed disabling SwipeInputSystem, SteeringTouchInputSystem or PinchInputSystem during a touch: it now ends the touch (EndTouch, PinchEnded) without resolving a gesture
 	- Fixed modules that share an InputAction: disabling one no longer disables the action for the others, nor one the game had already enabled. GamepadInputSystem now releases what it held when disabled. Swapping Config at runtime now disconnects the previous actions
 	- Fixed PinchInputSystem jumping when a third finger is down and a tracked one lifts: fingers are followed by touch id, and a new pair ends the pinch and starts another. Fixed the IPinchInput.DeltaPixels comment: it is the change since the last PinchedIn/PinchedOut
+	- Fixed SaveService.Delete (and SaveFileStorage.Delete) accepting names outside the save folder, with .. or an absolute path: it now throws an ArgumentException. Subfolders still work, and saving and loading do not change
+	- Fixed NewtonsoftSaveSerializer throwing on fields that are arrays or generic collections of Unity objects or delegates, such as List<Transform>: they are now skipped, like single references
 	- Subclass note (CS0108): new public member Swiped on SwipeInputSystem. No new public members on SteeringTouchInputSystem, PinchInputSystem or GamepadInputSystem
 	- Added PlayMode tests for the above in their own test assemblies, and EditMode tests that keep Input standalone
 ## [2.1.0] - 12 December 2026
