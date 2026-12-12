@@ -112,7 +112,7 @@ tutorial.Ended         += reason => { if (reason == TutorialEndReason.Completed)
 
 A listener can call `SkipTutorial()`. In `StepCompleted` and `StepSkipped` the step is already ending, so `NextStep()` does nothing there, also with `stepsWaitForNextStep`: call it after the event.
 
-The EventBus event is raised just before the C# one. If a listener, the UI or a condition throws while a step ends, the error is logged and the tutorial continues.
+The EventBus event is raised just before the C# one. If an EventBus listener skips the step or the tutorial from `TutorialStepStarted` or `TutorialStarted`, the C# event that no longer applies is not raised. To control the runner from a listener, prefer the C# events. If a listener, the UI or a condition throws while a step ends, the error is logged and the tutorial continues.
 
 ## Resume
 

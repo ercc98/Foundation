@@ -258,6 +258,41 @@ public class TutorialRunnerEventsTests : TutorialFixture
         CollectionAssert.AreEqual(run, log.GetRange(run.Length, log.Count - run.Length), "The restarted run comes after the first one ended.");
     }
 
+    [Test]
+    public void An_EventBus_Listener_That_Calls_NextStep_Does_Not_Report_The_Old_Step_As_Started()
+    {
+        var r = CreateLogged();
+        EventBus.StartListening(FoundationEvents.TutorialStepStarted, p => { if ((string)p[FoundationEvents.PayloadId] == "s0") r.NextStep(); });
+
+        r.StartTutorial();
+
+        Assert.AreSame(Steps[1], r.CurrentStep);
+        CollectionAssert.AreEqual(new[] { "started", "show:s0", "skipped:s0", "hide", "show:s1", "stepStarted:s1" }, UI.Log);
+    }
+
+    [Test]
+    public void An_EventBus_Listener_That_Skips_The_Tutorial_On_StepStarted_Leaves_Ended_As_The_Last_Event()
+    {
+        var r = CreateLogged();
+        EventBus.StartListening(FoundationEvents.TutorialStepStarted, _ => r.SkipTutorial());
+
+        r.StartTutorial();
+
+        CollectionAssert.AreEqual(new[] { "started", "show:s0", "skipped:s0", "hide", "ended:Skipped", "onTutorialEnded" }, UI.Log);
+    }
+
+    [Test]
+    public void An_EventBus_Listener_That_Skips_The_Tutorial_On_Started_Does_Not_Report_It_As_Started_Afterwards()
+    {
+        var r = CreateLogged();
+        EventBus.StartListening(FoundationEvents.TutorialStarted, _ => r.SkipTutorial());
+
+        r.StartTutorial();
+
+        Assert.IsFalse(r.IsRunning);
+        CollectionAssert.AreEqual(new[] { "ended:Skipped", "onTutorialEnded" }, UI.Log);
+    }
+
     private class SkippingUI : MonoBehaviour, ITutorialStepUI
     {
         public TutorialRunnerBase Runner;

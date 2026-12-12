@@ -110,7 +110,7 @@ namespace ErccDev.Foundation.Core.Tutorial
             currentIndex  = resumeFromSavedStep ? ResolveResumeIndex(TutorialProgressStore.Load(saveKey)) : 0;
             _awaitingNext = true;   // already running, so a Started listener can call NextStep or SkipTutorial
             TutorialEvents.Started(TutorialId);
-            Raise(Started);
+            if (IsRunning) Raise(Started);   // an EventBus listener may have ended it already
             if (stepsWaitForNextStep || !_awaitingNext) return;
             _awaitingNext = false;
             StartStep();
@@ -148,6 +148,7 @@ namespace ErccDev.Foundation.Core.Tutorial
             ui?.Show(step);
             if (currentStep != step) return;   // the UI already moved on
             TutorialEvents.StepStarted(step);
+            if (currentStep != step) return;   // so did an EventBus listener
             Raise(StepStarted, step);
         }
 
