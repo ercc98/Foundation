@@ -91,6 +91,36 @@ public class NewtonsoftSerializerTests
         Assert.AreEqual(4, loaded.open);
     }
 
+    private class UnityCollections
+    {
+        public Transform[]                           array;
+        public List<Transform>                       list;
+        public List<Transform[]>                     nested;
+        public Dictionary<string, ScriptableObject>  byId;
+        public List<Action>                          callbacks;
+        public List<Vector3>                         points;
+    }
+
+    [Test]
+    public void Collections_Of_Unity_Objects_Or_Delegates_Are_Skipped()
+    {
+        var go   = new GameObject("target");
+        var t    = go.transform;
+        var data = new UnityCollections
+        {
+            array = new[] { t }, list = new List<Transform> { t }, nested = new List<Transform[]> { new[] { t } },
+            byId  = new Dictionary<string, ScriptableObject> { ["a"] = null },
+            callbacks = new List<Action> { () => { } }, points = new List<Vector3> { Vector3.up }
+        };
+
+        string json;
+        try     { json = _serializer.Serialize(data, false); }
+        finally { UnityEngine.Object.DestroyImmediate(go); }
+
+        Assert.AreEqual("{\"points\":[{\"x\":0.0,\"y\":1.0,\"z\":0.0}]}", json);
+        CollectionAssert.AreEqual(data.points, _serializer.Deserialize<UnityCollections>(json).points);
+    }
+
     [Test] public void Vector3_Round_Trip()    => Assert.AreEqual(new Vector3(1.5f, -2, 3), RoundTrip(new Vector3(1.5f, -2, 3)));
     [Test] public void Quaternion_Round_Trip() => Assert.AreEqual(new Quaternion(0.1f, 0.2f, 0.3f, 0.9f), RoundTrip(new Quaternion(0.1f, 0.2f, 0.3f, 0.9f)));
     [Test] public void Color_Round_Trip()      => Assert.AreEqual(new Color(0.1f, 0.2f, 0.3f, 0.4f), RoundTrip(new Color(0.1f, 0.2f, 0.3f, 0.4f)));
