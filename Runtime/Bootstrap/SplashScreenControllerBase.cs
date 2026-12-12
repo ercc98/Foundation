@@ -158,7 +158,8 @@ namespace ErccDev.Foundation.Bootstrap
         {
             if (preferSceneLoader)
             {
-                var loader = FindAnyObjectByType<Foundation.Loader.SceneLoader>(FindObjectsInactive.Exclude);
+                var instance = Foundation.Loader.SceneLoader.Instance;
+                Foundation.Loader.ISceneLoader loader = instance ? instance : null;   // Unity null check, then the interface
                 if (loader != null)
                 {
                     loader.LoadSceneAsync(nextSceneName, additive: false);

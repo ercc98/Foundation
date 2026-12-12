@@ -9,12 +9,15 @@ namespace ErccDev.Foundation.Core.Save
     /// </summary>
     public static class SaveService
     {
-        private static ISaveService _default = new JsonFileSaveService();
+        private static ISaveService _default;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => _default = null;   // back to the lazy default
 
         /// <summary>
-        /// Current default save service (JsonFileSaveService by default).
+        /// Current default save service (a JsonFileSaveService, created on first use).
         /// </summary>
-        public static ISaveService Default => _default;
+        public static ISaveService Default => _default ??= new JsonFileSaveService();
 
         /// <summary>
         /// Allows swapping the implementation (for tests, encryption, cloud, etc).
@@ -28,23 +31,23 @@ namespace ErccDev.Foundation.Core.Save
         // ---------- ScriptableObject API ----------
 
         public static void SaveSO<T>(T data, string fileName, bool pretty = true) where T : ScriptableObject
-            => _default.SaveSO(data, fileName, pretty);
+            => Default.SaveSO(data, fileName, pretty);
 
         public static void LoadSO<T>(T data, string fileName) where T : ScriptableObject
-            => _default.LoadSO(data, fileName);
+            => Default.LoadSO(data, fileName);
 
         public static void SaveAllSO(List<ScriptableObject> dataObjects, string fileName, bool pretty = true)
-            => _default.SaveAllSO(dataObjects, fileName, pretty);
+            => Default.SaveAllSO(dataObjects, fileName, pretty);
 
         public static void LoadAllSO(List<ScriptableObject> dataObjects, string fileName)
-            => _default.LoadAllSO(dataObjects, fileName);
+            => Default.LoadAllSO(dataObjects, fileName);
 
         // ---------- Plain object API ----------
 
         public static void SaveObject<T>(T data, string fileName, bool pretty = true)
-            => _default.SaveObject(data, fileName, pretty);
+            => Default.SaveObject(data, fileName, pretty);
 
         public static bool TryLoadObject<T>(string fileName, out T data)
-            => _default.TryLoadObject(fileName, out data);
+            => Default.TryLoadObject(fileName, out data);
     }
 }

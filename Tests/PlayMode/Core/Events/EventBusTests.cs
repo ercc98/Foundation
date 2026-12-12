@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools; // for UnityTest (frame advance) if needed
@@ -25,6 +26,7 @@ public class EventBusTests
     public void TearDown()
     {
         if (_bus) UnityEngine.Object.DestroyImmediate(_bus.gameObject);
+        if (EventBus.Instance) UnityEngine.Object.DestroyImmediate(EventBus.Instance.gameObject);   // lazy-created one
         ForceClearSingleton(); // ensure static cleared between tests
     }
 
@@ -138,6 +140,92 @@ public class EventBusTests
         Assert.DoesNotThrow(() => EventBus.Trigger("nope"));
         Assert.DoesNotThrow(() => EventBus.StartListening("nope", _ => { }));
         Assert.DoesNotThrow(() => EventBus.StopListening("nope", _ => { }));
+    }
+
+    [Test]
+    public void StartListening_Without_Instance_Lazily_Creates_The_Bus()
+    {
+        UnityEngine.Object.DestroyImmediate(_bus.gameObject);
+        ForceClearSingleton();
+
+        int called = 0;
+        EventBus.StartListening("early", _ => called++);   // e.g. registered from another Awake, before any bus exists
+
+        Assert.IsNotNull(EventBus.Instance, "StartListening should create the bus.");
+        EventBus.Trigger("early");
+        Assert.AreEqual(1, called);
+    }
+
+    [Test]
+    public void Scene_Bus_Awake_After_Lazy_Bus_Keeps_The_Lazy_One_And_Its_Listeners()
+    {
+        UnityEngine.Object.DestroyImmediate(_bus.gameObject);
+        ForceClearSingleton();
+
+        int called = 0;
+        EventBus.StartListening("early", _ => called++);
+        var lazy = EventBus.Instance;
+
+        var sceneGo = new GameObject("EventBus_Scene");
+        sceneGo.AddComponent<EventBus>();                  // Awake: duplicate guard
+
+        Assert.AreSame(lazy, EventBus.Instance);
+        EventBus.Trigger("early");
+        Assert.AreEqual(1, called);
+        UnityEngine.Object.DestroyImmediate(sceneGo);
+    }
+
+    [Test]
+    public void Duplicate_Bus_On_A_Shared_Object_Removes_Only_The_Component()
+    {
+        var shared = new GameObject("Managers");
+        var other  = shared.AddComponent<BoxCollider>();
+        shared.AddComponent<EventBus>();                   // Awake: duplicate of _bus
+
+        Assert.AreSame(_bus, EventBus.Instance);
+        UnityEngine.Object.DestroyImmediate(shared.GetComponent<EventBus>());   // Destroy(this) is deferred
+        Assert.IsTrue(other != null, "Other components on the object must survive.");
+        UnityEngine.Object.DestroyImmediate(shared);
+    }
+
+    [Test]
+    public void Failing_Listener_Is_Logged_And_Does_Not_Stop_The_Rest()
+    {
+        int after = 0;
+        EventBus.StartListening("boom", _ => throw new InvalidOperationException("listener failed"));
+        EventBus.StartListening("boom", _ => after++);
+
+        LogAssert.Expect(LogType.Exception, new Regex("listener failed"));
+        Assert.DoesNotThrow(() => EventBus.Trigger("boom"));
+        Assert.AreEqual(1, after);
+    }
+
+    [Test]
+    public void Listener_Can_Unsubscribe_Itself_During_Dispatch()
+    {
+        int a = 0, b = 0;
+        void LA(Dictionary<string, object> _) { a++; EventBus.StopListening("self", LA); }
+        void LB(Dictionary<string, object> _) => b++;
+        EventBus.StartListening("self", LA);
+        EventBus.StartListening("self", LB);
+
+        EventBus.Trigger("self");
+        EventBus.Trigger("self");
+
+        Assert.AreEqual(1, a);
+        Assert.AreEqual(2, b);
+    }
+
+    [Test]
+    public void FoundationEvents_Keep_Their_Wire_Values()
+    {
+        Assert.AreEqual("achievementUnlocked",       FoundationEvents.AchievementUnlocked);
+        Assert.AreEqual("collectionEntryDiscovered", FoundationEvents.CollectionEntryDiscovered);
+        Assert.AreEqual("collectionCompleted",       FoundationEvents.CollectionCompleted);
+        Assert.AreEqual("notificationShown",         FoundationEvents.NotificationShown);
+        Assert.AreEqual("id",    FoundationEvents.PayloadId);
+        Assert.AreEqual("count", FoundationEvents.PayloadCount);
+        Assert.AreEqual("title", FoundationEvents.PayloadTitle);
     }
 
     [Test]

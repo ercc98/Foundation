@@ -10,7 +10,9 @@ namespace ErccDev.Foundation.Core.Events
     ///   EventBus.Trigger("addCoins", new() { ["amount"]=1 });
     ///   EventBus.StopListening("addCoins", OnAddCoins)
     ///
-    /// Lives as a single DontDestroyOnLoad GameObject.
+    /// Lives as a single DontDestroyOnLoad GameObject. If none exists in the scene, the first
+    /// StartListening creates one, so listeners registered before any Awake are never lost.
+    /// A failing listener is logged and does not stop the rest.
     /// </summary>
     public class EventBus : MonoBehaviour
     {
@@ -20,11 +22,16 @@ namespace ErccDev.Foundation.Core.Events
         private readonly Dictionary<string, Action<Dictionary<string, object>>> _map
             = new(StringComparer.Ordinal);
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => _instance = null;
+
         private void Awake()
         {
             if (_instance != null && _instance != this)
             {
-                Destroy(gameObject);
+                // Often the scene bus waking after a lazy one: only remove the whole object if it is just the bus.
+                if (GetComponents<Component>().Length > 2) Destroy(this);
+                else Destroy(gameObject);
                 return;
             }
 
@@ -35,7 +42,7 @@ namespace ErccDev.Foundation.Core.Events
         // ---------- Static API ----------
         public static void StartListening(string eventName, Action<Dictionary<string, object>> listener)
         {
-            if (_instance == null || listener == null) return;
+            if (listener == null || !EnsureInstance()) return;
 
             if (_instance._map.TryGetValue(eventName, out var chain))
                 _instance._map[eventName] = chain + listener;
@@ -58,8 +65,25 @@ namespace ErccDev.Foundation.Core.Events
         public static void Trigger(string eventName, Dictionary<string, object> payload = null)
         {
             if (_instance == null) return;
-            if (_instance._map.TryGetValue(eventName, out var chain))
-                chain?.Invoke(payload);
+            if (!_instance._map.TryGetValue(eventName, out var chain) || chain == null) return;
+
+            // Delegates are immutable: this snapshot is safe against (un)subscribes made by a listener.
+            foreach (var listener in chain.GetInvocationList())
+            {
+                try { ((Action<Dictionary<string, object>>)listener).Invoke(payload); }
+                catch (Exception e) { Debug.LogException(e); }
+            }
+        }
+
+        // ---------- Helpers ----------
+        private static bool EnsureInstance()
+        {
+            if (_instance != null) return true;
+            if (!Application.isPlaying) return false;   // DontDestroyOnLoad needs play mode
+
+            var go = new GameObject("EventBus");
+            go.AddComponent<EventBus>();                // Awake registers it as the singleton
+            return _instance != null;
         }
     }
 }

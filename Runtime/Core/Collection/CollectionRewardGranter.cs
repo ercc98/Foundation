@@ -18,6 +18,14 @@ namespace ErccDev.Foundation.Core.Collection
         private ICollectionService  _collection;
         private IAchievementContext _context;
 
+#if UNITY_EDITOR
+        private void OnValidate()
+        {
+            WiringCheck.Implements<ICollectionService>(this, collectionService, nameof(collectionService));
+            WiringCheck.Implements<IAchievementContext>(this, contextProvider, nameof(contextProvider));
+        }
+#endif
+
         private void OnEnable()
         {
             _collection = collectionService as ICollectionService;

@@ -21,6 +21,9 @@ namespace ErccDev.Foundation.Services
         private static GameDataServiceBase _instance;
         private List<ScriptableObject> _cachedObjects;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => _instance = null;
+
         /// <summary>Derived classes provide the list of ScriptableObjects to persist.</summary>
         protected abstract List<ScriptableObject> BuildObjects();
 

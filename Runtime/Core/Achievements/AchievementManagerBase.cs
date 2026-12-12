@@ -28,6 +28,13 @@ namespace ErccDev.Foundation.Core.Achievements
 
         // ---------- Lifecycle ----------
 
+        protected virtual void OnValidate()
+        {
+#if UNITY_EDITOR
+            WiringCheck.Implements<IAchievementContext>(this, contextProvider, nameof(contextProvider));
+#endif
+        }
+
         protected virtual void Awake()
         {
             Context = contextProvider as IAchievementContext;
@@ -77,7 +84,7 @@ namespace ErccDev.Foundation.Core.Achievements
             SaveProgress();
 
             OnUnlocked?.Invoke(def);
-            EventBus.Trigger("achievementUnlocked", new() { ["id"] = def.achievementId });
+            EventBus.Trigger(FoundationEvents.AchievementUnlocked, new() { [FoundationEvents.PayloadId] = def.achievementId });
         }
 
         protected virtual void GrantRewards(AchievementDefinition def)

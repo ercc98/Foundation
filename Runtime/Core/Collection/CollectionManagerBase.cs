@@ -50,10 +50,10 @@ namespace ErccDev.Foundation.Core.Collection
             SaveProgress();
 
             OnDiscovered?.Invoke(def);
-            EventBus.Trigger("collectionEntryDiscovered", new() { ["id"] = entryId });
+            EventBus.Trigger(FoundationEvents.CollectionEntryDiscovered, new() { [FoundationEvents.PayloadId] = entryId });
 
             if (DiscoveredCount >= TotalCount)
-                EventBus.Trigger("collectionCompleted", new() { ["count"] = DiscoveredCount });
+                EventBus.Trigger(FoundationEvents.CollectionCompleted, new() { [FoundationEvents.PayloadCount] = DiscoveredCount });
 
             return true;
         }
