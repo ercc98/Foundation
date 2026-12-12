@@ -2,15 +2,28 @@
 
 ErccDev Foundation provides a set of reusable Unity utilities intended to speed up common gameplay, audio, and scene-management tasks across projects.
 
+**Version 2.0.0** · Unity 6000.2+ · requires the Input System. Upgrading from 1.x? Read [MIGRATION.md](MIGRATION.md) and the [CHANGELOG](CHANGELOG.md).
+
 ## Features
-- **Core**: Event bus, object factories, pooling helpers, save-system primitives, pause and gameplay-session services, tutorials, and lightweight animation helpers.
-  - **Achievements**: Achievement + Reward system with shared `Reward` assets.
+- **Core**: Event bus (`EventBus`, with the package's event names in `FoundationEvents`), object factories and pooling (`IPoolable`), save-system primitives (`SaveService`, `GameDataServiceBase`), pause and gameplay-session services, tutorials, haptics, and lightweight animation helpers.
+  - **FoundationRoot** (`Core/Bootstrap`): drop-in bootstrap that wires only the services you assign (EventBus, Save, Notifications, Audio, Loader); menu `ErccDev/Foundation/Create Foundation Root`.
+  - **Services** (`IServiceContext`, `ServiceContext`, `GameContext`): one type-keyed service registry handed to achievement conditions, rewards and tutorial steps.
+  - **Achievements**: Achievement system with persistent progress; conditions and rewards receive an `IServiceContext`.
+  - **Rewards** (`Core.Rewards`): shared `Reward` ScriptableObject assets and the `IReward` contract.
+  - **Tutorial**: `TutorialRunnerBase` plays a sequence of `TutorialStep` assets (condition + UI); optional trigger-gated stepping, mover object, disable on end and persistence.
   - **Collection**: Persistent compendium/album driven by an authored `CollectionCatalog` ScriptableObject — the single source of truth shared by the manager and any game-side UI.
   - **Notifications**: Generic in-game toast queue that shows one unlock at a time, with optional source bridges for achievements and collections.
 - **Audio**: Service wrapper for playing SFX and music with minimal boilerplate, configured via ScriptableObject sound groups.
 - **Input**: Touch abstractions plus swipe detection, 2-axis steering (`SteeringTouchInputSystem`), and two-finger pinch (`PinchInputSystem`) for zoom.
-- **Loader**: Helpers for scene loading and transition orchestration.
-- **Cameras / Rendering**: Camera shake profiles and a billboard sprite renderer.
+- **Loader** (optional, needs Addressables): Helpers for scene loading and transition orchestration, with load events.
+- **Bootstrap** (optional, needs Loader): splash screen controller base.
+- **Cameras** (optional, needs Cinemachine) / **Rendering**: Camera shake profiles and a billboard sprite renderer.
+- **Editor**: menu items to create a `FoundationRoot` and to validate duplicate ids in collection catalogs and achievements.
+
+## Samples
+Import them from **Package Manager → ErccDev Foundation → Samples**:
+- **Quick Start**: a scene with `FoundationRoot`, notifications, a collection and input.
+- **Deprecation Templates**: copy-paste versions of the types removed in 2.0 (`ICollectible`, `SettingsData`, `PlayerProfileData`).
 
 ## Installation (UPM via Git URL)
 1. Open Unity and navigate to **Window → Package Manager**.
@@ -29,11 +42,14 @@ If you prefer editing `Packages/manifest.json` directly, add the dependency:
 ```
 
 ## Usage notes
-- Utilities are organized by module (Core, Audio, Input, Loader, Cameras, Rendering); import the namespace relevant to the system you want to use.
+- Utilities are organized by module (Core, Audio, Input, Loader, Bootstrap, Cameras, Rendering); import the namespace relevant to the system you want to use.
 - Components are designed to be drop-in and lightweight—check the corresponding module folders for examples and prefab assets.
 - The package follows standard Unity assembly definition conventions so it can be safely included in editor and runtime assemblies.
 - Assemblies: the core `ErccDev.Foundation` has no Cinemachine or Addressables dependency, and `package.json` no longer declares them. `ErccDev.Foundation.Cameras` (Cinemachine 3.1.6 up to 4.0), `.Loader` (Addressables 2.7.4 up to 3.0) and `.Bootstrap` (splash, needs Loader) are optional, auto-referenced assemblies that compile only when their package is installed in your project (`versionDefines` + `defineConstraints`); on a version below those floors the module silently drops out. Install Cinemachine/Addressables yourself if you use them; an asmdef that references `ErccDev.Foundation` by name must add the ones it uses.
 - Quick start: add a `FoundationRoot` (menu `ErccDev/Foundation/Create Foundation Root`) and assign only the services you need. Import the **Quick Start** sample from the Package Manager for a working scene.
+
+## Tests
+PlayMode tests live in `Tests/PlayMode` (mirroring `Runtime`) and EditMode tests in `Tests/EditMode`. The Loader, Cameras and Bootstrap tests have their own test assemblies that compile only with the matching optional package. Run them from the Test Runner, or with `unity command test run --mode playmode|editmode`.
 
 ## Contributing
 Issues and pull requests are welcome. Please follow Unity C# coding conventions and keep module-specific changes scoped to their respective folders.
