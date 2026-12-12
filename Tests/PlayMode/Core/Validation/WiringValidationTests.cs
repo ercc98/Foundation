@@ -9,14 +9,12 @@ using ErccDev.Foundation.Core.Notifications;
 using ErccDev.Foundation.Core.Notifications.Sources;
 using ErccDev.Foundation.Core.Tutorial;
 
-#pragma warning disable 0618   // TutorialManagerBase / TutorialTriggerStepBase are deprecated; still covered until 2.0
-
 /// <summary>OnValidate warns when a MonoBehaviour slot holds a component that lacks the expected interface.</summary>
 public class WiringValidationTests
 {
     private class PlainBehaviour : MonoBehaviour { }
     private class TestView : NotificationViewBase { protected override void Show(NotificationData data) { } }
-    private class TestTutorial : TutorialManagerBase { }
+    private class TestTutorial : TutorialRunnerBase { }
 
     private GameObject _go;
 
@@ -62,17 +60,7 @@ public class WiringValidationTests
     [Test] public void CollectionNotificationSource_Warns()               => AssertWarnsWhenWrong<CollectionNotificationSource>("collectionService");
     [Test] public void NotificationViewBase_Warns()                       => AssertWarnsWhenWrong<TestView>("notificationService");
     [Test] public void AchievementManagerBase_Warns()                    => AssertWarnsWhenWrong<AchievementManagerBase>("contextProvider");
-    [Test] public void TutorialManagerBase_Warns()                       => AssertWarnsWhenWrong<TestTutorial>("uiProvider");
-    [Test] public void TutorialTriggerStepBase_Warns()
-    {
-        _go = new GameObject("trigger");
-        _go.AddComponent<BoxCollider>();
-        var c = _go.AddComponent<TutorialTriggerStepBase>();
-        Wire(c, "tutorialManagerProvider", _go.AddComponent<PlainBehaviour>());
-
-        LogAssert.Expect(LogType.Warning, new Regex("'tutorialManagerProvider'.*does not implement"));
-        Validate(c);
-    }
+    [Test] public void TutorialRunnerBase_Warns()                       => AssertWarnsWhenWrong<TestTutorial>("uiProvider");
 
     [Test]
     public void Empty_Slots_And_Correct_Interfaces_Do_Not_Warn()
@@ -90,4 +78,3 @@ public class WiringValidationTests
         LogAssert.NoUnexpectedReceived();
     }
 }
-#pragma warning restore 0618

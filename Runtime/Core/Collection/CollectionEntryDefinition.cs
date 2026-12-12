@@ -1,5 +1,6 @@
 using UnityEngine;
 using ErccDev.Foundation.Core.Achievements;
+using ErccDev.Foundation.Core.Rewards;
 
 namespace ErccDev.Foundation.Core.Collection
 {

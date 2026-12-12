@@ -1,8 +1,7 @@
 using System.Collections.Generic;
-using ErccDev.Foundation.Core.Save;
 using UnityEngine;
 
-namespace ErccDev.Foundation.Services
+namespace ErccDev.Foundation.Core.Save
 {
     public abstract class GameDataServiceBase : MonoBehaviour
     {

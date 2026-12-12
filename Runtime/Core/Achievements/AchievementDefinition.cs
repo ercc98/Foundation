@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 using ErccDev.Foundation.Core.Validation;
+using ErccDev.Foundation.Core.Services;
+using ErccDev.Foundation.Core.Rewards;
 
 namespace ErccDev.Foundation.Core.Achievements
 {
@@ -24,7 +26,7 @@ namespace ErccDev.Foundation.Core.Achievements
         public AchievementCondition condition;
         public Reward[]             rewards;
 
-        public void  Initialize(IAchievementContext context) => condition?.Initialize(context);
+        public void  Initialize(IServiceContext context) => condition?.Initialize(context);
         public bool  IsCompleted() => condition != null && condition.IsCompleted();
         public float Progress01    => condition != null ? Mathf.Clamp01(condition.Progress01) : 0f;
         public void  Cleanup()     => condition?.Cleanup();

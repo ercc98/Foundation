@@ -5,8 +5,7 @@ using UnityEngine;
 namespace ErccDev.Foundation.Core.Collection
 {
     /// <summary>
-    /// Persistent progress for the collection — a ScriptableObject in the same spirit as
-    /// SettingsData / PlayerProfileData, so it can be wired in the editor and saved through the
+    /// Persistent progress for the collection — a ScriptableObject so it can be wired in the editor and saved through the
     /// same ISaveService used by the rest of the Foundation (JsonUtility overwrites the asset).
     /// Stores only what must survive between sessions: the ids that have been discovered.
     /// </summary>

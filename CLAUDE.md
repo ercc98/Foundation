@@ -6,20 +6,21 @@ The goal is a library of classes commonly needed across games (events, audio, in
 scene loading, tutorials, cameras, etc.) so each new project starts from a tested foundation instead of scratch. Favor general, reusable, drop-in
 designs over game-specific logic.
 
-Package: `com.erccdev.foundation` · Unity `6000.2` · depends on Addressables, InputSystem &
-Cinemachine (all declared in `package.json`). Assembly: `ErccDev.Foundation`, root namespace `ErccDev.Foundation`.
+Package: `com.erccdev.foundation` · Unity `6000.2` · depends on InputSystem (declared in `package.json`);
+Addressables and Cinemachine are optional (the Loader/Bootstrap and Cameras assemblies compile only when the game installs them). Assembly: `ErccDev.Foundation`, root namespace `ErccDev.Foundation`.
 Distributed via UPM git URL: `https://github.com/ercc98/Foundation.git`.
 
 ## Layout
 - `Runtime/` — the library, organized by module. Each file's namespace is `ErccDev.Foundation.<Module>...`.
-  - `Core/` — Events (EventBus), Factories, Pooling, Save, Pause, Input, Tutorial, Gameplay, Animations,
-    Achievements (+ shared `Reward` assets), Collection (driven by an authored `CollectionCatalog` SO — the
+  - `Core/` — Events (EventBus), Factories, Pooling, Save (+ `GameDataServiceBase`), Pause, Input, Tutorial, Gameplay,
+    Animations, Services (`IServiceContext`), Rewards (shared `Reward` assets), Achievements, Collection (driven by an authored `CollectionCatalog` SO — the
     single source of truth for the manager and any game-side UI), Notifications.
   - `Audio/`, `Input/` (gamepad, swipe, steering, pinch), `Loader/`, `Cameras/`, `Rendering/`,
-    `Data/`, `Services/`, `Bootstrap/` — explore the folder for the contracts.
+    `Bootstrap/` — explore the folder for the contracts.
   - `Core/Bootstrap` (`FoundationRoot`) and `Core/Validation` (`IdValidator`) are new in 1.7.0.
   - `Loader/` (Addressables), `Cameras/` (Cinemachine) and `Bootstrap/` (splash) are their own assemblies
-    (`ErccDev.Foundation.Loader|Cameras|Bootstrap`); core must not reference them.
+    (`ErccDev.Foundation.Loader|Cameras|Bootstrap`), gated by `versionDefines` + `defineConstraints` so they compile only when
+    Addressables/Cinemachine are installed; core must not reference them. Their tests live in their own gated test asmdefs.
 - `Editor/` - editor-only assembly `ErccDev.Foundation.Editor` (menu items, validators).
 - `Samples~/` - UPM samples (not imported by Unity); author them in a temp folder under `Assets/`, then copy here.
 - `Tests/PlayMode/` — PlayMode tests mirroring the Runtime folder structure
@@ -38,7 +39,7 @@ Distributed via UPM git URL: `https://github.com/ercc98/Foundation.git`.
 
 ## Conventions (match these when adding code)
 - **Interface + base class pairs**: ship an `IThing` interface alongside an abstract `ThingBase : MonoBehaviour`
-  so games subclass/wire in the editor. See `AudioManagerBase`, `CameraShakerBase`, `TutorialManagerBase`,
+  so games subclass/wire in the editor. See `AudioManagerBase`, `CameraShakerBase`, `TutorialRunnerBase`,
   `NotificationManagerBase` (`INotificationService`).
 - **Static facades over swappable services**: e.g. `SaveService` is a static class wrapping a swappable
   `ISaveService` (`SetDefault(...)` for tests/encryption/cloud). `EventBus` exposes a static API over a
@@ -63,6 +64,6 @@ Distributed via UPM git URL: `https://github.com/ercc98/Foundation.git`.
 - When adding a feature, add a matching PlayMode test under `Tests/PlayMode/<Module>/`;
   use `Tests/PlayMode/Input/` as the model for structure and style.
 - Versioning: keep `package.json` `version` and `CHANGELOG.md` in sync on release (a hook blocks `gh pr create` when they differ).
-- For Input System, Cinemachine and Addressables, check the docs for the version in `package.json` (context7 MCP if available) before writing code; don't rely on memory.
-- Whenever a new dependency is added to `package.json`, add it to the list above so it is also looked up via context7.
-- **Compatibility**: no breaking API changes in 1.x (until 2.0); prefer additive changes. Documented exception: 1.7.0 moved Loader/Cameras/Bootstrap into their own assemblies (consumer asmdefs must reference them). Supports Unity 6000.2 and newer only.
+- For Input System, Cinemachine and Addressables, check the docs for the version in `package.json` (Input System) or in the optional asmdefs' `versionDefines` (Cinemachine, Addressables) (context7 MCP if available) before writing code; don't rely on memory.
+- Whenever a new dependency is added to `package.json` or an optional asmdef's `versionDefines`, add it to the list above so it is also looked up via context7.
+- **Compatibility**: 2.0.0 was the breaking release (see MIGRATION.md); from here on no breaking API changes within 2.x, prefer additive changes. Supports Unity 6000.2 and newer only.

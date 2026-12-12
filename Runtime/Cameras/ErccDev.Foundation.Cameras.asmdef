@@ -11,7 +11,15 @@
     "overrideReferences": false,
     "precompiledReferences": [],
     "autoReferenced": true,
-    "defineConstraints": [],
-    "versionDefines": [],
+    "defineConstraints": [
+        "FOUNDATION_CINEMACHINE"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.cinemachine",
+            "expression": "[3.1.6,4.0.0)",
+            "define": "FOUNDATION_CINEMACHINE"
+        }
+    ],
     "noEngineReferences": false
 }

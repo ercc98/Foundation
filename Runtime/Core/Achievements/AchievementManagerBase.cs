@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using ErccDev.Foundation.Core.Events;
 using ErccDev.Foundation.Core.Save;
+using ErccDev.Foundation.Core.Services;
+using ErccDev.Foundation.Core.Rewards;
 
 namespace ErccDev.Foundation.Core.Achievements
 {
@@ -21,7 +23,7 @@ namespace ErccDev.Foundation.Core.Achievements
     {
         [Header("Setup")]
         [SerializeField] protected List<AchievementDefinition> achievements = new();
-        [SerializeField] protected MonoBehaviour contextProvider;          // optional IAchievementContext
+        [SerializeField] protected MonoBehaviour contextProvider;          // optional IServiceContext
         [SerializeField] protected string saveFileName = "achievements";
 
         [Header("Behavior")]
@@ -38,7 +40,7 @@ namespace ErccDev.Foundation.Core.Achievements
         private Coroutine _flushRoutine;
         private bool  _dirty;
         private float _lastSave = float.NegativeInfinity;
-        protected IAchievementContext Context { get; private set; }
+        protected IServiceContext Context { get; private set; }
 
         public event Action<AchievementDefinition> OnUnlocked;
 
@@ -47,7 +49,7 @@ namespace ErccDev.Foundation.Core.Achievements
         protected virtual void OnValidate()
         {
 #if UNITY_EDITOR
-            WiringCheck.Implements<IAchievementContext>(this, contextProvider, nameof(contextProvider));
+            WiringCheck.Implements<IServiceContext>(this, contextProvider, nameof(contextProvider));
             foreach (var id in AchievementDefinition.FindDuplicateIds(achievements))
                 Debug.LogWarning($"[{GetType().Name}] Duplicate achievement id '{id}'.", this);
 #endif
@@ -55,7 +57,7 @@ namespace ErccDev.Foundation.Core.Achievements
 
         protected virtual void Awake()
         {
-            Context = contextProvider as IAchievementContext;
+            Context = contextProvider as IServiceContext;
             LoadProgress();
 
             foreach (var a in achievements)

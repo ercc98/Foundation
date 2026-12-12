@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using ErccDev.Foundation.Core.Save;
+using ErccDev.Foundation.Core.Services;
 
 namespace ErccDev.Foundation.Core.Tutorial
 {
@@ -37,13 +38,13 @@ namespace ErccDev.Foundation.Core.Tutorial
         protected ITutorialStepUI ui;
         private bool _awaitingNext;   // stepsWaitForNextStep: between steps, waiting for NextStep()
         private Coroutine _endRoutine;
-        protected ITutorialContext Context { get; private set; }
+        protected IServiceContext Context { get; private set; }
 
         /// <summary>True while a step is active; with stepsWaitForNextStep also between steps, when <see cref="CurrentStep"/> is null.</summary>
         public bool         IsRunning   => currentStep != null || _awaitingNext;
         public TutorialStep CurrentStep => currentStep;
-        /// <summary>True while a step is active and it allows skipping.</summary>
-        public bool         CanSkip     => currentStep != null && currentStep.skippable;
+        /// <summary>True when <see cref="SkipTutorial"/> would end the tutorial: a skippable step is active, or (stepsWaitForNextStep) it is waiting between steps.</summary>
+        public bool         CanSkip     => _awaitingNext || (currentStep != null && currentStep.skippable);
         public event Action OnTutorialEnded;
 
         // ---------- Lifecycle ----------
@@ -58,7 +59,7 @@ namespace ErccDev.Foundation.Core.Tutorial
         protected virtual void Awake()
         {
             ui = uiProvider as ITutorialStepUI;
-            Context ??= new TutorialContext();   // empty fallback so conditions never see a null context before SetContext
+            Context ??= new ServiceContext();   // empty fallback so conditions never see a null context before SetContext
         }
 
         protected virtual void Start()
@@ -76,7 +77,7 @@ namespace ErccDev.Foundation.Core.Tutorial
 
         // ---------- ITutorialManager ----------
 
-        public virtual void SetContext(ITutorialContext ctx) => Context = ctx;
+        public virtual void SetContext(IServiceContext ctx) => Context = ctx;
 
         public virtual void StartTutorial()
         {
@@ -96,14 +97,16 @@ namespace ErccDev.Foundation.Core.Tutorial
             if (CanSkip) Advance(skipped: true);
         }
 
-        /// <summary>Ends the whole tutorial (ignored when the current step isn't skippable).</summary>
+        /// <summary>Ends the whole tutorial (ignored when the current step isn't skippable; always allowed while waiting between steps).</summary>
         public virtual void SkipTutorial()
         {
-            if (_awaitingNext) { EndTutorial(); return; }   // between steps there is nothing to protect
             if (!CanSkip) return;
-            TutorialEvents.StepSkipped(currentStep);
-            currentStep.Cleanup();
-            ui?.Hide();
+            if (currentStep != null)   // null while waiting between steps: nothing to clean up
+            {
+                TutorialEvents.StepSkipped(currentStep);
+                currentStep.Cleanup();
+                ui?.Hide();
+            }
             EndTutorial();
         }
 
@@ -127,7 +130,7 @@ namespace ErccDev.Foundation.Core.Tutorial
 
             currentIndex++;
             if (currentIndex >= steps.Count) EndTutorial();
-            else if (stepsWaitForNextStep && !skipped) { currentStep = null; _awaitingNext = true; }
+            else if (stepsWaitForNextStep) { currentStep = null; _awaitingNext = true; }   // only reached by completion: gated NextStep never skips
             else StartStep();
         }
 
@@ -136,14 +139,10 @@ namespace ErccDev.Foundation.Core.Tutorial
             currentStep = null;
             _awaitingNext = false;
             PersistCompleted();
-            if (tutorialMover || disableOnEnd) DisableAfterEnd();   // scheduled first, so a listener restarting the tutorial can cancel it
+            bool cleanup = tutorialMover || disableOnEnd;
+            if (cleanup && isActiveAndEnabled && endDisableDelay > 0f) _endRoutine = StartCoroutine(DisableRoutine());   // scheduled first, so a listener restarting the tutorial can cancel it
             OnTutorialEnded?.Invoke();
-        }
-
-        private void DisableAfterEnd()
-        {
-            if (isActiveAndEnabled && endDisableDelay > 0f) _endRoutine = StartCoroutine(DisableRoutine());
-            else ApplyEndDisable();
+            if (cleanup && _endRoutine == null && !IsRunning) ApplyEndDisable();   // immediate case: after the listeners, unless one restarted the run
         }
 
         private IEnumerator DisableRoutine()

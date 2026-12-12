@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using ErccDev.Foundation.Pause;
+using ErccDev.Foundation.Core.Pause;
 
 public class PauseServiceTests
 {

@@ -1,13 +1,11 @@
 {
   "name": "com.erccdev.foundation",
-  "version": "1.8.0",
+  "version": "2.0.0",
   "displayName": "ErccDev Foundation",
-  "description": "Reusable Unity utilities: Core (events, factories, pooling, save, achievements, collection, notifications, FoundationRoot bootstrap), Audio, Input, Loader, Cameras, Bootstrap (splash), editor tools and a Quick Start sample.",
+  "description": "Reusable Unity utilities: Core (events, factories, pooling, save, achievements, collection, notifications, FoundationRoot bootstrap), Audio, Input, Loader, Cameras, Bootstrap (splash; optional, they need Addressables/Cinemachine), editor tools and a Quick Start sample.",
   "unity": "6000.2",
   "dependencies":{
-	"com.unity.addressables": "2.7.4",
-	"com.unity.inputsystem": "1.18.0",
-	"com.unity.cinemachine": "3.1.6"
+	"com.unity.inputsystem": "1.18.0"
   },
   "samples": [
     {
@@ -17,7 +15,7 @@
     },
     {
       "displayName": "Deprecation Templates",
-      "description": "Drop-in copies of the types deprecated in 1.8.0 (ICollectible, SettingsData, PlayerProfileData) under their own namespace, to copy into your game.",
+      "description": "Copies of the types removed in 2.0 (ICollectible, SettingsData, PlayerProfileData) under their own namespace, to copy into your game.",
       "path": "Samples~/DeprecationTemplates"
     }
   ],

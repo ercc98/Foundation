@@ -1,6 +1,6 @@
 using System;
 
-namespace ErccDev.Foundation.Pause
+namespace ErccDev.Foundation.Core.Pause
 {
     public sealed class PauseService : IPauseService
     {

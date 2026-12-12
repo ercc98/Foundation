@@ -6,8 +6,7 @@ using UnityEngine.TestTools;
 using ErccDev.Foundation.Core.Events;
 using ErccDev.Foundation.Core.Save;
 using ErccDev.Foundation.Core.Tutorial;
-
-#pragma warning disable 0618   // TutorialManagerBase / TutorialTriggerStepBase are deprecated; still covered until 2.0
+using ErccDev.Foundation.Core.Services;
 
 public class TutorialRunnerBaseTests
 {
@@ -15,7 +14,7 @@ public class TutorialRunnerBaseTests
     {
         public bool Done;
         public int  CleanupCalls;
-        public override void Initialize(ITutorialContext context) { }
+        public override void Initialize(IServiceContext context) { }
         public override bool IsCompleted() => Done;
         public override void Cleanup() => CleanupCalls++;
     }
@@ -58,11 +57,6 @@ public class TutorialRunnerBaseTests
         public void Tick()      => Update();
         public void CallStart() => Start();
         public int  Index       => currentIndex;
-    }
-
-    private class TestManager : TutorialManagerBase
-    {
-        public void Setup(List<TutorialStep> s) { steps = s; }
     }
 
     private readonly List<Object> _spawned = new();
@@ -319,6 +313,7 @@ public class TutorialRunnerBaseTests
         r.Setup(null, gated: true);
         int ended = 0; r.OnTutorialEnded += () => ended++;
         r.StartTutorial();
+        Assert.IsTrue(r.CanSkip, "Waiting between steps can be skipped, so a skip button bound to CanSkip stays enabled.");
 
         r.SkipTutorial();
 
@@ -418,6 +413,23 @@ public class TutorialRunnerBaseTests
     }
 
     [Test]
+    public void Immediate_Disable_Runs_After_The_Listeners_And_Skips_A_Restarted_Run()
+    {
+        var r = CreateRunner();
+        r.Setup(null, disable: true);                       // delay 0
+        bool restarted = false;
+        r.OnTutorialEnded += () => { if (!restarted) { restarted = true; r.StartTutorial(); } };
+        r.StartTutorial();
+        r.SkipTutorial();
+
+        Assert.IsTrue(r.IsRunning);
+        Assert.IsTrue(r.gameObject.activeSelf, "A listener that restarted the tutorial keeps the runner enabled.");
+
+        r.SkipTutorial();                                   // second end, no restart
+        Assert.IsFalse(r.gameObject.activeSelf);
+    }
+
+    [Test]
     public void Disabling_The_Runner_During_The_Delay_Turns_The_Mover_Off()
     {
         var mover = Track(new GameObject("mover"));
@@ -441,19 +453,4 @@ public class TutorialRunnerBaseTests
 
         Assert.IsTrue(r.gameObject.activeSelf, "No mover, no disableOnEnd: nothing is switched off.");
     }
-
-    // ---------- TutorialManagerBase raises the same event ----------
-
-    [Test]
-    public void TutorialManagerBase_Raises_StepSkipped_When_Moving_On_From_An_Unfinished_Step()
-    {
-        var mgr = Track(new GameObject("manager")).AddComponent<TestManager>();
-        mgr.Setup(new List<TutorialStep>(_steps));
-
-        mgr.NextStep();     // starts s0
-        mgr.NextStep();     // s0 never completed: skipped, starts s1
-
-        CollectionAssert.AreEqual(new[] { "s0" }, _skippedIds);
-    }
 }
-#pragma warning restore 0618

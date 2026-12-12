@@ -6,6 +6,8 @@ using ErccDev.Foundation.Core.Achievements;
 using ErccDev.Foundation.Core.Achievements.Conditions;
 using ErccDev.Foundation.Core.Events;
 using ErccDev.Foundation.Core.Save;
+using ErccDev.Foundation.Core.Services;
+using ErccDev.Foundation.Core.Rewards;
 
 public class AchievementPersistenceTests
 {
@@ -245,7 +247,7 @@ public class AchievementPersistenceTests
 
     private class TriggerChainReward : Reward
     {
-        public override void Grant(IAchievementContext context) => EventBus.Trigger("test.chain");
+        public override void Grant(IServiceContext context) => EventBus.Trigger("test.chain");
     }
 
     [Test]

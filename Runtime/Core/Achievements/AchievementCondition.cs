@@ -1,4 +1,5 @@
 using UnityEngine;
+using ErccDev.Foundation.Core.Services;
 
 namespace ErccDev.Foundation.Core.Achievements
 {
@@ -8,7 +9,7 @@ namespace ErccDev.Foundation.Core.Achievements
     /// </summary>
     public abstract class AchievementCondition : ScriptableObject, IAchievementCondition
     {
-        public abstract void  Initialize(IAchievementContext context);
+        public abstract void  Initialize(IServiceContext context);
         public abstract bool  IsCompleted();
         public virtual  float Progress01 => IsCompleted() ? 1f : 0f;
         public abstract void  Cleanup();

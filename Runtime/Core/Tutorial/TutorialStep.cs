@@ -1,4 +1,5 @@
 using UnityEngine;
+using ErccDev.Foundation.Core.Services;
 
 namespace ErccDev.Foundation.Core.Tutorial
 {
@@ -17,7 +18,7 @@ namespace ErccDev.Foundation.Core.Tutorial
         [Header("Behavior")]
         public TutorialCondition condition;
 
-        public void Initialize(ITutorialContext context)
+        public void Initialize(IServiceContext context)
         {
             condition?.Initialize(context);
         }

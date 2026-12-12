@@ -5,8 +5,7 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "ErccDev.Foundation",
-        "ErccDev.Foundation.Editor",
-        "ErccDev.Foundation.Loader"
+        "ErccDev.Foundation.Editor"
     ],
     "includePlatforms": [
         "Editor"
