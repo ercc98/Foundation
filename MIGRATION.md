@@ -1,50 +1,34 @@
 # Migrating from 1.x to 2.0
 
-1.8.0 only **deprecates**: every marked type keeps compiling and behaving as before, with a warning
-(`CS0618`) that names its replacement. 2.0 removes them and applies the breaking changes listed at the end.
-Fix the warnings on 1.8.x and the 2.0 upgrade is mostly mechanical.
+2.0.0 removes everything 1.8.0 deprecated and applies the breaking changes below. Compile on 1.8.x first: every
+`CS0618` warning names the replacement. Scripts keep their GUIDs, so assets and scenes that reference
+Foundation components or ScriptableObjects keep working; only code needs edits.
 
-## Deprecated in 1.8.0 (removed in 2.0)
+## Removed (deprecated in 1.8.0)
 
 ### `GameEvents` → `GameSessionController` or your own EventBus events
 ```csharp
 // before
-GameEvents.GameStarted += OnStarted;
-GameEvents.RaiseGameStarted();
+GameEvents.GameStarted += OnStarted;  GameEvents.GameOver += OnOver;  GameEvents.RaiseGameStarted();
 
 // after: instance events on your session controller
-session.SessionStarted += OnStarted;   // GameSessionController / IGameSessionLifecycle
-session.SessionEnded   += OnOver;      // replaces GameOver
-session.StartSession();
+session.SessionStarted += OnStarted;  session.SessionEnded += OnOver;  session.StartSession();
 
 // or, when you need a global channel with no reference
 EventBus.StartListening("gameStarted", payload => OnStarted());
 EventBus.Trigger("gameStarted");
 ```
+`GameEvents` was global and static; the session events are per instance, so listeners need a reference.
 
-Note: `GameEvents` is global and static; the session events are per instance, so listeners need a reference to the controller.
-
-### `ICollectible` → your own contract
-No core replacement. Copy the template from the **Deprecation Templates** sample
-(`ErccDev.Foundation.Samples.Templates.ICollectible`) into your game namespace.
-
-### `SettingsData`, `PlayerProfileData` → your own ScriptableObjects
-Copy the templates from the **Deprecation Templates** sample into your game. The fields and members are identical,
-so existing code only changes its `using`. The `CreateAssetMenu` paths changed to `ErccDev/Templates/...`; edit them after copying. Note: they are separate classes, so assets created from the old
-ones must be recreated (or re-pointed) in your game; the package never referenced them.
-```csharp
-// before
-using ErccDev.Foundation.Data;
-// after (your copy, in your namespace)
-using MyGame.Data;
-```
+### `ICollectible`, `SettingsData`, `PlayerProfileData` → your own types
+Import the **Deprecation Templates** sample (`ErccDev.Foundation.Samples.Templates`) and move the files into your game
+namespace. Members are identical; the `CreateAssetMenu` paths are `ErccDev/Templates/...` (edit them). They are new
+classes, so assets created from the old ScriptableObjects must be recreated.
 
 ### `TutorialManagerBase` / `TutorialTriggerStepBase` → `TutorialRunnerBase`
-The runner now covers the manager's features (all opt-in, off by default):
-`stepsWaitForNextStep` (trigger-gated flow), `tutorialMover`, and `disableOnEnd` + `endDisableDelay`.
+Subclass `TutorialRunnerBase` and use its opt-in flags: `stepsWaitForNextStep` (trigger-gated flow), `tutorialMover`,
+`disableOnEnd` + `endDisableDelay`. A trigger that starts steps:
 ```csharp
-// before: TutorialManagerBase + TutorialTriggerStepBase on a trigger collider
-// after: a TutorialRunnerBase (stepsWaitForNextStep on) + your own trigger that calls NextStep()
 [RequireComponent(typeof(Collider))]
 class ZoneTrigger : MonoBehaviour
 {
@@ -59,25 +43,39 @@ class ZoneTrigger : MonoBehaviour
     }
 }
 ```
-Until you migrate, `TutorialTriggerStepBase` also works with a `TutorialRunnerBase` in gated mode (it only needs `ITutorialManager`).
+Differences: gated `NextStep()` only starts the next step and is ignored while a step is active (use `SkipTutorial()`);
+without the flag `NextStep()`/`SkipTutorial()` act only on `skippable` steps; the old manager always disabled its
+GameObject 6 s after the end, the runner needs `disableOnEnd`; `tutorialMoverPrefab` is now `tutorialMover`, so
+reassign it on your prefabs.
 
-Behavior differences to check:
-- Gated `NextStep()` only starts the next step; it is ignored while a step is active (the manager skipped it). Use `SkipTutorial()` to skip.
-- Without `stepsWaitForNextStep`, `NextStep()` skips the current step only if it is `skippable` (the manager skipped any step); `SkipTutorial()` is likewise ignored on a non-skippable step, unless the runner is waiting between steps.
-- The manager always disabled its GameObject 6 s after the end; the runner only does so with `disableOnEnd = true` (delay `endDisableDelay`).
-- Serialized fields are renamed: `tutorialMoverPrefab` becomes `tutorialMover`. Reassign it (and the new flags) on your prefabs after switching components.
+## Breaking changes in 2.0
 
-## Not deprecated yet (direct 2.0 change)
-There is no warning-free replacement in 1.8.0, so these change in 2.0 without a deprecation period.
+### `IAchievementContext` / `ITutorialContext` removed → `IServiceContext`
+Change the parameter type in your overrides; the members (`TryGet<T>`, `Get<T>`) are the same.
+```csharp
+// before
+public override void Initialize(ITutorialContext context)  { ... }
+public override void Grant(IAchievementContext context)    { ... }
+// after
+public override void Initialize(IServiceContext context)   { ... }
+public override void Grant(IServiceContext context)        { ... }
+```
+`using ErccDev.Foundation.Core.Services;`. A class that implemented either interface now implements `IServiceContext`.
+`GameContext` and `TutorialContext` are plain `ServiceContext`s (`TutorialContext` is kept as a thin alias type).
+This also resolved the namespace cycle between `Core.Services` and Achievements/Tutorial: Services no longer references them.
 
-- **`IAchievementContext` / `ITutorialContext` → `IServiceContext`.** Both already inherit `IServiceContext`
-  (and `GameContext` implements both), but conditions and rewards still declare them in `Initialize(...)`, `Grant(...)`
-  and `SetContext(...)`. In 2.0 those signatures take `IServiceContext`: change the parameter type in your overrides.
+### `Reward` / `IReward` moved
+`ErccDev.Foundation.Core.Achievements` → `ErccDev.Foundation.Core.Rewards` (folder `Core/Rewards`). Add
+`using ErccDev.Foundation.Core.Rewards;`. Reward assets keep working (same script GUIDs).
 
-## Planned for 2.0 (not applied in 1.8.0)
-- `Reward` / `IReward` move to `ErccDev.Foundation.Core.Rewards`.
-- `GameDataServiceBase` moves to `Core/Save`.
-- Namespace `ErccDev.Foundation.Pause` becomes `ErccDev.Foundation.Core.Pause`.
-- Cinemachine and Addressables leave the `package.json` dependencies; the optional asmdefs (Cameras, Loader, Bootstrap)
-  are gated by `versionDefines` + `defineConstraints`, so they compile only when the package is installed.
-- The `Core.Services.GameContext` namespace cycle with Achievements and Tutorial is resolved.
+### `GameDataServiceBase` moved
+`ErccDev.Foundation.Services` → `ErccDev.Foundation.Core.Save` (folder `Core/Save`).
+
+### `ErccDev.Foundation.Pause` → `ErccDev.Foundation.Core.Pause`
+`IPauseService` and `PauseService` only change namespace.
+
+### Cinemachine and Addressables are no longer dependencies
+`package.json` declares only the Input System. `ErccDev.Foundation.Cameras` (Cinemachine 3.1.6 up to 4.0),
+`ErccDev.Foundation.Loader` and `ErccDev.Foundation.Bootstrap` (Addressables 2.7.4 up to 3.0) compile only when the package is
+installed in your project (`versionDefines` + `defineConstraints`: `FOUNDATION_CINEMACHINE`, `FOUNDATION_ADDRESSABLES`).
+If you use Camera shake, SceneLoader or the splash, add the packages to your own `Packages/manifest.json`.
