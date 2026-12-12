@@ -12,7 +12,7 @@ Distributed via UPM git URL: `https://github.com/ercc98/Foundation.git`.
 
 ## Layout
 - `Runtime/` — the library, organized by module. Each file's namespace is `ErccDev.Foundation.<Module>...`.
-  - `Core/` — Events (EventBus), Factories, Pooling, Save (+ `GameDataServiceBase`), Pause, Tutorial, Gameplay,
+  - `Core/` — Events (EventBus), Factories, Pooling, Save (+ `GameDataServiceBase`), Pause, Gameplay,
     Animations, Services (`IServiceContext`), Rewards (shared `Reward` assets), Achievements, Collection (driven by an authored `CollectionCatalog` SO — the
     single source of truth for the manager and any game-side UI), Notifications.
   - `Audio/`, `Input/` (gamepad, swipe, steering, tap, pan, pinch, twist, joystick), `Loader/`, `Cameras/`, `Rendering/`,
@@ -28,6 +28,9 @@ Distributed via UPM git URL: `https://github.com/ercc98/Foundation.git`.
     references only the Input System, never another Foundation assembly, and core must not reference it or the Input System
     (`AssemblyGatingTests` checks it). `Input/UGUI/` (`ErccDev.Foundation.Input.UGUI`) is gated by uGUI like the optional modules.
     `InputModule<T>` lives in `Input/Module` and keeps its legacy namespace `ErccDev.Foundation.Core.Input`. Its tests have their own asmdefs.
+  - `Tutorial/` is its own assembly, `ErccDev.Foundation.Tutorial`, always compiled. It references core, Save and the Input System (for
+    `InputActionCondition`), never `ErccDev.Foundation.Input*`, and core must not reference it (`CoreAssemblyTests`, `TutorialAssemblyTests`).
+    Its namespace stays `ErccDev.Foundation.Core.Tutorial`. Its tests live in `Tests/PlayMode/Tutorial` with their own asmdef.
 - `Editor/` - editor-only assembly `ErccDev.Foundation.Editor` (menu items, validators).
 - `Samples~/` - UPM samples (not imported by Unity); author them in a temp folder under `Assets/`, then copy here.
 - `Tests/PlayMode/` — PlayMode tests mirroring the Runtime folder structure

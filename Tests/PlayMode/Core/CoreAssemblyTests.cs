@@ -19,6 +19,7 @@ public class CoreAssemblyTests
         CollectionAssert.DoesNotContain(refs, "ErccDev.Foundation.Loader");
         CollectionAssert.DoesNotContain(refs, "ErccDev.Foundation.Cameras");
         CollectionAssert.DoesNotContain(refs, "ErccDev.Foundation.Bootstrap");
+        CollectionAssert.DoesNotContain(refs, "ErccDev.Foundation.Tutorial");
     }
 
     // The referenced-assemblies list only holds what the IL uses, so also check the asmdef itself.
@@ -32,5 +33,6 @@ public class CoreAssemblyTests
         StringAssert.DoesNotContain("Unity.Cinemachine", json);
         StringAssert.DoesNotContain("Unity.Addressables", json);
         StringAssert.DoesNotContain("Unity.ResourceManager", json);
+        StringAssert.DoesNotContain("ErccDev.Foundation.Tutorial", json);
     }
 }

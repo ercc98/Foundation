@@ -7,7 +7,7 @@ This guide takes an empty project to a scene where the shared services are runni
 Add the package to `Packages/manifest.json`, pinned to a release tag:
 
 ```json
-"com.erccdev.foundation": "https://github.com/ercc98/Foundation.git#v2.2.0"
+"com.erccdev.foundation": "https://github.com/ercc98/Foundation.git#v2.3.0"
 ```
 
 Without a tag Unity installs the `develop` branch, which can be unstable.
@@ -23,7 +23,7 @@ Install these only if you use the module:
 
 Outside those ranges the module does not compile and Unity gives no warning: you only see "type not found" errors in your code.
 
-If your scripts have their own asmdef, reference `ErccDev.Foundation`, plus `ErccDev.Foundation.Save`, `.Save.Newtonsoft`, `.Input`, `.Input.UGUI`, `.Loader`, `.Cameras` or `.Bootstrap` if you use them.
+If your scripts have their own asmdef, reference `ErccDev.Foundation`, plus `ErccDev.Foundation.Save`, `.Save.Newtonsoft`, `.Tutorial`, `.Input`, `.Input.UGUI`, `.Loader`, `.Cameras` or `.Bootstrap` if you use them.
 
 ## 2. Create the root
 

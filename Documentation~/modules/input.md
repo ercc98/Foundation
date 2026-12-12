@@ -172,6 +172,11 @@ Several components can use the same actions. An action is disabled only when the
 
 A component enabled while a shared action is already held does not see that press. It starts with the next one.
 
+If your game also enables or disables those actions itself:
+
+- **Enable them before the components.** An action you enable after a component already did is still disabled with the last component, because the Input System does not report the second `Enable()`.
+- **To pause input, disable the components, not the action.** If you disable the action, the next component that uses it enables it again, for all of them.
+
 ## Fixed in 2.2.0
 
 - **Swipe:** the starting point could be out of date, so the first tap could be read as a swipe.

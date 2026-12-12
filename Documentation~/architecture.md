@@ -1,6 +1,6 @@
 # Architecture
 
-Foundation is one core assembly, a Save and an Input assembly, and five optional ones. Games subclass its base classes, configure them with ScriptableObjects and reach the shared services through static facades.
+Foundation is one core assembly, a Save, an Input and a Tutorial assembly, and five optional ones. Games subclass its base classes, configure them with ScriptableObjects and reach the shared services through static facades.
 
 ## Assemblies
 
@@ -17,6 +17,10 @@ graph TD
     Editor["ErccDev.Foundation.Editor<br/>(Editor only)"] --> Core
     Splash --> InputSystem
     Core["ErccDev.Foundation<br/>(core)"] --> Save["ErccDev.Foundation.Save"]
+    Game --> Tutorial
+    Tutorial["ErccDev.Foundation.Tutorial"] --> Core
+    Tutorial --> Save
+    Tutorial --> InputSystem
     Game --> Input["ErccDev.Foundation.Input"]
     Input --> InputSystem[Input System]
     Game -.-> InputUGUI
@@ -29,9 +33,10 @@ graph TD
     Cameras --> Cinemachine
 ```
 
-- The core never references an optional assembly.
+- The core never references an optional assembly, nor Tutorial.
 - Save is its own assembly and depends on nothing else in Foundation. The reasons are in its [design notes](saving.md#design-notes).
 - Input is its own assembly too. It depends only on the Input System, and no other Foundation assembly references it.
+- Tutorial is its own assembly too, always compiled. It depends on the core (Events, Services), on Save and on the Input System, but not on the Input assembly.
 - Loader and Bootstrap compile only with Addressables installed, Cameras only with Cinemachine, Save.Newtonsoft only with Newtonsoft Json and Input.UGUI only with Unity UI (`versionDefines` and `defineConstraints`).
 - Each optional assembly has its own gated test assembly.
 
@@ -43,7 +48,7 @@ Dependencies point down, and there are no cycles.
 |---|---|---|
 | Startup | `FoundationRoot` | Events, Save, Notifications, Audio |
 | Bridges | `AchievementNotificationSource`, `CollectionNotificationSource`, `CollectionRewardGranter`, `CollectionCompletionCondition`, `UnlockCollectionEntryReward` | The modules they connect |
-| Progression | Achievements, Collection, Tutorial, Notifications | Events and, depending on the module, Save, Services, Rewards and Validation |
+| Progression | Achievements, Collection, Notifications | Events and, depending on the module, Save, Services, Rewards and Validation |
 | Shared contracts | Rewards | Services |
 | Infrastructure | Events, Save, Services, Pooling, Factories, Haptics, Validation | Nothing, except Factories on Pooling |
 | Standalone | Audio, Pause, Gameplay, Animations, Rendering | No other module |
