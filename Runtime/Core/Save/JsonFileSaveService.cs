@@ -176,7 +176,10 @@ namespace ErccDev.Foundation.Core.Save
                 File.Move(tmp, path);
         }
 
-        /// <summary>SO name + type, with a "#n" suffix for repeats, so duplicates still map one-to-one.</summary>
+        /// <summary>
+        /// ISaveKeyProvider.SaveKey when implemented, else SO name + type. Repeated keys get a "#n" suffix by list order
+        /// (a warning says so): give such objects an ISaveKeyProvider to make them reorder-safe.
+        /// </summary>
         private static string[] BuildKeys(List<ScriptableObject> list)
         {
             var keys = new string[list.Count];
@@ -184,9 +187,13 @@ namespace ErccDev.Foundation.Core.Save
             for (int i = 0; i < list.Count; i++)
             {
                 if (!list[i]) continue;
-                string key = list[i].name + "|" + list[i].GetType().FullName;
+                string key = list[i] is ISaveKeyProvider p && !string.IsNullOrEmpty(p.SaveKey)
+                    ? "key:" + p.SaveKey
+                    : list[i].name + "|" + list[i].GetType().FullName;
                 seen.TryGetValue(key, out int n);
                 seen[key]  = n + 1;
+                if (n == 1)
+                    Debug.LogWarning($"[JsonFileSaveService] Several objects share the save key '{key}'; they are matched by list order. Implement ISaveKeyProvider to make them reorder-safe.");
                 keys[i]    = n == 0 ? key : key + "#" + n;
             }
             return keys;

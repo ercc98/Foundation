@@ -22,6 +22,12 @@ public class SaveServiceTests
         public int level;
     }
 
+    private class KeyedSO : TestSO, ISaveKeyProvider
+    {
+        public string key;
+        public string SaveKey => key;
+    }
+
     private string _testFile;
     private string _persistentPath => Application.persistentDataPath;
 
@@ -158,14 +164,29 @@ public class SaveServiceTests
     {
         var first  = MakeSO("dup", "first", 1);
         var second = MakeSO("dup", "second", 2);
+        LogAssert.Expect(LogType.Warning, new Regex("share the save key"));
         SaveService.SaveAllSO(new List<ScriptableObject> { first, second }, Path.GetFileName(_testFile));
 
         var f2 = MakeSO("dup", "", 0);
         var s2 = MakeSO("dup", "", 0);
+        LogAssert.Expect(LogType.Warning, new Regex("share the save key"));
         SaveService.LoadAllSO(new List<ScriptableObject> { f2, s2 }, Path.GetFileName(_testFile));
 
         Assert.AreEqual("first", f2.id);
         Assert.AreEqual("second", s2.id);
+    }
+
+    [Test]
+    public void LoadAllSO_Matches_Same_Named_Objects_By_SaveKey_When_Reordered()
+    {
+        KeyedSO Make(string key, string id) { var s = ScriptableObject.CreateInstance<KeyedSO>(); s.name = "dup"; s.key = key; s.id = id; return s; }
+        SaveService.SaveAllSO(new List<ScriptableObject> { Make("k1", "one"), Make("k2", "two") }, Path.GetFileName(_testFile));
+
+        var k1 = Make("k1", ""); var k2 = Make("k2", "");
+        SaveService.LoadAllSO(new List<ScriptableObject> { k2, k1 }, Path.GetFileName(_testFile));   // swapped
+
+        Assert.AreEqual("one", k1.id);
+        Assert.AreEqual("two", k2.id);
     }
 
     [Test]

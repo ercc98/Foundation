@@ -6,6 +6,7 @@
 	- Changed EventBus.Trigger: each listener runs in its own try/catch (Debug.LogException) so one failing listener no longer stops the rest; dispatch iterates a snapshot, so unsubscribing during a trigger is safe
 	- Changed SaveService: the default JsonFileSaveService is created on first use instead of at type load (no persistentDataPath access or directory creation until needed)
 	- Changed JsonFileSaveService.SaveAllSO: entries are now keyed by SO name + type (repeats get a #n suffix), so reordering the list no longer loads data into the wrong object; the legacy index list is still written alongside, so older package versions can read the file. LoadAllSO uses the keys when present and falls back to list order for legacy files
+	- Added ISaveKeyProvider (Core/Save): optional stable key for ScriptableObjects in SaveAllSO/LoadAllSO; objects that share name and type without one are matched by list order (with a warning)
 	- Fixed JsonFileSaveService: corrupt or unreadable JSON no longer throws: TryLoadObject returns false, LoadSO/LoadAllSO leave the data untouched, all with a warning and a .bak copy of the file
 	- Fixed SplashScreenControllerBase.LoadNow to use SceneLoader.Instance (as ISceneLoader) instead of FindAnyObjectByType, keeping the SceneManager.LoadScene fallback
 	- Added PlayMode tests for the above
