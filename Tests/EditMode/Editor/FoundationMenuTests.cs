@@ -8,7 +8,6 @@ using ErccDev.Foundation.Core.Achievements;
 using ErccDev.Foundation.Core.Bootstrap;
 using ErccDev.Foundation.Core.Collection;
 using ErccDev.Foundation.Editor;
-using ErccDev.Foundation.Loader;
 
 /// <summary>Editor menu items: Create Foundation Root and the id validator.</summary>
 public class FoundationMenuTests
@@ -23,9 +22,12 @@ public class FoundationMenuTests
     {
         LogAssert.ignoreFailingMessages = false;   // a failed test must not leak the flag
         foreach (var root in Object.FindObjectsByType<FoundationRoot>(FindObjectsSortMode.None)) Object.DestroyImmediate(root.gameObject);
-        foreach (var l in Object.FindObjectsByType<SceneLoader>(FindObjectsSortMode.None)) Object.DestroyImmediate(l.gameObject);
+        if (LoaderType != null) foreach (var l in Object.FindObjectsByType(LoaderType, FindObjectsSortMode.None)) Object.DestroyImmediate(((Component)l).gameObject);
         AssetDatabase.DeleteAsset(Dir);
     }
+
+    // Loader is optional (Addressables), so the test assembly finds it by name like the menu does.
+    private static System.Type LoaderType => System.Type.GetType("ErccDev.Foundation.Loader.SceneLoader, ErccDev.Foundation.Loader");
 
     private static T Slot<T>(Object owner, string field) where T : Object
         => new SerializedObject(owner).FindProperty(field).objectReferenceValue as T;
@@ -45,9 +47,10 @@ public class FoundationMenuTests
     {
         var root   = FoundationMenu.CreateFoundationRoot();
         var loader = Slot<GameObject>(root, "loader");
+        if (LoaderType == null) { Assert.IsNull(loader, "No Loader assembly: the slot stays empty."); return; }
 
         Assert.IsNotNull(loader, "The loader slot should be assigned when the Loader assembly exists.");
-        Assert.IsNotNull(loader.GetComponent<SceneLoader>());
+        Assert.IsNotNull(loader.GetComponent(LoaderType));
         Assert.IsNull(loader.transform.parent, "The loader must be its own root (it persists itself).");
     }
 

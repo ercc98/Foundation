@@ -1,0 +1,32 @@
+{
+    "name": "ErccDev.Foundation.Cameras.Tests",
+    "rootNamespace": "",
+    "references": [
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner",
+        "ErccDev.Foundation",
+        "Unity.InputSystem",
+        "ErccDev.Foundation.Cameras",
+        "Unity.Cinemachine"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS",
+        "FOUNDATION_CINEMACHINE"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.cinemachine",
+            "expression": "[3.1.6,4.0.0)",
+            "define": "FOUNDATION_CINEMACHINE"
+        }
+    ],
+    "noEngineReferences": false
+}
