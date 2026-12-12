@@ -61,6 +61,60 @@ public class InputActionLeaseTests : PointerActionsFixture
         Assert.IsFalse(PositionRef.action.enabled, "The module enabled this one, so it disables it.");
     }
 
+    // ---------- Known limits: the game calls Enable/Disable while a module is using the action ----------
+
+    // Enabling an enabled action leaves no trace, so the module can't know the game wants it too.
+    [Test]
+    public void Action_The_Game_Enables_After_The_Module_Is_Still_Disabled_With_The_Last_Module()
+    {
+        var first  = Create<SwipeInputSystem, SwipeInputConfig>(_config);
+        var second = Create<SwipeInputSystem, SwipeInputConfig>(_config);
+        PressRef.action.Enable();
+
+        first.enabled = false;
+        Assert.IsTrue(PressRef.action.enabled);
+
+        second.enabled = false;
+        Assert.IsFalse(PressRef.action.enabled);
+    }
+
+    [Test]
+    public void Action_The_Game_Disabled_Is_Enabled_Again_By_The_Next_Module()
+    {
+        InputSystem.AddDevice<Touchscreen>();
+        var first = Create<SwipeInputSystem, SwipeInputConfig>(_config);
+        int touches = 0;
+        first.StartTouch += () => touches++;
+
+        PressRef.action.Disable();
+        BeginTouch(1, new Vector2(100, 100));
+        EndTouch(1, new Vector2(100, 100));
+        Assert.AreEqual(0, touches, "The game turned the action off.");
+
+        var second = Create<SwipeInputSystem, SwipeInputConfig>(_config);
+
+        Assert.IsTrue(PressRef.action.enabled);
+        BeginTouch(2, new Vector2(100, 100));
+        Assert.AreEqual(1, touches, "The first module hears the action again.");
+
+        first.enabled = second.enabled = false;
+        Assert.IsFalse(PressRef.action.enabled);
+    }
+
+    [Test]
+    public void Action_The_Game_Disabled_Stays_Disabled_When_The_Modules_Release_It()
+    {
+        var first  = Create<SwipeInputSystem, SwipeInputConfig>(_config);
+        var second = Create<SwipeInputSystem, SwipeInputConfig>(_config);
+        PressRef.action.Disable();
+
+        first.enabled = false;
+        Assert.IsFalse(PressRef.action.enabled);
+
+        second.enabled = false;
+        Assert.IsFalse(PressRef.action.enabled);
+    }
+
     [Test]
     public void Swapping_The_Config_Releases_The_Previous_Actions()
     {
