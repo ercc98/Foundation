@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -12,7 +13,7 @@ namespace ErccDev.Foundation.Loader
     /// Reusable scene loader supporting both SceneManager and Addressables.
     /// One-per-project singleton; survives scene loads.
     /// </summary>
-    public class SceneLoader : MonoBehaviour, ISceneLoader
+    public class SceneLoader : MonoBehaviour, ISceneLoader, ISceneLoadEvents
     {
         public static SceneLoader Instance { get; private set; }
 
@@ -25,6 +26,21 @@ namespace ErccDev.Foundation.Loader
 
         /// <summary>True while a load/reload is in progress; further load requests are ignored until it finishes.</summary>
         public bool IsLoading { get; protected set; }
+
+        // ---------- ISceneLoadEvents ----------
+        public event Action        LoadStarted;
+        public event Action<float> Progress;
+        public event Action        LoadCompleted;
+
+        private void NotifyStarted()          => Raise(LoadStarted);
+        private void NotifyProgress(float p)  { try { Progress?.Invoke(Mathf.Clamp01(p)); } catch (Exception e) { Debug.LogException(e); } }
+        private void NotifyCompleted()        => Raise(LoadCompleted);
+
+        private static void Raise(Action evt)
+        {
+            try { evt?.Invoke(); }
+            catch (Exception e) { Debug.LogException(e); }   // a failing subscriber must not break the load
+        }
 
         protected virtual void Awake()
         {
@@ -69,6 +85,7 @@ namespace ErccDev.Foundation.Loader
         {
             if (IsLoading) { Debug.LogWarning($"[SceneLoader] Load of '{sceneName}' ignored: another load is in progress."); yield break; }
             IsLoading = true;
+            NotifyStarted();
             try
             {
                 _lastLoadedAddressableScene = null;
@@ -78,15 +95,17 @@ namespace ErccDev.Foundation.Loader
                     sceneName,
                     additive ? LoadSceneMode.Additive : LoadSceneMode.Single
                 );
-                while (op != null && !op.isDone) yield return null;
+                while (op != null && !op.isDone) { NotifyProgress(op.progress / 0.9f); yield return null; }   // AsyncOperation stalls at 0.9 until activation
+                NotifyProgress(1f);
             }
-            finally { IsLoading = false; }
+            finally { IsLoading = false; NotifyCompleted(); }
         }
 
         protected virtual IEnumerator LoadSceneCoroutine(AssetReference sceneAssetReference, bool additive = false)
         {
             if (IsLoading) { Debug.LogWarning($"[SceneLoader] Load of '{sceneAssetReference.RuntimeKey}' ignored: another load is in progress."); yield break; }
             IsLoading = true;
+            NotifyStarted();
             try
             {
                 _lastLoadedAddressableScene = sceneAssetReference;
@@ -101,9 +120,10 @@ namespace ErccDev.Foundation.Loader
                 string key = sceneAssetReference.RuntimeKey.ToString();
                 _addressableHandles[key] = handle;
 
-                while (!handle.IsDone) yield return null;
+                while (!handle.IsDone) { NotifyProgress(handle.PercentComplete); yield return null; }
+                NotifyProgress(1f);
             }
-            finally { IsLoading = false; }
+            finally { IsLoading = false; NotifyCompleted(); }
         }
 
         protected virtual IEnumerator UnloadSceneCoroutine(string sceneName)
@@ -155,20 +175,23 @@ namespace ErccDev.Foundation.Loader
         {
             if (IsLoading) { Debug.LogWarning($"[SceneLoader] Load of '{sceneName}' ignored: another load is in progress."); yield break; }
             IsLoading = true;
+            NotifyStarted();
             try
             {
                 // A Single load replaces every loaded scene (the reloaded one included): no unload needed.
                 _addressableHandles.Clear();
                 var load = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single);
-                while (load != null && !load.isDone) yield return null;
+                while (load != null && !load.isDone) { NotifyProgress(load.progress / 0.9f); yield return null; }
+                NotifyProgress(1f);
             }
-            finally { IsLoading = false; }
+            finally { IsLoading = false; NotifyCompleted(); }
         }
 
         protected virtual IEnumerator ReloadSceneCoroutine(AssetReference sceneAssetReference)
         {
             if (IsLoading) { Debug.LogWarning($"[SceneLoader] Load of '{sceneAssetReference.RuntimeKey}' ignored: another load is in progress."); yield break; }
             IsLoading = true;
+            NotifyStarted();
             try
             {
                 // If we have a handle tracked for this reference, unload first
@@ -185,9 +208,10 @@ namespace ErccDev.Foundation.Loader
                 var loadHandle = sceneAssetReference.LoadSceneAsync(LoadSceneMode.Single, activateOnLoad: true);
                 _addressableHandles[key] = loadHandle;
 
-                while (!loadHandle.IsDone) yield return null;
+                while (!loadHandle.IsDone) { NotifyProgress(loadHandle.PercentComplete); yield return null; }
+                NotifyProgress(1f);
             }
-            finally { IsLoading = false; }
+            finally { IsLoading = false; NotifyCompleted(); }
         }
     }
 }

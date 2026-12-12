@@ -1,6 +1,7 @@
 // Assets/Scripts/ErccDev/Foundation/Cameras/CameraShaker.cs
 using Unity.Cinemachine;
 using UnityEngine;
+using ErccDev.Foundation.Core.Haptics;
 
 namespace ErccDev.Foundation.Cameras
 {
@@ -22,10 +23,8 @@ namespace ErccDev.Foundation.Cameras
         [SerializeField, Tooltip("Scales amplitude & frequency for all shakes.")]
         private float intensityMultiplier = 1f;
 
-#if UNITY_ANDROID || UNITY_IOS
-        [SerializeField, Tooltip("Vibrate on mobile when shaking (or use profile flag).")]
+        [SerializeField, Tooltip("Vibrate through HapticsService when shaking (or use profile flag). The default service only vibrates on mobile.")]
         private bool vibrateMobile = false;
-#endif
 
         private CinemachineBasicMultiChannelPerlin perlin;
         private float timer;
@@ -67,18 +66,14 @@ namespace ErccDev.Foundation.Cameras
 
             ApplyShake(profile.amplitude, profile.frequency, profile.duration);
 
-#if UNITY_ANDROID || UNITY_IOS
-            if (profile.vibrateMobile || vibrateMobile) Handheld.Vibrate();
-#endif
+            if (profile.vibrateMobile || vibrateMobile) HapticsService.Vibrate();
         }
 
         public void Shake(float amplitude, float frequency, float duration)
         {
             ApplyShake(amplitude, frequency, duration);
 
-#if UNITY_ANDROID || UNITY_IOS
-            if (vibrateMobile) Handheld.Vibrate();
-#endif
+            if (vibrateMobile) HapticsService.Vibrate();
         }
 
         public void StopShake()

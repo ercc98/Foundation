@@ -94,6 +94,7 @@ namespace ErccDev.Foundation.Core.Tutorial
 
         public virtual void SkipTutorial()
         {
+            if (currentStep != null && !currentStepCompleted) TutorialEvents.StepSkipped(currentStep);
             currentStep?.Cleanup();
             ui?.Hide();
             EndTutorial();
@@ -106,6 +107,7 @@ namespace ErccDev.Foundation.Core.Tutorial
             // Moving on from a step that never completed: release its condition and skip past it.
             if (currentStep != null && !currentStepCompleted)
             {
+                TutorialEvents.StepSkipped(currentStep);
                 currentStep.Cleanup();
                 ui?.Hide();
                 currentIndex++;

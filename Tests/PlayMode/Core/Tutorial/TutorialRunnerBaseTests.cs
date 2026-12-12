@@ -1,0 +1,296 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+using UnityEngine;
+using ErccDev.Foundation.Core.Events;
+using ErccDev.Foundation.Core.Save;
+using ErccDev.Foundation.Core.Tutorial;
+
+public class TutorialRunnerBaseTests
+{
+    private class FakeCondition : TutorialCondition
+    {
+        public bool Done;
+        public int  CleanupCalls;
+        public override void Initialize(ITutorialContext context) { }
+        public override bool IsCompleted() => Done;
+        public override void Cleanup() => CleanupCalls++;
+    }
+
+    private class FakeUI : MonoBehaviour, ITutorialStepUI
+    {
+        public readonly List<string> Log = new();
+        public void Show(TutorialStep step) => Log.Add("show:" + step.stepId);
+        public void Hide() => Log.Add("hide");
+    }
+
+    private class InMemorySave : ISaveService
+    {
+        public readonly Dictionary<string, object> Store = new();
+        public void SaveObject<T>(T data, string fileName, bool pretty = true) => Store[fileName] = data;
+        public bool TryLoadObject<T>(string fileName, out T data)
+        {
+            if (Store.TryGetValue(fileName, out var o) && o is T t) { data = t; return true; }
+            data = default;
+            return false;
+        }
+        public void SaveSO<T>(T data, string fileName, bool pretty = true) where T : ScriptableObject { }
+        public void LoadSO<T>(T data, string fileName) where T : ScriptableObject { }
+        public void SaveAllSO(List<ScriptableObject> dataObjects, string fileName, bool pretty = true) { }
+        public void LoadAllSO(List<ScriptableObject> dataObjects, string fileName) { }
+    }
+
+    // Test seam: injects the serialized setup and exposes the protected pump / lifecycle.
+    private class TestRunner : TutorialRunnerBase
+    {
+        public void Setup(List<TutorialStep> s, MonoBehaviour uiMb, bool auto = false, string key = null)
+        {
+            steps = s; uiProvider = uiMb; autoStart = auto; saveKey = key;
+            ui = uiMb as ITutorialStepUI;
+        }
+        public void Tick()      => Update();
+        public void CallStart() => Start();
+        public int  Index       => currentIndex;
+    }
+
+    private class TestManager : TutorialManagerBase
+    {
+        public void Setup(List<TutorialStep> s) { steps = s; }
+    }
+
+    private readonly List<Object> _spawned = new();
+    private readonly List<string> _skippedIds = new();
+    private ISaveService _originalSave;
+    private FakeCondition[] _conds;
+    private TutorialStep[]  _steps;
+    private FakeUI _ui;
+
+    [SetUp]
+    public void SetUp()
+    {
+        _skippedIds.Clear();                                    // NUnit reuses the fixture instance
+        _originalSave = SaveService.Default;
+        SaveService.SetDefault(new InMemorySave());
+
+        _ui = Track(new GameObject("ui")).AddComponent<FakeUI>();
+        _conds = new[] { Make<FakeCondition>(), Make<FakeCondition>() };
+        _steps = new TutorialStep[2];
+        for (int i = 0; i < 2; i++)
+        {
+            _steps[i] = Make<TutorialStep>();
+            _steps[i].stepId    = "s" + i;
+            _steps[i].condition = _conds[i];
+        }
+
+        EventBus.StartListening(FoundationEvents.TutorialStepSkipped, OnSkipped);
+    }
+
+    [TearDown]
+    public void TearDown()
+    {
+        EventBus.StopListening(FoundationEvents.TutorialStepSkipped, OnSkipped);
+        foreach (var o in _spawned) if (o) Object.DestroyImmediate(o);
+        _spawned.Clear();
+        if (EventBus.Instance) Object.DestroyImmediate(EventBus.Instance.gameObject);
+        SaveService.SetDefault(_originalSave);
+    }
+
+    void OnSkipped(Dictionary<string, object> p) => _skippedIds.Add((string)p[FoundationEvents.PayloadId]);
+
+    T Make<T>() where T : ScriptableObject { var o = ScriptableObject.CreateInstance<T>(); _spawned.Add(o); return o; }
+    GameObject Track(GameObject go) { _spawned.Add(go); return go; }
+
+    TestRunner CreateRunner(bool auto = false, string key = null)
+    {
+        var r = Track(new GameObject("runner")).AddComponent<TestRunner>();
+        r.Setup(new List<TutorialStep>(_steps), _ui, auto, key);
+        return r;
+    }
+
+    // ---------- Flow ----------
+
+    [Test]
+    public void StartTutorial_Shows_First_Step_And_Completion_Advances_Automatically()
+    {
+        var r = CreateRunner();
+        r.StartTutorial();
+        Assert.IsTrue(r.IsRunning);
+        Assert.AreSame(_steps[0], r.CurrentStep);
+
+        _conds[0].Done = true;
+        r.Tick();
+
+        Assert.AreSame(_steps[1], r.CurrentStep, "No NextStep call needed: the runner moves on by itself.");
+        CollectionAssert.AreEqual(new[] { "show:s0", "hide", "show:s1" }, _ui.Log);
+        Assert.AreEqual(1, _conds[0].CleanupCalls);
+    }
+
+    [Test]
+    public void Finishing_The_Last_Step_Ends_And_Raises_OnTutorialEnded()
+    {
+        var r = CreateRunner();
+        int ended = 0;
+        r.OnTutorialEnded += () => ended++;
+        r.StartTutorial();
+
+        _conds[0].Done = true; r.Tick();
+        _conds[1].Done = true; r.Tick();
+
+        Assert.IsFalse(r.IsRunning);
+        Assert.AreEqual(1, ended);
+        Assert.IsEmpty(_skippedIds, "Completed steps are not skipped steps.");
+    }
+
+    [Test]
+    public void AutoStart_Starts_On_Start_And_Is_Off_By_Default()
+    {
+        var manual = CreateRunner();
+        manual.CallStart();
+        Assert.IsFalse(manual.IsRunning);
+
+        var auto = CreateRunner(auto: true);
+        auto.CallStart();
+        Assert.IsTrue(auto.IsRunning);
+    }
+
+    [Test]
+    public void StartTutorial_Is_Ignored_While_Running_Or_With_No_Steps()
+    {
+        var r = CreateRunner();
+        r.StartTutorial();
+        _conds[0].Done = true; r.Tick();
+        r.StartTutorial();                       // running: must not restart at step 0
+        Assert.AreSame(_steps[1], r.CurrentStep);
+
+        var empty = Track(new GameObject("empty")).AddComponent<TestRunner>();
+        empty.Setup(new List<TutorialStep>(), null);
+        Assert.DoesNotThrow(empty.StartTutorial);
+        Assert.IsFalse(empty.IsRunning);
+    }
+
+    [Test]
+    public void Null_Step_Slots_Are_Skipped()
+    {
+        var r = CreateRunner();
+        r.Setup(new List<TutorialStep> { null, _steps[0], null }, _ui);
+
+        r.StartTutorial();
+        Assert.AreSame(_steps[0], r.CurrentStep);
+
+        _conds[0].Done = true; r.Tick();
+        Assert.IsFalse(r.IsRunning, "Trailing null slots end the tutorial instead of throwing.");
+    }
+
+    // ---------- Skipping ----------
+
+    [Test]
+    public void NextStep_Skips_A_Skippable_Step_And_Raises_The_Event()
+    {
+        var r = CreateRunner();
+        r.StartTutorial();
+
+        r.NextStep();
+
+        Assert.AreSame(_steps[1], r.CurrentStep);
+        CollectionAssert.AreEqual(new[] { "s0" }, _skippedIds);
+        Assert.AreEqual(1, _conds[0].CleanupCalls);
+    }
+
+    [Test]
+    public void Non_Skippable_Step_Ignores_NextStep_And_SkipTutorial()
+    {
+        _steps[0].skippable = false;
+        var r = CreateRunner();
+        r.StartTutorial();
+        Assert.IsFalse(r.CanSkip);
+
+        r.NextStep();
+        r.SkipTutorial();
+
+        Assert.AreSame(_steps[0], r.CurrentStep);
+        Assert.IsEmpty(_skippedIds);
+        Assert.AreEqual(0, _conds[0].CleanupCalls);
+    }
+
+    [Test]
+    public void SkipTutorial_Ends_Early_And_Reports_The_Current_Step()
+    {
+        var r = CreateRunner();
+        bool ended = false;
+        r.OnTutorialEnded += () => ended = true;
+        r.StartTutorial();
+
+        r.SkipTutorial();
+
+        Assert.IsFalse(r.IsRunning);
+        Assert.IsTrue(ended);
+        CollectionAssert.AreEqual(new[] { "s0" }, _skippedIds);
+        Assert.AreEqual("hide", _ui.Log[_ui.Log.Count - 1]);
+    }
+
+    [Test]
+    public void Destroying_A_Running_Runner_Releases_The_Step_Condition()
+    {
+        var r = CreateRunner();
+        r.StartTutorial();
+
+        Object.DestroyImmediate(r.gameObject);
+
+        Assert.AreEqual(1, _conds[0].CleanupCalls);
+    }
+
+    // ---------- Persistence ----------
+
+    [Test]
+    public void With_A_Save_Key_A_Finished_Tutorial_Does_Not_Start_Again()
+    {
+        var first = CreateRunner(key: "tut_test");
+        first.StartTutorial();
+        _conds[0].Done = true; first.Tick();
+        _conds[1].Done = true; first.Tick();
+
+        var second = CreateRunner(key: "tut_test");
+        second.StartTutorial();
+
+        Assert.IsFalse(second.IsRunning);
+    }
+
+    [Test]
+    public void A_Skipped_Tutorial_Counts_As_Seen()
+    {
+        var first = CreateRunner(key: "tut_skip");
+        first.StartTutorial();
+        first.SkipTutorial();
+
+        var second = CreateRunner(key: "tut_skip");
+        second.StartTutorial();
+
+        Assert.IsFalse(second.IsRunning);
+    }
+
+    [Test]
+    public void Without_A_Save_Key_Nothing_Is_Persisted()
+    {
+        var first = CreateRunner();
+        first.StartTutorial();
+        first.SkipTutorial();
+
+        var second = CreateRunner();
+        second.StartTutorial();
+
+        Assert.IsTrue(second.IsRunning);
+    }
+
+    // ---------- TutorialManagerBase raises the same event ----------
+
+    [Test]
+    public void TutorialManagerBase_Raises_StepSkipped_When_Moving_On_From_An_Unfinished_Step()
+    {
+        var mgr = Track(new GameObject("manager")).AddComponent<TestManager>();
+        mgr.Setup(new List<TutorialStep>(_steps));
+
+        mgr.NextStep();     // starts s0
+        mgr.NextStep();     // s0 never completed: skipped, starts s1
+
+        CollectionAssert.AreEqual(new[] { "s0" }, _skippedIds);
+    }
+}

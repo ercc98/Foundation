@@ -39,12 +39,14 @@ namespace ErccDev.Foundation.Core.Factories
             instance.transform.SetPositionAndRotation(position, rotation);
             if (parent != null) instance.transform.SetParent(parent);
             instance.gameObject.SetActive(true);
+            if (instance.TryGetComponent<IPoolable>(out var poolable)) poolable.OnSpawned();
             return instance;
         }
 
         public virtual void Recycle(T instance)
         {
             if (_pool == null || !instance) return;
+            if (instance.gameObject.activeSelf && instance.TryGetComponent<IPoolable>(out var poolable)) poolable.OnRecycled();   // inactive = already recycled
             if (this) instance.transform.SetParent(transform, false);   // Spawn may have re-parented it; keep local values so RectTransforms aren't distorted
             _pool.Release(instance);
         }

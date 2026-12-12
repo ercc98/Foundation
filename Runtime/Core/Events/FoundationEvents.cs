@@ -11,6 +11,7 @@ namespace ErccDev.Foundation.Core.Events
         public const string CollectionEntryDiscovered = "collectionEntryDiscovered";  // payload: PayloadId
         public const string CollectionCompleted      = "collectionCompleted";        // payload: PayloadCount
         public const string NotificationShown        = "notificationShown";          // payload: PayloadTitle
+        public const string TutorialStepSkipped      = "tutorialStepSkipped";        // payload: PayloadId (the step id)
 
         // ---------- Payload keys ----------
         public const string PayloadId    = "id";

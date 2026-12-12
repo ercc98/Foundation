@@ -39,6 +39,10 @@ namespace ErccDev.Foundation.Audio
         private readonly Dictionary<SoundCategory, AudioClip> _currentLoop = new();
 
         private static AudioManagerBase _instance;
+        private IAudioSettingsStore _settings;
+
+        /// <summary>Where volumes/toggles persist (PlayerPrefs unless replaced via <see cref="SetSettingsStore"/>).</summary>
+        public IAudioSettingsStore SettingsStore => _settings ??= new PlayerPrefsAudioSettingsStore();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => _instance = null;
@@ -142,8 +146,18 @@ namespace ErccDev.Foundation.Audio
 
         public void SetVolume(SoundCategory category, float volume01)
         {
-            PlayerPrefs.SetFloat($"audio_{category}_vol", Mathf.Clamp01(volume01));
+            SettingsStore.SetVolume(category, Mathf.Clamp01(volume01));
             ApplyVolume(category, volume01);
+        }
+
+        /// <summary>
+        /// Plugs a custom settings store (null restores PlayerPrefs) and re-applies its values to the mixer.
+        /// Call it before Awake (e.g. from a subclass) or at any time after.
+        /// </summary>
+        public void SetSettingsStore(IAudioSettingsStore store)
+        {
+            _settings = store ?? new PlayerPrefsAudioSettingsStore();
+            LoadPersistedSettings();
         }
 
         /// <summary>Pushes a volume to the mixer without touching the persisted preference.</summary>
@@ -155,11 +169,10 @@ namespace ErccDev.Foundation.Audio
 
         public void Toggle(SoundCategory category, bool isOn)
         {
-            PlayerPrefs.SetInt($"audio_{category}", isOn ? 1 : 0);
-            PlayerPrefs.Save();
+            SettingsStore.SetEnabled(category, isOn);
 
             // Apply: stored vol or 0 (muting must not overwrite the stored vol)
-            float vol = isOn ? PlayerPrefs.GetFloat($"audio_{category}_vol", 1f) : 0f;
+            float vol = isOn ? SettingsStore.GetVolume(category) : 0f;
             ApplyVolume(category, vol);
         }
 
@@ -216,8 +229,8 @@ namespace ErccDev.Foundation.Audio
         {
             foreach (SoundCategory cat in Enum.GetValues(typeof(SoundCategory)))
             {
-                float vol = PlayerPrefs.GetFloat($"audio_{cat}_vol", 1f);
-                bool  on  = PlayerPrefs.GetInt($"audio_{cat}", 1) == 1;
+                float vol = SettingsStore.GetVolume(cat);
+                bool  on  = SettingsStore.GetEnabled(cat);
                 ApplyVolume(cat, on ? vol : 0f);
             }
         }
