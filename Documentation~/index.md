@@ -1,0 +1,36 @@
+# ErccDev Foundation documentation
+
+Reusable base systems for Unity 6000.2 and newer. This documentation describes version 2.0.1.
+
+## Guides
+
+- [Getting started](getting-started.md): install the package and wire a new game.
+- [Architecture](architecture.md): assemblies, layers and how the modules talk to each other.
+- [Saving](saving.md): how data is identified on disk, and how not to lose it.
+- [Decisions](decisions.md): why the package is built the way it is.
+- [Migrating from 1.x](../MIGRATION.md) and [changelog](../CHANGELOG.md).
+
+## Modules
+
+| Module | Use it to | Namespace (`ErccDev.Foundation...`) |
+|---|---|---|
+| [FoundationRoot](modules/foundation-root.md) | Start the shared services in a fixed order | `.Core.Bootstrap` |
+| [Events](modules/events.md) | Let systems communicate without references | `.Core.Events` |
+| [Services and rewards](modules/services-and-rewards.md) | Give conditions and rewards access to your game | `.Core.Services`, `.Core.Rewards` |
+| [Achievements](modules/achievements.md) | Unlock achievements with saved progress | `.Core.Achievements` |
+| [Collection](modules/collection.md) | Build an album of entries discovered once | `.Core.Collection` |
+| [Notifications](modules/notifications.md) | Queue in-game toasts | `.Core.Notifications` |
+| [Tutorial](modules/tutorial.md) | Play a sequence of guided steps | `.Core.Tutorial` |
+| [Session and pause](modules/session-and-pause.md) | Start, end, restart and pause a run | `.Core.Gameplay`, `.Core.Pause` |
+| [Pooling](modules/pooling.md) | Spawn and recycle prefabs | `.Core.Factories`, `.Core.Pooling` |
+| [Haptics](modules/haptics.md) | Vibrate the device | `.Core.Haptics` |
+| [Animations](modules/animations.md) | React to the end of a clip | `.Core.Animations` |
+| [Validation](modules/validation.md) | Find duplicate ids | `.Core.Validation` |
+| [Audio](modules/audio.md) | Play sounds by id and store volumes | `.Audio` |
+| [Input](modules/input.md) | Read swipe, steering, pinch and gamepad | `.Input` |
+| [Rendering](modules/rendering.md) | Make sprites face the camera | `.Rendering` |
+| [Loader](modules/loader.md) (needs Addressables) | Load scenes with progress events | `.Loader` |
+| [Splash](modules/splash.md) (needs Addressables) | Play a logo, then load a scene | `.Bootstrap` |
+| [Cameras](modules/cameras.md) (needs Cinemachine) | Shake the camera | `.Cameras` |
+
+Saving has its own [guide](saving.md) (`.Core.Save`).

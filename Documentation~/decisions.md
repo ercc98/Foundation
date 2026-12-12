@@ -1,0 +1,75 @@
+# Decisions
+
+Why the package works the way it does, and when to reconsider. Add an entry when a choice would otherwise be discussed again.
+
+## One core assembly, optional modules apart
+
+**Choice:** everything that only needs the Input System lives in `ErccDev.Foundation`. Code that needs Addressables or Cinemachine has its own assembly.
+
+**Why:** those packages are heavy and many games do not use them. Splitting the rest would add references to every game's asmdef without removing a dependency.
+
+**Cost:** unused modules such as Achievements are always installed. Below the supported version, an optional module disappears without a warning.
+
+**Reconsider if:** a core module needs a new package.
+
+## The event bus uses strings
+
+**Choice:** `EventBus` identifies events by name and passes a dictionary.
+
+**Why:** modules and assets can refer to an event without sharing a type. `EventCountCondition` depends on this: a designer types the event name in the inspector.
+
+**Cost:** no compile-time checks, and each payload allocates. `FoundationEvents` holds the package's own names to avoid typos.
+
+**Reconsider if:** events are raised every frame. A typed API could be added next to this one.
+
+## Static facades over replaceable services
+
+**Choice:** `SaveService`, `NotificationService` and `HapticsService` are static classes over an interface.
+
+**Why:** game code calls them in one line, and tests or platforms can replace the implementation with `SetDefault`.
+
+**Cost:** the dependency is not visible in a class's fields. Static state must be reset for projects that disable domain reload, which the package does at `SubsystemRegistration`.
+
+## Bridges instead of direct references
+
+**Choice:** small components connect modules, for example `CollectionRewardGranter` and the notification sources.
+
+**Why:** a game that does not want the connection does not add the component, and each manager stays focused.
+
+**Cost:** a few more components to wire in the scene.
+
+## Saved ScriptableObjects are keyed by name and type
+
+**Choice:** since 1.5.0 `SaveAllSO` matches objects by asset name and full type name. `ISaveKeyProvider` overrides it.
+
+**Why:** the earlier format matched by list position, so reordering the list loaded data into the wrong object.
+
+**Cost:** renaming the asset, class or namespace orphans the saved data. See [Saving](saving.md).
+
+## Pool order is not guaranteed
+
+**Choice:** `ObjectPool<T>` wraps `UnityEngine.Pool.ObjectPool` and does not promise which instance comes next.
+
+**Why:** it reuses the engine's implementation. Until 1.6.0 the order was first in, first out.
+
+**Cost:** code must not depend on the order. Reset state in `IPoolable`.
+
+## FoundationRoot is concrete
+
+**Choice:** it has no interface or abstract base, unlike the rest of the package.
+
+**Why:** its job is a fixed startup order. Games change a step by overriding a `Boot*` method.
+
+## No prefabs or visuals
+
+**Choice:** the package ships base classes and a sample, not UI.
+
+**Why:** the look is the part that changes most between games.
+
+**Cost:** each game writes its own toast view and tutorial UI.
+
+## No breaking changes within 2.x
+
+**Choice:** 2.0.0 removed the old API. From here on changes are additive, and removals wait for the next major version after being marked `[Obsolete]`.
+
+**Why:** several games share the package and update at different times.

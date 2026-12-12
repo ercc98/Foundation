@@ -1,9 +1,11 @@
 {
   "name": "com.erccdev.foundation",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "displayName": "ErccDev Foundation",
   "description": "Reusable Unity utilities: Core (events, factories, pooling, save, achievements, collection, notifications, FoundationRoot bootstrap), Audio, Input, Loader, Cameras, Bootstrap (splash; optional, they need Addressables/Cinemachine), editor tools and a Quick Start sample.",
   "unity": "6000.2",
+  "documentationUrl": "https://github.com/ercc98/Foundation#readme",
+  "changelogUrl": "https://github.com/ercc98/Foundation/blob/main/CHANGELOG.md",
   "dependencies":{
 	"com.unity.inputsystem": "1.18.0"
   },
