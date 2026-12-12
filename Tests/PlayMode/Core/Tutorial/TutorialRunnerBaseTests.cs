@@ -313,6 +313,7 @@ public class TutorialRunnerBaseTests
         r.Setup(null, gated: true);
         int ended = 0; r.OnTutorialEnded += () => ended++;
         r.StartTutorial();
+        Assert.IsTrue(r.CanSkip, "Waiting between steps can be skipped, so a skip button bound to CanSkip stays enabled.");
 
         r.SkipTutorial();
 

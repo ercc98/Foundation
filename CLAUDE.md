@@ -64,6 +64,6 @@ Distributed via UPM git URL: `https://github.com/ercc98/Foundation.git`.
 - When adding a feature, add a matching PlayMode test under `Tests/PlayMode/<Module>/`;
   use `Tests/PlayMode/Input/` as the model for structure and style.
 - Versioning: keep `package.json` `version` and `CHANGELOG.md` in sync on release (a hook blocks `gh pr create` when they differ).
-- For Input System, Cinemachine and Addressables, check the docs for the version in `package.json` (context7 MCP if available) before writing code; don't rely on memory.
-- Whenever a new dependency is added to `package.json`, add it to the list above so it is also looked up via context7.
+- For Input System, Cinemachine and Addressables, check the docs for the version in `package.json` (Input System) or in the optional asmdefs' `versionDefines` (Cinemachine, Addressables) (context7 MCP if available) before writing code; don't rely on memory.
+- Whenever a new dependency is added to `package.json` or an optional asmdef's `versionDefines`, add it to the list above so it is also looked up via context7.
 - **Compatibility**: 2.0.0 was the breaking release (see MIGRATION.md); from here on no breaking API changes within 2.x, prefer additive changes. Supports Unity 6000.2 and newer only.

@@ -61,7 +61,12 @@ public override void Initialize(IServiceContext context)   { ... }
 public override void Grant(IServiceContext context)        { ... }
 ```
 `using ErccDev.Foundation.Core.Services;`. A class that implemented either interface now implements `IServiceContext`.
-`GameContext` and `TutorialContext` are plain `ServiceContext`s (`TutorialContext` is kept as a thin alias type).
+`GameContext` is a plain `ServiceContext` with a fluent `Add`; `TutorialContext` is kept as a separate sealed type with the same body, marked `[Obsolete]` (removed in 3.0): use `GameContext` or `ServiceContext`.
+A class that implemented `IAchievementContext` / `ITutorialContext` changes its base list to `IServiceContext`, and explicit implementations are renamed:
+```csharp
+// before: bool IAchievementContext.TryGet<T>(out T service) { ... }
+// after:  bool IServiceContext.TryGet<T>(out T service)     { ... }
+```
 This also resolved the namespace cycle between `Core.Services` and Achievements/Tutorial: Services no longer references them.
 
 ### `Reward` / `IReward` moved
@@ -79,3 +84,4 @@ This also resolved the namespace cycle between `Core.Services` and Achievements/
 `ErccDev.Foundation.Loader` and `ErccDev.Foundation.Bootstrap` (Addressables 2.7.4 up to 3.0) compile only when the package is
 installed in your project (`versionDefines` + `defineConstraints`: `FOUNDATION_CINEMACHINE`, `FOUNDATION_ADDRESSABLES`).
 If you use Camera shake, SceneLoader or the splash, add the packages to your own `Packages/manifest.json`.
+The ranges are the versions 1.x pinned: **below the floor the module silently drops out** (no warning, then "type not found" errors in your code). Update the package or relax the range in the asmdef.
