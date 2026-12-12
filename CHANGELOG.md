@@ -1,4 +1,4 @@
-## [Unreleased]
+## [2.1.0] - 12 December 2026
 	- Changed packaging (migration note, see MIGRATION.md): Save is now its own assembly, ErccDev.Foundation.Save, with no dependency on the rest of Foundation. A consumer asmdef that references ErccDev.Foundation by name and uses any type in ErccDev.Foundation.Core.Save must also reference ErccDev.Foundation.Save; Assembly-CSharp needs nothing. Scripts keep their GUIDs and namespaces are unchanged
 	- Added SaveService.Exists and SaveService.Delete through the new ISaveFileOps, implemented by JsonFileSaveService. ISaveService is unchanged: with a custom service that does not implement ISaveFileOps they warn and return false
 	- Added SaveFileStorage (atomic writes, backup and recovery) and the events SaveService.FileRecovered and SaveService.FileCorrupt: when a file is unreadable, or missing after an interrupted write, its .bak is loaded and restored
