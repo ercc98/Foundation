@@ -136,8 +136,8 @@ namespace ErccDev.Foundation.Core.Tutorial
             currentStep = null;
             _awaitingNext = false;
             PersistCompleted();
+            if (tutorialMover || disableOnEnd) DisableAfterEnd();   // scheduled first, so a listener restarting the tutorial can cancel it
             OnTutorialEnded?.Invoke();
-            if (tutorialMover || disableOnEnd) DisableAfterEnd();
         }
 
         private void DisableAfterEnd()

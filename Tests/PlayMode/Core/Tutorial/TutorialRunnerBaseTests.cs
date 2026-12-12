@@ -400,6 +400,23 @@ public class TutorialRunnerBaseTests
         Assert.IsTrue(r.IsRunning);
     }
 
+    [UnityTest]
+    public IEnumerator Restarting_From_An_OnTutorialEnded_Listener_Cancels_The_Pending_Disable()
+    {
+        var mover = Track(new GameObject("mover"));
+        var r = CreateRunner();
+        r.Setup(mover, delay: 0.05f);
+        bool restarted = false;
+        r.OnTutorialEnded += () => { if (!restarted) { restarted = true; r.StartTutorial(); } };
+        r.StartTutorial();
+        r.SkipTutorial();
+
+        yield return new WaitForSeconds(0.2f);
+
+        Assert.IsTrue(r.IsRunning);
+        Assert.IsTrue(mover.activeSelf, "The old end must not switch the mover off during the new run.");
+    }
+
     [Test]
     public void Disabling_The_Runner_During_The_Delay_Turns_The_Mover_Off()
     {
