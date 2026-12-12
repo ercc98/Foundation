@@ -1,0 +1,25 @@
+{
+    "name": "ErccDev.Foundation.Input.UGUI",
+    "rootNamespace": "ErccDev.Foundation.Input.UGUI",
+    "references": [
+        "ErccDev.Foundation.Input",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "FOUNDATION_UGUI"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.ugui",
+            "expression": "[2.0.0,3.0.0)",
+            "define": "FOUNDATION_UGUI"
+        }
+    ],
+    "noEngineReferences": false
+}

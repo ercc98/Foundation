@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using Newtonsoft.Json;
@@ -10,7 +11,7 @@ namespace ErccDev.Foundation.Core.Save.NewtonsoftJson
     /// <summary>
     /// Follows JsonUtility's rules: instance fields only, public or [SerializeField] / [SerializeReference], base classes included.
     /// Skips properties and [NonSerialized], readonly, const and static fields, and also delegates and UnityEngine.Object
-    /// references, which mean nothing in a save file.
+    /// references, alone or in arrays and generic collections: they mean nothing in a save file.
     /// </summary>
     /// <remarks>
     /// Vector2/3/4, Quaternion, Color and Color32 work because their fields are public. Unity types without them
@@ -51,8 +52,16 @@ namespace ErccDev.Foundation.Core.Save.NewtonsoftJson
             => !field.IsInitOnly
             && !field.IsNotSerialized
             && (field.IsPublic || field.IsDefined(typeof(SerializeField), false) || field.IsDefined(typeof(SerializeReference), false))
-            && !typeof(Delegate).IsAssignableFrom(field.FieldType)
-            && !typeof(UnityEngine.Object).IsAssignableFrom(field.FieldType);
+            && !HoldsReferences(field.FieldType);
+
+        /// <summary>A delegate or a UnityEngine.Object, or an array or generic collection of them.</summary>
+        private static bool HoldsReferences(Type type)
+        {
+            if (typeof(Delegate).IsAssignableFrom(type) || typeof(UnityEngine.Object).IsAssignableFrom(type)) return true;
+            if (type.IsArray) return HoldsReferences(type.GetElementType());
+
+            return type.IsGenericType && typeof(IEnumerable).IsAssignableFrom(type) && Array.Exists(type.GetGenericArguments(), HoldsReferences);
+        }
 
         private static bool IsUnityType(Type type)
             => type.Namespace != null && type.Namespace.StartsWith("UnityEngine", StringComparison.Ordinal);

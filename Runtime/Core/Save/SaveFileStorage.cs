@@ -117,11 +117,17 @@ namespace ErccDev.Foundation.Core.Save
             return File.Exists(path) || File.Exists(path + BackupSuffix);
         }
 
-        /// <summary>Deletes the file and its .tmp/.bak/.corrupt siblings. True when the main file existed.</summary>
+        /// <summary>
+        /// Deletes the file and its .tmp/.bak/.corrupt siblings. True when the main file existed.
+        /// Throws when fileName points outside BaseDirectory, so a wrong name never deletes an unrelated file.
+        /// </summary>
         public bool Delete(string fileName)
         {
-            string path    = PathOf(fileName);
-            bool   existed = File.Exists(path);
+            string path = PathOf(fileName);
+            if (!IsInside(path))
+                throw new ArgumentException($"'{fileName}' is outside the save folder.", nameof(fileName));
+
+            bool existed = File.Exists(path);
 
             // Siblings first: if this is interrupted, the .bak must not bring a deleted file back.
             DeleteIfExists(path + TmpSuffix);
@@ -265,6 +271,12 @@ namespace ErccDev.Foundation.Core.Save
         {
             try { File.Copy(from, to, true); return true; }
             catch { return false; }   // best effort
+        }
+
+        private bool IsInside(string path)
+        {
+            string relative = Path.GetRelativePath(BaseDirectory, path);   // resolves "..", and is absolute on another drive
+            return !Path.IsPathRooted(relative) && relative != "." && relative.Split('/', '\\')[0] != "..";
         }
 
         private static void DeleteIfExists(string path)

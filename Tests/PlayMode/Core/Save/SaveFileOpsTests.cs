@@ -80,6 +80,42 @@ public class SaveFileOpsTests
     }
 
     [Test]
+    public void Delete_Rejects_A_Path_Outside_The_Folder()
+    {
+        string inner = Path.Combine(_dir, "slot");
+        SaveService.SetDefault(new JsonFileSaveService(inner));
+        File.WriteAllText(PathOf(), "x");
+        File.WriteAllText(PathOf(".bak"), "x");
+        string sibling = inner + "2";   // shares the folder's name as a prefix
+        Directory.CreateDirectory(sibling);
+        File.WriteAllText(Path.Combine(sibling, File1), "x");
+
+        Assert.Throws<ArgumentException>(() => SaveService.Delete("../" + File1));
+        Assert.Throws<ArgumentException>(() => SaveService.Delete("a/../../" + File1));
+        Assert.Throws<ArgumentException>(() => SaveService.Delete("../slot2/" + File1));
+        Assert.Throws<ArgumentException>(() => SaveService.Delete(PathOf()));
+
+        Assert.IsTrue(File.Exists(PathOf()));
+        Assert.IsTrue(File.Exists(PathOf(".bak")));
+        Assert.IsTrue(File.Exists(Path.Combine(sibling, File1)));
+    }
+
+    [Test]
+    public void Delete_Accepts_Subfolders_And_Absolute_Paths_Inside_The_Folder()
+    {
+        SaveService.SetDefault(new JsonFileSaveService(_dir));
+        string sub = Path.Combine(_dir, "sub");
+        Directory.CreateDirectory(sub);
+        File.WriteAllText(Path.Combine(sub, File1), "x");
+        File.WriteAllText(PathOf(), "x");
+        File.WriteAllText(Path.Combine(_dir, "..odd.json"), "x");
+
+        Assert.IsTrue(SaveService.Delete("sub/" + File1));
+        Assert.IsTrue(SaveService.Delete(PathOf()));
+        Assert.IsTrue(SaveService.Delete("..odd.json"));
+    }
+
+    [Test]
     public void Facade_Returns_False_And_Warns_When_The_Service_Has_No_File_Ops()
     {
         SaveService.SetDefault(new LegacyService());

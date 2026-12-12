@@ -1,3 +1,21 @@
+## [2.2.0] - 12 December 2026
+	- Changed packaging (migration note, see MIGRATION.md): Input is now its own assembly, ErccDev.Foundation.Input, autoReferenced and dependent only on the Input System; the core assembly no longer references Unity.InputSystem. InputModule<T> and IInputModule<T> move to Runtime/Input/Module with the same namespace (ErccDev.Foundation.Core.Input). A consumer asmdef that references ErccDev.Foundation by name and uses any Input type must also reference ErccDev.Foundation.Input; Assembly-CSharp needs nothing. Scripts keep their GUIDs and namespaces are unchanged
+	- Added TapInputSystem (ITapInput, ILongPressInput, TapInputConfig): tap, double tap and long press with hold progress
+	- Added PanInputSystem (IPanInput, PanInputConfig): one-finger pan with release velocity and flick
+	- Added TwistInputSystem (ITwistInput, TwistInputConfig): two-finger rotation, can run together with the pinch
+	- Added the optional assembly ErccDev.Foundation.Input.UGUI, compiled only with com.unity.ugui 2.0.0 up to 3.0 (FOUNDATION_UGUI): VirtualJoystick (IVirtualJoystickInput, VirtualJoystickConfig; fixed, floating or dynamic) and EventSystemPointerUIFilter
+	- Added ISwipeDataInput.Swiped with SwipeData (positions, duration, speed, direction), implemented by SwipeInputSystem and raised after the directional event
+	- Added IPointerUIFilter and the PointerUIFilter facade (SetDefault), and ignorePressOverUI on every touch config: ignores a touch that starts over UI until it is released. The uGUI assembly installs an EventSystem filter when none is set
+	- Added mouse simulation of two fingers for pinch and twist (modifier + left button)
+	- Added config fields, defaults keep the previous behavior: SwipeInputConfig.maxSwipeTime and minSwipeSpeed, ignorePressOverUI (off), PinchInputConfig.simulationModifier (Left Alt) and mouseSimulation. The last one is EditorOnly by default, so in the Editor the pinch now responds to Alt + left mouse button; builds do not change
+	- Fixed SwipeInputSystem reading a stale position on press and release, so the first tap could be read as a swipe
+	- Fixed disabling SwipeInputSystem, SteeringTouchInputSystem or PinchInputSystem during a touch: it now ends the touch (EndTouch, PinchEnded) without resolving a gesture
+	- Fixed modules that share an InputAction: disabling one no longer disables the action for the others, nor one the game had already enabled. GamepadInputSystem now releases what it held when disabled. Swapping Config at runtime now disconnects the previous actions
+	- Fixed PinchInputSystem jumping when a third finger is down and a tracked one lifts: fingers are followed by touch id, and a new pair ends the pinch and starts another. Fixed the IPinchInput.DeltaPixels comment: it is the change since the last PinchedIn/PinchedOut
+	- Fixed SaveService.Delete (and SaveFileStorage.Delete) accepting names outside the save folder, with .. or an absolute path: it now throws an ArgumentException. Subfolders still work, and saving and loading do not change
+	- Fixed NewtonsoftSaveSerializer throwing on fields that are arrays or generic collections of Unity objects or delegates, such as List<Transform>: they are now skipped, like single references
+	- Subclass note (CS0108): new public member Swiped on SwipeInputSystem. No new public members on SteeringTouchInputSystem, PinchInputSystem or GamepadInputSystem
+	- Added PlayMode tests for the above in their own test assemblies, and EditMode tests that keep Input standalone
 ## [2.1.0] - 12 December 2026
 	- Changed packaging (migration note, see MIGRATION.md): Save is now its own assembly, ErccDev.Foundation.Save, with no dependency on the rest of Foundation. A consumer asmdef that references ErccDev.Foundation by name and uses any type in ErccDev.Foundation.Core.Save must also reference ErccDev.Foundation.Save; Assembly-CSharp needs nothing. Scripts keep their GUIDs and namespaces are unchanged
 	- Added SaveService.Exists and SaveService.Delete through the new ISaveFileOps, implemented by JsonFileSaveService. ISaveService is unchanged: with a custom service that does not implement ISaveFileOps they warn and return false

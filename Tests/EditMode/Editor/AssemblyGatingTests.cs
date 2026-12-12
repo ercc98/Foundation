@@ -9,7 +9,7 @@ using UnityEngine;
 public class AssemblyGatingTests
 {
     [Serializable] private class VersionDefine { public string name, expression, define; }
-    [Serializable] private class Asmdef { public string name; public string[] defineConstraints; public VersionDefine[] versionDefines; }
+    [Serializable] private class Asmdef { public string name; public string[] references, defineConstraints; public VersionDefine[] versionDefines; }
 
     private static string AssetPathOf(string assemblyName)
     {
@@ -33,6 +33,7 @@ public class AssemblyGatingTests
     [TestCase("ErccDev.Foundation.Loader",    "com.unity.addressables", "FOUNDATION_ADDRESSABLES")]
     [TestCase("ErccDev.Foundation.Bootstrap", "com.unity.addressables", "FOUNDATION_ADDRESSABLES")]
     [TestCase("ErccDev.Foundation.Save.Newtonsoft", "com.unity.nuget.newtonsoft-json", "FOUNDATION_NEWTONSOFT")]
+    [TestCase("ErccDev.Foundation.Input.UGUI", "com.unity.ugui", "FOUNDATION_UGUI")]
     public void Optional_Assembly_Is_Gated_By_Its_Package(string assembly, string package, string define)
     {
         var asmdef = Load(assembly);
@@ -51,5 +52,42 @@ public class AssemblyGatingTests
         StringAssert.DoesNotContain("com.unity.cinemachine", pkg);
         StringAssert.DoesNotContain("com.unity.addressables", pkg);
         StringAssert.DoesNotContain("com.unity.nuget.newtonsoft-json", pkg);
+        StringAssert.DoesNotContain("com.unity.ugui", pkg);
     }
+
+    // ---------- Input is standalone (a future package of its own) ----------
+
+    [Test]
+    public void Input_Assembly_Is_Not_Gated_And_References_No_Other_Foundation_Assembly()
+    {
+        var asmdef = Load("ErccDev.Foundation.Input");
+        Assert.IsEmpty(asmdef.defineConstraints);
+        CollectionAssert.Contains(asmdef.references, "Unity.InputSystem");
+        Assert.IsEmpty(FoundationReferences(asmdef), "Input must stay standalone.");
+    }
+
+    [Test]
+    public void Core_Assembly_Does_Not_Reference_Input_Nor_The_Input_System()
+    {
+        var references = Load("ErccDev.Foundation").references;
+        CollectionAssert.DoesNotContain(references, "Unity.InputSystem");
+        CollectionAssert.DoesNotContain(references, "ErccDev.Foundation.Input");
+    }
+
+    [Test]
+    public void Input_UGUI_Assembly_References_Only_Input_Among_Foundation_Assemblies()
+        => CollectionAssert.AreEqual(new[] { "ErccDev.Foundation.Input" }, FoundationReferences(Load("ErccDev.Foundation.Input.UGUI")));
+
+    [Test]
+    public void Only_Input_Assemblies_Reference_Input()
+    {
+        var offenders = AssetDatabase.FindAssets("ErccDev.Foundation t:AssemblyDefinitionAsset")
+                                     .Select(g => System.IO.Path.GetFileNameWithoutExtension(AssetDatabase.GUIDToAssetPath(g)))
+                                     .Where(n => n.StartsWith("ErccDev.Foundation") && !n.StartsWith("ErccDev.Foundation.Input"))
+                                     .Where(n => FoundationReferences(Load(n)).Any(r => r.StartsWith("ErccDev.Foundation.Input")));
+        CollectionAssert.IsEmpty(offenders);
+    }
+
+    private static string[] FoundationReferences(Asmdef asmdef)
+        => asmdef.references.Where(r => r.StartsWith("ErccDev.Foundation")).ToArray();
 }

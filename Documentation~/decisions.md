@@ -4,11 +4,11 @@ Why the package works the way it does, and when to reconsider. Add an entry when
 
 ## One core assembly, optional modules apart
 
-**Choice:** everything that only needs the Input System lives in `ErccDev.Foundation`. Code that needs Addressables or Cinemachine has its own assembly.
+**Choice:** everything that needs no extra package lives in `ErccDev.Foundation`. Code that needs Addressables, Cinemachine or Unity UI has its own assembly.
 
 **Why:** those packages are heavy and many games do not use them. Splitting the rest would add references to every game's asmdef without removing a dependency.
 
-**Exception:** Save is its own assembly, with no dependency on the rest, so it can become a separate package. See its [design notes](saving.md#design-notes).
+**Exceptions:** Save and Input are their own assemblies, with no dependency on the rest, so each can become a separate package. See the [design notes](saving.md#design-notes) of Save. With Input apart, the core does not need the Input System.
 
 **Cost:** unused modules such as Achievements are always installed. Below the supported version, an optional module disappears without a warning.
 

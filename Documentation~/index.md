@@ -1,6 +1,6 @@
 # ErccDev Foundation documentation
 
-Reusable base systems for Unity 6000.2 and newer. This documentation describes version 2.1.0.
+Reusable base systems for Unity 6000.2 and newer. This documentation describes version 2.2.0.
 
 ## Guides
 
@@ -27,7 +27,7 @@ Reusable base systems for Unity 6000.2 and newer. This documentation describes v
 | [Animations](modules/animations.md) | React to the end of a clip | `.Core.Animations` |
 | [Validation](modules/validation.md) | Find duplicate ids | `.Core.Validation` |
 | [Audio](modules/audio.md) | Play sounds by id and store volumes | `.Audio` |
-| [Input](modules/input.md) | Read swipe, steering, pinch and gamepad | `.Input` |
+| [Input](modules/input.md) | Read swipe, tap, long press, pan, pinch, twist, steering, an on-screen joystick and gamepad | `.Input` |
 | [Rendering](modules/rendering.md) | Make sprites face the camera | `.Rendering` |
 | [Loader](modules/loader.md) (needs Addressables) | Load scenes with progress events | `.Loader` |
 | [Splash](modules/splash.md) (needs Addressables) | Play a logo, then load a scene | `.Bootstrap` |
