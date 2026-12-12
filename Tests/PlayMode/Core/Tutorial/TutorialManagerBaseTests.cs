@@ -3,6 +3,8 @@ using NUnit.Framework;
 using UnityEngine;
 using ErccDev.Foundation.Core.Tutorial;
 
+#pragma warning disable 0618   // TutorialManagerBase / TutorialTriggerStepBase are deprecated; still covered until 2.0
+
 public class TutorialManagerBaseTests
 {
     private class FakeCondition : TutorialCondition
@@ -130,3 +132,4 @@ public class TutorialManagerBaseTests
         Assert.AreEqual(1, _conds[0].CleanupCalls);
     }
 }
+#pragma warning restore 0618

@@ -9,6 +9,8 @@ using ErccDev.Foundation.Core.Notifications;
 using ErccDev.Foundation.Core.Notifications.Sources;
 using ErccDev.Foundation.Core.Tutorial;
 
+#pragma warning disable 0618   // TutorialManagerBase / TutorialTriggerStepBase are deprecated; still covered until 2.0
+
 /// <summary>OnValidate warns when a MonoBehaviour slot holds a component that lacks the expected interface.</summary>
 public class WiringValidationTests
 {
@@ -88,3 +90,4 @@ public class WiringValidationTests
         LogAssert.NoUnexpectedReceived();
     }
 }
+#pragma warning restore 0618

@@ -3,6 +3,8 @@ using NUnit.Framework;
 using UnityEngine;
 using ErccDev.Foundation.Data;
 
+#pragma warning disable 0618   // SettingsData is deprecated; still covered until 2.0
+
 public class SettingsDataTests
 {
     private SettingsData _data;
@@ -43,3 +45,4 @@ public class SettingsDataTests
         Assert.AreEqual(0f, _data.AmbientVolume);
     }
 }
+#pragma warning restore 0618

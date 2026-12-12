@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using ErccDev.Foundation.Core.Save;
@@ -7,9 +8,10 @@ namespace ErccDev.Foundation.Core.Tutorial
 {
     /// <summary>
     /// Generic step runner: plays a sequence of TutorialStep assets (condition + UI), advancing on its own
-    /// as each condition completes. No mover or arrow — that stays in TutorialManagerBase.
-    /// Skipping honors <c>TutorialStep.skippable</c>. Optional: autoStart, and persistence (set a save key
-    /// and a finished or skipped tutorial won't start again).
+    /// as each condition completes. Skipping honors <c>TutorialStep.skippable</c>. Optional: autoStart,
+    /// persistence (set a save key and a finished or skipped tutorial won't start again), a mover object
+    /// shown while it runs, disabling the GameObject after the end, and trigger-gated stepping
+    /// (<c>stepsWaitForNextStep</c>: each step starts on <c>NextStep()</c>, e.g. from a trigger zone; NextStep is ignored while a step is active).
     /// </summary>
     public class TutorialRunnerBase : MonoBehaviour, ITutorialManager, ITutorialManagerConfig
     {
@@ -19,15 +21,26 @@ namespace ErccDev.Foundation.Core.Tutorial
 
         [Header("Flow")]
         [SerializeField] protected bool   autoStart = false;
+        [Tooltip("Off: steps follow each other automatically. On: StartTutorial starts nothing and every step begins on NextStep() (trigger zones).")]
+        [SerializeField] protected bool   stepsWaitForNextStep = false;
+        [Tooltip("Optional object (arrow, mover...) activated while the tutorial runs and deactivated after it ends.")]
+        [SerializeField] protected GameObject tutorialMover;
+        [Tooltip("Disable this GameObject after the tutorial ends.")]
+        [SerializeField] protected bool   disableOnEnd = false;
+        [Tooltip("Seconds between the end and the mover/GameObject being disabled.")]
+        [SerializeField] protected float  endDisableDelay = 6f;
         [Tooltip("Save file name for the 'already seen' flag. Empty = no persistence.")]
         [SerializeField] protected string saveKey;
 
         protected int          currentIndex;
         protected TutorialStep currentStep;
         protected ITutorialStepUI ui;
+        private bool _awaitingNext;   // stepsWaitForNextStep: between steps, waiting for NextStep()
+        private Coroutine _endRoutine;
         protected ITutorialContext Context { get; private set; }
 
-        public bool         IsRunning   => currentStep != null;
+        /// <summary>True while a step is active; with stepsWaitForNextStep also between steps, when <see cref="CurrentStep"/> is null.</summary>
+        public bool         IsRunning   => currentStep != null || _awaitingNext;
         public TutorialStep CurrentStep => currentStep;
         /// <summary>True while a step is active and it allows skipping.</summary>
         public bool         CanSkip     => currentStep != null && currentStep.skippable;
@@ -68,19 +81,25 @@ namespace ErccDev.Foundation.Core.Tutorial
         public virtual void StartTutorial()
         {
             if (IsRunning || steps == null || steps.Count == 0 || IsPersistedCompleted()) return;
+            CancelEndDisable();
+            if (tutorialMover) tutorialMover.SetActive(true);
             currentIndex = 0;
-            StartStep();
+            if (stepsWaitForNextStep) _awaitingNext = true;
+            else StartStep();
         }
 
-        /// <summary>Skips the current step (ignored when it isn't skippable) and moves on.</summary>
+        /// <summary>Skips the current step (ignored when it isn't skippable) and moves on. With stepsWaitForNextStep it only starts the next step (and does nothing while a step is active).</summary>
         public virtual void NextStep()
         {
+            if (_awaitingNext) { _awaitingNext = false; StartStep(); return; }
+            if (stepsWaitForNextStep) return;   // gated: a trigger re-entering mid-step must not skip it (use SkipTutorial)
             if (CanSkip) Advance(skipped: true);
         }
 
         /// <summary>Ends the whole tutorial (ignored when the current step isn't skippable).</summary>
         public virtual void SkipTutorial()
         {
+            if (_awaitingNext) { EndTutorial(); return; }   // between steps there is nothing to protect
             if (!CanSkip) return;
             TutorialEvents.StepSkipped(currentStep);
             currentStep.Cleanup();
@@ -108,14 +127,50 @@ namespace ErccDev.Foundation.Core.Tutorial
 
             currentIndex++;
             if (currentIndex >= steps.Count) EndTutorial();
+            else if (stepsWaitForNextStep && !skipped) { currentStep = null; _awaitingNext = true; }
             else StartStep();
         }
 
         protected virtual void EndTutorial()
         {
             currentStep = null;
+            _awaitingNext = false;
             PersistCompleted();
+            if (tutorialMover || disableOnEnd) DisableAfterEnd();   // scheduled first, so a listener restarting the tutorial can cancel it
             OnTutorialEnded?.Invoke();
+        }
+
+        private void DisableAfterEnd()
+        {
+            if (isActiveAndEnabled && endDisableDelay > 0f) _endRoutine = StartCoroutine(DisableRoutine());
+            else ApplyEndDisable();
+        }
+
+        private IEnumerator DisableRoutine()
+        {
+            yield return new WaitForSeconds(endDisableDelay);
+            _endRoutine = null;
+            ApplyEndDisable();
+        }
+
+        private void CancelEndDisable()
+        {
+            if (_endRoutine == null) return;
+            StopCoroutine(_endRoutine);
+            _endRoutine = null;
+        }
+
+        protected virtual void OnDisable()
+        {
+            if (_endRoutine == null) return;   // disabled before the delay ran out: don't leave the mover active
+            CancelEndDisable();
+            if (tutorialMover) tutorialMover.SetActive(false);
+        }
+
+        private void ApplyEndDisable()
+        {
+            if (tutorialMover) tutorialMover.SetActive(false);
+            if (disableOnEnd) gameObject.SetActive(false);
         }
 
         // ---------- Persistence ----------

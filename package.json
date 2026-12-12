@@ -1,6 +1,6 @@
 {
   "name": "com.erccdev.foundation",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "displayName": "ErccDev Foundation",
   "description": "Reusable Unity utilities: Core (events, factories, pooling, save, achievements, collection, notifications, FoundationRoot bootstrap), Audio, Input, Loader, Cameras, Bootstrap (splash), editor tools and a Quick Start sample.",
   "unity": "6000.2",
@@ -14,6 +14,11 @@
       "displayName": "Quick Start",
       "description": "A scene with FoundationRoot, notifications, a collection and input, ready to play.",
       "path": "Samples~/QuickStart"
+    },
+    {
+      "displayName": "Deprecation Templates",
+      "description": "Drop-in copies of the types deprecated in 1.8.0 (ICollectible, SettingsData, PlayerProfileData) under their own namespace, to copy into your game.",
+      "path": "Samples~/DeprecationTemplates"
     }
   ],
   "keywords": [

@@ -5,6 +5,7 @@ using UnityEngine;
 
 namespace ErccDev.Foundation.Core.Tutorial
 {
+    [Obsolete("Use TutorialRunnerBase instead (tutorialMover, endDisableDelay and stepsWaitForNextStep cover the mover, the auto-disable and the trigger flow). Will be removed in 2.0.")]
     public class TutorialManagerBase : MonoBehaviour, ITutorialManager, ITutorialManagerConfig
     {
         [Header("Setup")]

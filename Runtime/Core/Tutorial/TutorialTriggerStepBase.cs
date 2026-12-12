@@ -2,6 +2,7 @@ using UnityEngine;
 
 namespace ErccDev.Foundation.Core.Tutorial
 {
+    [System.Obsolete("Use TutorialRunnerBase with stepsWaitForNextStep and your own trigger that calls NextStep(). Will be removed in 2.0.")]
     [RequireComponent(typeof(Collider))]
     public class TutorialTriggerStepBase : MonoBehaviour
     {
