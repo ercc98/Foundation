@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using ErccDev.Foundation.Core.Events;
@@ -12,7 +13,9 @@ namespace ErccDev.Foundation.Core.Achievements
     /// base only orchestrates them. Subclass to add custom popups, analytics, etc.
     ///
     /// Call Evaluate() when something relevant happens (or subscribe it to your gameplay
-    /// EventBus events) rather than polling every frame.
+    /// EventBus events) rather than polling every frame - or enable autoEvaluate and let
+    /// conditions that implement IProgressNotifier trigger it. Conditions that implement
+    /// IPersistentCondition get their running progress saved by achievement id.
     /// </summary>
     public class AchievementManagerBase : MonoBehaviour, IAchievementService
     {
@@ -21,7 +24,20 @@ namespace ErccDev.Foundation.Core.Achievements
         [SerializeField] protected MonoBehaviour contextProvider;          // optional IAchievementContext
         [SerializeField] protected string saveFileName = "achievements";
 
+        [Header("Behavior")]
+        [Tooltip("Evaluate automatically whenever a condition reports progress (IProgressNotifier). Off = call Evaluate() yourself.")]
+        [SerializeField] protected bool autoEvaluate = false;
+
+        [Tooltip("Min seconds between saves of partial condition progress (0 = on every change). Unlocks, pause, focus loss and destroy always flush.")]
+        [SerializeField, Min(0f)] protected float saveInterval = 5f;
+
         protected readonly HashSet<string> _unlocked = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, string> _conditionStates = new(StringComparer.Ordinal);   // achievement id -> persisted state
+        private readonly List<IProgressNotifier> _notifiers = new();
+        private bool  _evaluating, _reevaluate;
+        private Coroutine _flushRoutine;
+        private bool  _dirty;
+        private float _lastSave = float.NegativeInfinity;
         protected IAchievementContext Context { get; private set; }
 
         public event Action<AchievementDefinition> OnUnlocked;
@@ -43,10 +59,19 @@ namespace ErccDev.Foundation.Core.Achievements
             foreach (var a in achievements)
                 if (a != null && !IsUnlocked(a.achievementId))
                     a.Initialize(Context);
+
+            RestoreConditionStates();
+            CaptureConditionStates();   // baseline: only later changes count as dirty
+            if (autoEvaluate) SubscribeNotifiers();
         }
 
         protected virtual void OnDestroy()
         {
+            foreach (var n in _notifiers) n.ProgressChanged -= OnConditionProgress;
+            _notifiers.Clear();
+
+            FlushProgress();   // progress made since the last save
+
             foreach (var a in achievements)
                 a?.Cleanup();
         }
@@ -71,6 +96,30 @@ namespace ErccDev.Foundation.Core.Achievements
                 if (a == null || IsUnlocked(a.achievementId)) continue;
                 if (a.IsCompleted()) Unlock(a);
             }
+
+            _dirty |= CaptureConditionStates();
+            if (!_dirty) return;
+
+            float wait = saveInterval - (Time.unscaledTime - _lastSave);
+            if (wait <= 0f) FlushProgress();                                           // debounced partial progress
+            else if (_flushRoutine == null && isActiveAndEnabled) _flushRoutine = StartCoroutine(FlushAfter(wait));   // no later trigger needed
+        }
+
+        protected virtual void OnApplicationPause(bool paused) { if (paused) FlushProgress(); }
+        protected virtual void OnApplicationFocus(bool focus)  { if (!focus) FlushProgress(); }
+
+        private IEnumerator FlushAfter(float seconds)
+        {
+            yield return new WaitForSecondsRealtime(seconds);
+            _flushRoutine = null;
+            FlushProgress();
+        }
+
+        /// <summary>Saves now if partial progress is pending.</summary>
+        protected void FlushProgress()
+        {
+            _dirty |= CaptureConditionStates();
+            if (_dirty) SaveProgress();
         }
 
         // ---------- Unlock / rewards ----------
@@ -80,6 +129,8 @@ namespace ErccDev.Foundation.Core.Achievements
             if (def == null || !_unlocked.Add(def.achievementId)) return;
 
             def.Cleanup();
+            if (def.condition is IProgressNotifier n && _notifiers.Remove(n))
+                n.ProgressChanged -= OnConditionProgress;   // earned: stop listening to it
             GrantRewards(def);
             SaveProgress();
 
@@ -101,12 +152,83 @@ namespace ErccDev.Foundation.Core.Achievements
             if (SaveService.TryLoadObject<AchievementProgress>(saveFileName, out var data) && data?.unlockedIds != null)
                 foreach (var id in data.unlockedIds)
                     _unlocked.Add(id);
+
+            if (data?.conditionStates != null)
+                foreach (var s in data.conditionStates)
+                    if (s != null && s.achievementId != null) _conditionStates[s.achievementId] = s.state;
         }
 
         protected virtual void SaveProgress()
         {
+            CaptureConditionStates();
+            _dirty    = false;
+            _lastSave = Time.unscaledTime;
+
             var data = new AchievementProgress { unlockedIds = new List<string>(_unlocked) };
+            foreach (var kv in _conditionStates)
+                if (Find(kv.Key) != null && !IsUnlocked(kv.Key))   // drop states of achievements removed from the list
+                    data.conditionStates.Add(new AchievementProgress.ConditionState { achievementId = kv.Key, state = kv.Value });
+
             SaveService.SaveObject(data, saveFileName);
+        }
+
+        // ---------- Persistent conditions ----------
+
+        /// <summary>Hands the saved state back to each locked persistent condition (after Initialize, which resets it).</summary>
+        protected virtual void RestoreConditionStates()
+        {
+            foreach (var a in achievements)
+                if (a != null && !IsUnlocked(a.achievementId) &&
+                    a.condition is IPersistentCondition pc &&
+                    _conditionStates.TryGetValue(a.achievementId, out var state))
+                    pc.LoadState(state);
+        }
+
+        /// <summary>Snapshots the state of every locked persistent condition; true when anything changed since the last snapshot.</summary>
+        protected virtual bool CaptureConditionStates()
+        {
+            bool changed = false;
+            foreach (var a in achievements)
+            {
+                if (a == null || a.achievementId == null) continue;
+
+                if (IsUnlocked(a.achievementId))
+                {
+                    changed |= _conditionStates.Remove(a.achievementId);   // earned: its running state is moot
+                    continue;
+                }
+
+                if (a.condition is not IPersistentCondition pc) continue;
+                string state = pc.SaveState();
+                if (_conditionStates.TryGetValue(a.achievementId, out var old) && old == state) continue;
+                _conditionStates[a.achievementId] = state;
+                changed = true;
+            }
+            return changed;
+        }
+
+        // ---------- Auto evaluate ----------
+
+        private void SubscribeNotifiers()
+        {
+            foreach (var a in achievements)
+                if (a != null && !IsUnlocked(a.achievementId) && a.condition is IProgressNotifier n)
+                {
+                    n.ProgressChanged += OnConditionProgress;
+                    _notifiers.Add(n);
+                }
+        }
+
+        private void OnConditionProgress()
+        {
+            if (_evaluating) { _reevaluate = true; return; }   // raised mid-Evaluate (e.g. by a reward): no nesting, run once more after
+            _evaluating = true;
+            try
+            {
+                do { _reevaluate = false; Evaluate(); }
+                while (_reevaluate);
+            }
+            finally { _evaluating = false; _reevaluate = false; }
         }
 
         // ---------- Helpers ----------

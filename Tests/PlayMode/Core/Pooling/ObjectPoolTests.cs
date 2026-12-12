@@ -73,6 +73,21 @@ public class ObjectPoolTests
     }
 
     [Test]
+    public void Released_Objects_Are_Reused_Not_Recreated()
+    {
+        _pool = new ObjectPool<TestComponent>(_prefab.GetComponent<TestComponent>(), 0, _parent);
+        var a = _pool.Get();
+        var b = _pool.Get();
+        _pool.Release(a);
+        _pool.Release(b);
+
+        var first  = _pool.Get();
+        var second = _pool.Get();   // reuse order is up to UnityEngine.Pool: only assert both come back
+        CollectionAssert.AreEquivalent(new[] { a, b }, new[] { first, second });
+        Assert.AreEqual(2, _parent.childCount, "No extra instance may be created.");
+    }
+
+    [Test]
     public void Released_Object_Is_Inactive()
     {
         _pool = new ObjectPool<TestComponent>(_prefab.GetComponent<TestComponent>(), 0, _parent);

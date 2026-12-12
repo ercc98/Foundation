@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using ErccDev.Foundation.Core.Events;
@@ -7,10 +8,11 @@ namespace ErccDev.Foundation.Core.Achievements.Conditions
     /// <summary>
     /// Ready-to-use, game-agnostic condition: counts how many times an EventBus event fires
     /// until it reaches a target ("kill 100 enemies", "collect 50 coins"). Optionally reads
-    /// an int amount from the payload instead of counting +1 per event.
+    /// an int amount from the payload instead of counting +1 per event. The running count is
+    /// persisted by the manager (IPersistentCondition) so progress survives between sessions.
     /// </summary>
     [CreateAssetMenu(menuName = "ErccDev/Achievements/Conditions/Event Count")]
-    public class EventCountCondition : AchievementCondition
+    public class EventCountCondition : AchievementCondition, IPersistentCondition, IProgressNotifier
     {
         [Header("Trigger")]
         public string eventName;
@@ -20,6 +22,8 @@ namespace ErccDev.Foundation.Core.Achievements.Conditions
         public string amountKey;
 
         private int _count;
+
+        public event Action ProgressChanged;
 
         public override void Initialize(IAchievementContext context)
         {
@@ -32,6 +36,14 @@ namespace ErccDev.Foundation.Core.Achievements.Conditions
 
         public override void Cleanup() => EventBus.StopListening(eventName, OnEvent);
 
+        // ---------- IPersistentCondition ----------
+        public string SaveState() => _count.ToString();
+
+        public void LoadState(string state)
+        {
+            if (int.TryParse(state, out var n)) _count = n;
+        }
+
         private void OnEvent(Dictionary<string, object> payload)
         {
             int add = 1;
@@ -40,6 +52,7 @@ namespace ErccDev.Foundation.Core.Achievements.Conditions
                 add = n;
 
             _count += add;
+            ProgressChanged?.Invoke();
         }
     }
 }
