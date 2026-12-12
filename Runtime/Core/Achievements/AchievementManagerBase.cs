@@ -48,6 +48,8 @@ namespace ErccDev.Foundation.Core.Achievements
         {
 #if UNITY_EDITOR
             WiringCheck.Implements<IAchievementContext>(this, contextProvider, nameof(contextProvider));
+            foreach (var id in AchievementDefinition.FindDuplicateIds(achievements))
+                Debug.LogWarning($"[{GetType().Name}] Duplicate achievement id '{id}'.", this);
 #endif
         }
 

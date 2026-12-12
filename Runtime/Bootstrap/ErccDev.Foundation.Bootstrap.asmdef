@@ -1,0 +1,19 @@
+{
+    "name": "ErccDev.Foundation.Bootstrap",
+    "rootNamespace": "ErccDev.Foundation.Bootstrap",
+    "references": [
+        "ErccDev.Foundation",
+        "ErccDev.Foundation.Loader",
+        "Unity.InputSystem",
+        "Unity.Addressables"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

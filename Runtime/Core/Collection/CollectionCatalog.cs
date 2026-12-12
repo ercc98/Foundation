@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using ErccDev.Foundation.Core.Validation;
 
 namespace ErccDev.Foundation.Core.Collection
 {
@@ -32,6 +33,14 @@ namespace ErccDev.Foundation.Core.Collection
 
         public T Get<T>(string entryId) where T : CollectionEntryDefinition => Get(entryId) as T;
 
+        /// <summary>Entry ids that appear more than once (null and empty ids ignored).</summary>
+        public List<string> FindDuplicateIds()
+        {
+            var ids = new List<string>(entries.Count);
+            foreach (var e in entries) if (e != null) ids.Add(e.entryId);
+            return IdValidator.FindDuplicates(ids);
+        }
+
         /// <summary>Drops the cached lookup so it rebuilds from the (freshly edited) list.</summary>
         public void Invalidate() => _byId = null;
 
@@ -44,6 +53,12 @@ namespace ErccDev.Foundation.Core.Collection
         }
 
 #if UNITY_EDITOR
+        private void OnValidate()
+        {
+            foreach (var id in FindDuplicateIds())
+                Debug.LogWarning($"[CollectionCatalog] Duplicate entry id '{id}'.", this);
+        }
+
         /// <summary>Rebuilds from every entry asset in the project, sorted by id. Editor-only; result is serialized.</summary>
         [ContextMenu("Refresh From Project")]
         public void RefreshFromProject()

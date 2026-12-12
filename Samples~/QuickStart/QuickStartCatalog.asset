@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5e651993195c4a0db8ef9ddc82d63966, type: 3}
+  m_Name: QuickStartCatalog
+  m_EditorClassIdentifier: ErccDev.Foundation::ErccDev.Foundation.Core.Collection.CollectionCatalog
+  entries:
+  - {fileID: 11400000, guid: b673fd8ea8564b54b8ff13b9be6f33cf, type: 2}
+  - {fileID: 11400000, guid: a63f4b632bc846c46b6a97fea5590eb3, type: 2}
+  - {fileID: 11400000, guid: a2d48419272237b4c8c29d68aa905c26, type: 2}

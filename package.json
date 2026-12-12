@@ -1,15 +1,22 @@
 {
   "name": "com.erccdev.foundation",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "displayName": "ErccDev Foundation",
-  "description": "Reusable Unity utilities: Core (events, factories, pooling, save, achievements, collection, notifications), Audio, Input, and Loader.",
+  "description": "Reusable Unity utilities: Core (events, factories, pooling, save, achievements, collection, notifications, FoundationRoot bootstrap), Audio, Input, Loader, Cameras, Bootstrap (splash), editor tools and a Quick Start sample.",
   "unity": "6000.2",
   "dependencies":{
 	"com.unity.addressables": "2.7.4",
 	"com.unity.inputsystem": "1.18.0",
 	"com.unity.cinemachine": "3.1.6"
   },
- "keywords": [
+  "samples": [
+    {
+      "displayName": "Quick Start",
+      "description": "A scene with FoundationRoot, notifications, a collection and input, ready to play.",
+      "path": "Samples~/QuickStart"
+    }
+  ],
+  "keywords": [
     "ErccDev",
     "Foundation"
   ],

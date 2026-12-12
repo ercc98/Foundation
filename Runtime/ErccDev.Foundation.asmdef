@@ -2,10 +2,7 @@
     "name": "ErccDev.Foundation",
     "rootNamespace": "ErccDev.Foundation",
     "references": [
-        "Unity.Addressables",
-        "Unity.ResourceManager",
-        "Unity.InputSystem",
-        "Unity.Cinemachine"
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
