@@ -4,6 +4,8 @@ ErccDev Foundation provides a set of reusable Unity utilities intended to speed 
 
 **Version 2.0.0** · Unity 6000.2+ · requires the Input System. Upgrading from 1.x? Read [MIGRATION.md](MIGRATION.md) and the [CHANGELOG](CHANGELOG.md).
 
+**Documentation:** [start here](Documentation~/index.md) for the setup guide, architecture, saving guide and a page per module.
+
 ## Features
 - **Core**: Event bus (`EventBus`, with the package's event names in `FoundationEvents`), object factories and pooling (`IPoolable`), save-system primitives (`SaveService`, `GameDataServiceBase`), pause and gameplay-session services, tutorials, haptics, and lightweight animation helpers.
   - **FoundationRoot** (`Core/Bootstrap`): drop-in bootstrap that wires only the services you assign (EventBus, Save, Notifications, Audio, Loader); menu `ErccDev/Foundation/Create Foundation Root`.
