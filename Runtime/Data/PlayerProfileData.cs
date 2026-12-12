@@ -4,6 +4,7 @@ using UnityEngine;
 namespace ErccDev.Foundation.Data
 {
     [CreateAssetMenu(menuName = "ErccDev/Profile/Player Profile", fileName = "PlayerProfileData")]
+    [Obsolete("Copy the PlayerProfileData template from the \"Deprecation Templates\" sample into your game. Will be removed in 2.0.")]
     public sealed class PlayerProfileData : ScriptableObject
     {
         [Header("Identity")]

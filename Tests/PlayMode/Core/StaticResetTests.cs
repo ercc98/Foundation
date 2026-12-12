@@ -71,6 +71,7 @@ public class StaticResetTests
 
     private class TestNotificationManager : NotificationManagerBase { protected override void Awake() { } }
 
+#pragma warning disable 0618   // GameEvents is deprecated; its reset is still covered until 2.0
     [Test]
     public void GameEvents_Reset_Drops_Subscribers()
     {
@@ -86,6 +87,7 @@ public class StaticResetTests
         Assert.AreEqual(0, started);
         Assert.AreEqual(0, over);
     }
+#pragma warning restore 0618
 
     [Test]
     public void SceneLoader_Reset_Clears_Instance()

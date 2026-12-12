@@ -4,6 +4,7 @@ using UnityEngine;
 namespace ErccDev.Foundation.Data
 {
     [CreateAssetMenu(fileName = "SettingsData", menuName = "ErccDev/Settings/Settings Data")]
+    [Obsolete("Copy the SettingsData template from the \"Deprecation Templates\" sample into your game. Will be removed in 2.0.")]
     public sealed class SettingsData : ScriptableObject
     {
         [Header("Audio")]
