@@ -1,5 +1,6 @@
 using UnityEngine;
 using ErccDev.Foundation.Core.Achievements;
+using ErccDev.Foundation.Core.Services;
 
 namespace ErccDev.Foundation.Core.Collection.Conditions
 {
@@ -19,7 +20,7 @@ namespace ErccDev.Foundation.Core.Collection.Conditions
 
         private ICollectionService _collection;
 
-        public override void Initialize(IAchievementContext context)
+        public override void Initialize(IServiceContext context)
             => context?.TryGet(out _collection);
 
         public override bool IsCompleted()

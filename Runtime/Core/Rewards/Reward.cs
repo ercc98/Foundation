@@ -1,6 +1,7 @@
 using UnityEngine;
+using ErccDev.Foundation.Core.Services;
 
-namespace ErccDev.Foundation.Core.Achievements
+namespace ErccDev.Foundation.Core.Rewards
 {
     /// <summary>
     /// Base ScriptableObject reward — the "earn objects" half. Subclass per game to
@@ -11,6 +12,6 @@ namespace ErccDev.Foundation.Core.Achievements
         [Header("Meta")]
         public string rewardId;
 
-        public abstract void Grant(IAchievementContext context);
+        public abstract void Grant(IServiceContext context);
     }
 }

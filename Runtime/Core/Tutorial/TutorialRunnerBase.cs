@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using ErccDev.Foundation.Core.Save;
+using ErccDev.Foundation.Core.Services;
 
 namespace ErccDev.Foundation.Core.Tutorial
 {
@@ -37,7 +38,7 @@ namespace ErccDev.Foundation.Core.Tutorial
         protected ITutorialStepUI ui;
         private bool _awaitingNext;   // stepsWaitForNextStep: between steps, waiting for NextStep()
         private Coroutine _endRoutine;
-        protected ITutorialContext Context { get; private set; }
+        protected IServiceContext Context { get; private set; }
 
         /// <summary>True while a step is active; with stepsWaitForNextStep also between steps, when <see cref="CurrentStep"/> is null.</summary>
         public bool         IsRunning   => currentStep != null || _awaitingNext;
@@ -76,7 +77,7 @@ namespace ErccDev.Foundation.Core.Tutorial
 
         // ---------- ITutorialManager ----------
 
-        public virtual void SetContext(ITutorialContext ctx) => Context = ctx;
+        public virtual void SetContext(IServiceContext ctx) => Context = ctx;
 
         public virtual void StartTutorial()
         {
@@ -136,14 +137,10 @@ namespace ErccDev.Foundation.Core.Tutorial
             currentStep = null;
             _awaitingNext = false;
             PersistCompleted();
-            if (tutorialMover || disableOnEnd) DisableAfterEnd();   // scheduled first, so a listener restarting the tutorial can cancel it
+            bool cleanup = tutorialMover || disableOnEnd;
+            if (cleanup && isActiveAndEnabled && endDisableDelay > 0f) _endRoutine = StartCoroutine(DisableRoutine());   // scheduled first, so a listener restarting the tutorial can cancel it
             OnTutorialEnded?.Invoke();
-        }
-
-        private void DisableAfterEnd()
-        {
-            if (isActiveAndEnabled && endDisableDelay > 0f) _endRoutine = StartCoroutine(DisableRoutine());
-            else ApplyEndDisable();
+            if (cleanup && _endRoutine == null && !IsRunning) ApplyEndDisable();   // immediate case: after the listeners, unless one restarted the run
         }
 
         private IEnumerator DisableRoutine()

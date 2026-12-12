@@ -46,20 +46,16 @@ public class ServiceContextTests
         Assert.IsNull(ctx.Get<IThing>());
     }
 
-    // 1.x-style class that implements the context contracts explicitly: must keep compiling.
-    private class ExplicitContext : IAchievementContext, ITutorialContext
+    // A custom implementer of the single contract keeps working with every module.
+    private class ExplicitContext : IServiceContext
     {
-        bool IAchievementContext.TryGet<T>(out T service) { service = null; return false; }
-        T    IAchievementContext.Get<T>() => null;
-        bool ITutorialContext.TryGet<T>(out T service)    { service = null; return false; }
-        T    ITutorialContext.Get<T>() => null;
-        bool IServiceContext.TryGet<T>(out T service)     { service = null; return false; }
+        bool IServiceContext.TryGet<T>(out T service) { service = null; return false; }
         T    IServiceContext.Get<T>() => null;
     }
 
     [Test]
-    public void Explicit_Implementations_Of_The_Context_Interfaces_Still_Compile()
-        => Assert.IsNull(((IAchievementContext)new ExplicitContext()).Get<IThing>());
+    public void Explicit_Implementation_Of_The_Context_Interface_Compiles()
+        => Assert.IsNull(((IServiceContext)new ExplicitContext()).Get<IThing>());
 
     [Test]
     public void GameContext_Serves_Tutorial_And_Achievements_From_One_Registry()
@@ -67,9 +63,9 @@ public class ServiceContextTests
         var thing = new Thing();
         var ctx = new GameContext().Add<IThing>(thing);   // fluent Add keeps returning GameContext
 
-        ITutorialContext    tutorial     = ctx;
-        IAchievementContext achievements = ctx;
-        IServiceContext     shared       = ctx;
+        IServiceContext tutorial     = ctx;
+        IServiceContext achievements = ctx;
+        IServiceContext shared       = ctx;
 
         Assert.AreSame(thing, tutorial.Get<IThing>());
         Assert.AreSame(thing, achievements.Get<IThing>());

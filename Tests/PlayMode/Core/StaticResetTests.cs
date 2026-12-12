@@ -7,8 +7,7 @@ using ErccDev.Foundation.Audio;
 using ErccDev.Foundation.Core.Events;
 using ErccDev.Foundation.Core.Gameplay;
 using ErccDev.Foundation.Core.Notifications;
-using ErccDev.Foundation.Loader;
-using ErccDev.Foundation.Services;
+using ErccDev.Foundation.Core.Save;
 
 /// <summary>
 /// The private ResetStatics hooks (RuntimeInitializeOnLoadMethod, SubsystemRegistration) keep static state
@@ -70,36 +69,6 @@ public class StaticResetTests
     }
 
     private class TestNotificationManager : NotificationManagerBase { protected override void Awake() { } }
-
-#pragma warning disable 0618   // GameEvents is deprecated; its reset is still covered until 2.0
-    [Test]
-    public void GameEvents_Reset_Drops_Subscribers()
-    {
-        int started = 0, over = 0;
-        Action a = () => started++, b = () => over++;
-        GameEvents.GameStarted += a;
-        GameEvents.GameOver    += b;
-
-        Reset(typeof(GameEvents));
-        GameEvents.RaiseGameStarted();
-        GameEvents.RaiseGameOver();
-
-        Assert.AreEqual(0, started);
-        Assert.AreEqual(0, over);
-    }
-#pragma warning restore 0618
-
-    [Test]
-    public void SceneLoader_Reset_Clears_Instance()
-    {
-        _go = new GameObject("loader");
-        _go.AddComponent<SceneLoader>();
-        Assert.IsNotNull(SceneLoader.Instance);
-
-        Reset(typeof(SceneLoader));
-
-        Assert.IsNull(SceneLoader.Instance);
-    }
 
     [Test]
     public void AudioManagerBase_And_GameDataServiceBase_Reset_Clear_Their_Slot()

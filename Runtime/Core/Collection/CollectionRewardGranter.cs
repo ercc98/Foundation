@@ -1,5 +1,7 @@
 using UnityEngine;
 using ErccDev.Foundation.Core.Achievements;
+using ErccDev.Foundation.Core.Services;
+using ErccDev.Foundation.Core.Rewards;
 
 namespace ErccDev.Foundation.Core.Collection
 {
@@ -13,23 +15,23 @@ namespace ErccDev.Foundation.Core.Collection
     {
         [Header("Wiring")]
         [SerializeField] private MonoBehaviour collectionService;   // ICollectionService
-        [SerializeField] private MonoBehaviour contextProvider;     // optional IAchievementContext
+        [SerializeField] private MonoBehaviour contextProvider;     // optional IServiceContext
 
         private ICollectionService  _collection;
-        private IAchievementContext _context;
+        private IServiceContext _context;
 
 #if UNITY_EDITOR
         private void OnValidate()
         {
             WiringCheck.Implements<ICollectionService>(this, collectionService, nameof(collectionService));
-            WiringCheck.Implements<IAchievementContext>(this, contextProvider, nameof(contextProvider));
+            WiringCheck.Implements<IServiceContext>(this, contextProvider, nameof(contextProvider));
         }
 #endif
 
         private void OnEnable()
         {
             _collection = collectionService as ICollectionService;
-            _context    = contextProvider as IAchievementContext;
+            _context    = contextProvider as IServiceContext;
 
             if (_collection != null)
                 _collection.OnDiscovered += Grant;

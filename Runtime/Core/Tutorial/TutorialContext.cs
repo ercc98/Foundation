@@ -3,7 +3,7 @@ using ErccDev.Foundation.Core.Services;
 namespace ErccDev.Foundation.Core.Tutorial
 {
     /// <summary>Type-keyed registry for tutorial conditions. For one context shared with Achievements use GameContext.</summary>
-    public sealed class TutorialContext : ServiceContext, ITutorialContext
+    public sealed class TutorialContext : ServiceContext
     {
         public new TutorialContext Add<T>(T service) where T : class
         {

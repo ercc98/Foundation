@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using ErccDev.Foundation.Core.Events;
+using ErccDev.Foundation.Core.Services;
 
 namespace ErccDev.Foundation.Core.Achievements.Conditions
 {
@@ -25,7 +26,7 @@ namespace ErccDev.Foundation.Core.Achievements.Conditions
 
         public event Action ProgressChanged;
 
-        public override void Initialize(IAchievementContext context)
+        public override void Initialize(IServiceContext context)
         {
             _count = 0;
             EventBus.StartListening(eventName, OnEvent);

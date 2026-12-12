@@ -1,4 +1,6 @@
-namespace ErccDev.Foundation.Core.Achievements
+using ErccDev.Foundation.Core.Services;
+
+namespace ErccDev.Foundation.Core.Rewards
 {
     /// <summary>
     /// Something granted to the player (currency, item, skin...). The Foundation defines
@@ -6,6 +8,6 @@ namespace ErccDev.Foundation.Core.Achievements
     /// </summary>
     public interface IReward
     {
-        void Grant(IAchievementContext context);
+        void Grant(IServiceContext context);
     }
 }
