@@ -57,6 +57,7 @@ Distributed via UPM git URL: `https://github.com/ercc98/Foundation.git`.
 - Namespaces follow folder path under `ErccDev.Foundation`.
 
 ## Working in this repo
+- **Branches**: `develop` is the default branch and the target of every feature/fix PR (never commit to it directly). `main` holds releases only: release = PR `develop` -> `main`, then tag `vX.Y.Z` (the `v` prefix is used by every tag) and a GitHub release on the merge commit. Both branches are protected.
 - Unity project root is two levels up (`ErccDevCorePackage`); this `Foundation` folder is the package under `Assets/`.
 - Drive the Unity editor (compile, run tests, execute C#) via the `unity:unity-cli` skill (Unity CLI), not an MCP server.
 - Run the PlayMode tests with the Editor open: `unity command test run --mode playmode --async-tests true`, then poll `unity command test status` until done.
