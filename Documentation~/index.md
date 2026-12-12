@@ -1,6 +1,6 @@
 # ErccDev Foundation documentation
 
-Reusable base systems for Unity 6000.2 and newer. This documentation describes version 2.2.0.
+Reusable base systems for Unity 6000.2 and newer. This documentation describes version 2.3.0.
 
 ## Guides
 
@@ -20,7 +20,7 @@ Reusable base systems for Unity 6000.2 and newer. This documentation describes v
 | [Achievements](modules/achievements.md) | Unlock achievements with saved progress | `.Core.Achievements` |
 | [Collection](modules/collection.md) | Build an album of entries discovered once | `.Core.Collection` |
 | [Notifications](modules/notifications.md) | Queue in-game toasts | `.Core.Notifications` |
-| [Tutorial](modules/tutorial.md) | Play a sequence of guided steps | `.Core.Tutorial` |
+| [Tutorial](modules/tutorial.md) (own assembly) | Play a sequence of guided steps | `.Core.Tutorial` |
 | [Session and pause](modules/session-and-pause.md) | Start, end, restart and pause a run | `.Core.Gameplay`, `.Core.Pause` |
 | [Pooling](modules/pooling.md) | Spawn and recycle prefabs | `.Core.Factories`, `.Core.Pooling` |
 | [Haptics](modules/haptics.md) | Vibrate the device | `.Core.Haptics` |

@@ -18,16 +18,19 @@ namespace ErccDev.Foundation.Core.Tutorial
         [Header("Behavior")]
         public TutorialCondition condition;
 
+        /// <summary>Forwards to the condition asset. The runner works on its CurrentCondition instead and no longer calls this, except for subclasses that replace StartStep.</summary>
         public void Initialize(IServiceContext context)
         {
             condition?.Initialize(context);
         }
 
+        /// <inheritdoc cref="Initialize"/>
         public bool IsCompleted()
         {
             return condition != null && condition.IsCompleted();
         }
 
+        /// <inheritdoc cref="Initialize"/>
         public void Cleanup()
         {
             condition?.Cleanup();

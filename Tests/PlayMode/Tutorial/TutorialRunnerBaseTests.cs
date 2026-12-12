@@ -10,54 +10,7 @@ using ErccDev.Foundation.Core.Services;
 
 public class TutorialRunnerBaseTests
 {
-    private class FakeCondition : TutorialCondition
-    {
-        public bool Done;
-        public int  CleanupCalls;
-        public override void Initialize(IServiceContext context) { }
-        public override bool IsCompleted() => Done;
-        public override void Cleanup() => CleanupCalls++;
-    }
-
-    private class FakeUI : MonoBehaviour, ITutorialStepUI
-    {
-        public readonly List<string> Log = new();
-        public void Show(TutorialStep step) => Log.Add("show:" + step.stepId);
-        public void Hide() => Log.Add("hide");
-    }
-
-    private class InMemorySave : ISaveService
-    {
-        public readonly Dictionary<string, object> Store = new();
-        public void SaveObject<T>(T data, string fileName, bool pretty = true) => Store[fileName] = data;
-        public bool TryLoadObject<T>(string fileName, out T data)
-        {
-            if (Store.TryGetValue(fileName, out var o) && o is T t) { data = t; return true; }
-            data = default;
-            return false;
-        }
-        public void SaveSO<T>(T data, string fileName, bool pretty = true) where T : ScriptableObject { }
-        public void LoadSO<T>(T data, string fileName) where T : ScriptableObject { }
-        public void SaveAllSO(List<ScriptableObject> dataObjects, string fileName, bool pretty = true) { }
-        public void LoadAllSO(List<ScriptableObject> dataObjects, string fileName) { }
-    }
-
-    // Test seam: injects the serialized setup and exposes the protected pump / lifecycle.
-    private class TestRunner : TutorialRunnerBase
-    {
-        public void Setup(List<TutorialStep> s, MonoBehaviour uiMb, bool auto = false, string key = null)
-        {
-            steps = s; uiProvider = uiMb; autoStart = auto; saveKey = key;
-            ui = uiMb as ITutorialStepUI;
-        }
-        public void Setup(GameObject mover, bool gated = false, bool disable = false, float delay = 0f)
-        {
-            tutorialMover = mover; stepsWaitForNextStep = gated; disableOnEnd = disable; endDisableDelay = delay;
-        }
-        public void Tick()      => Update();
-        public void CallStart() => Start();
-        public int  Index       => currentIndex;
-    }
+    private class TestRunner : TutorialTestRunner { }   // the shared seam, under the name these tests use
 
     private readonly List<Object> _spawned = new();
     private readonly List<string> _skippedIds = new();

@@ -8,11 +8,29 @@ Why the package works the way it does, and when to reconsider. Add an entry when
 
 **Why:** those packages are heavy and many games do not use them. Splitting the rest would add references to every game's asmdef without removing a dependency.
 
-**Exceptions:** Save and Input are their own assemblies, with no dependency on the rest, so each can become a separate package. See the [design notes](saving.md#design-notes) of Save. With Input apart, the core does not need the Input System.
+**Exceptions:** Save and Input are their own assemblies, with no dependency on the rest, so each can become a separate package. See the [design notes](saving.md#design-notes) of Save. With Input apart, the core does not need the Input System. Tutorial is apart too, but it does depend on the core: see the next entry.
 
 **Cost:** unused modules such as Achievements are always installed. Below the supported version, an optional module disappears without a warning.
 
 **Reconsider if:** a core module needs a new package.
+
+## Tutorial has its own assembly
+
+**Choice:** since 2.3.0 Tutorial is `ErccDev.Foundation.Tutorial`: always compiled and auto-referenced, with its old namespace, `ErccDev.Foundation.Core.Tutorial`.
+
+**Why:** it can be separated or replaced on its own, and the compiler enforces the boundary of the module. It also keeps the Input System, which `InputActionCondition` needs, out of the core.
+
+**Cost:** an asmdef that references `ErccDev.Foundation` by name must add this one too. The namespace no longer matches the folder. `WiringCheck`, internal to the core, is copied.
+
+**Reconsider if:** the module becomes its own package. Rename the namespace then, in a major version.
+
+## Tutorials share condition assets unless you opt out
+
+**Choice:** `cloneConditions` runs each step on a copy of its condition. It is off by default, and recommended on.
+
+**Why:** a condition asset keeps state while it runs, so two runners that share one would mix their progress. Some 2.x games may hold a reference to the asset and change it while the tutorial runs, and a copy would ignore them.
+
+**Reconsider if:** there is a new major version. It should then be the default.
 
 ## The event bus uses strings
 

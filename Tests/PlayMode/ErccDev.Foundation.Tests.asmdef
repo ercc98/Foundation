@@ -5,7 +5,8 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "ErccDev.Foundation",
-        "ErccDev.Foundation.Save"
+        "ErccDev.Foundation.Save",
+        "ErccDev.Foundation.Tutorial"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
