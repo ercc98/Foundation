@@ -36,7 +36,7 @@ Volumes are saved in `PlayerPrefs`. To keep them with the rest of your settings,
 - A category plays one loop at a time, and there are no fades.
 - If an id does not exist, a warning is logged and nothing plays.
 
-## Known issues in 2.0.0
+## Known issues in 2.0.1
 
 - **Always assign the mixer.** The field is labelled optional, but leaving it empty throws an exception in the Editor. Volumes and mute also need it.
 - **Do not mix loops and single sounds** in the Music, Ambient, UI or Voice categories. They share one source, so `Play` changes the volume and pitch of the loop. Play single sounds as `SFX`.
