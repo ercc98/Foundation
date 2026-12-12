@@ -1,0 +1,17 @@
+{
+    "name": "ErccDev.Foundation.Cameras",
+    "rootNamespace": "ErccDev.Foundation.Cameras",
+    "references": [
+        "ErccDev.Foundation",
+        "Unity.Cinemachine"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
