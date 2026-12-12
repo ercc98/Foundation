@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using UnityEngine;
+using ErccDev.Foundation.Core.Validation;
 
 namespace ErccDev.Foundation.Core.Achievements
 {
@@ -26,5 +28,13 @@ namespace ErccDev.Foundation.Core.Achievements
         public bool  IsCompleted() => condition != null && condition.IsCompleted();
         public float Progress01    => condition != null ? Mathf.Clamp01(condition.Progress01) : 0f;
         public void  Cleanup()     => condition?.Cleanup();
+
+        /// <summary>Achievement ids that appear more than once in <paramref name="definitions"/> (null items and empty ids ignored).</summary>
+        public static List<string> FindDuplicateIds(IEnumerable<AchievementDefinition> definitions)
+        {
+            var ids = new List<string>();
+            if (definitions != null) foreach (var d in definitions) if (d != null) ids.Add(d.achievementId);
+            return IdValidator.FindDuplicates(ids);
+        }
     }
 }
