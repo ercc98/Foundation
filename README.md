@@ -32,6 +32,8 @@ If you prefer editing `Packages/manifest.json` directly, add the dependency:
 - Utilities are organized by module (Core, Audio, Input, Loader, Cameras, Rendering); import the namespace relevant to the system you want to use.
 - Components are designed to be drop-in and lightweight—check the corresponding module folders for examples and prefab assets.
 - The package follows standard Unity assembly definition conventions so it can be safely included in editor and runtime assemblies.
+- Assemblies: the core `ErccDev.Foundation` has no Cinemachine or Addressables dependency. `ErccDev.Foundation.Cameras` (Cinemachine), `.Loader` (Addressables) and `.Bootstrap` (splash, needs Loader) are separate, auto-referenced assemblies: an asmdef that references `ErccDev.Foundation` by name must add the ones it uses.
+- Quick start: add a `FoundationRoot` (menu `ErccDev/Foundation/Create Foundation Root`) and assign only the services you need. Import the **Quick Start** sample from the Package Manager for a working scene.
 
 ## Contributing
 Issues and pull requests are welcome. Please follow Unity C# coding conventions and keep module-specific changes scoped to their respective folders.

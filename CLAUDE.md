@@ -17,8 +17,14 @@ Distributed via UPM git URL: `https://github.com/ercc98/Foundation.git`.
     single source of truth for the manager and any game-side UI), Notifications.
   - `Audio/`, `Input/` (gamepad, swipe, steering, pinch), `Loader/`, `Cameras/`, `Rendering/`,
     `Data/`, `Services/`, `Bootstrap/` — explore the folder for the contracts.
+  - `Core/Bootstrap` (`FoundationRoot`) and `Core/Validation` (`IdValidator`) are new in 1.7.0.
+  - `Loader/` (Addressables), `Cameras/` (Cinemachine) and `Bootstrap/` (splash) are their own assemblies
+    (`ErccDev.Foundation.Loader|Cameras|Bootstrap`); core must not reference them.
+- `Editor/` - editor-only assembly `ErccDev.Foundation.Editor` (menu items, validators).
+- `Samples~/` - UPM samples (not imported by Unity); author them in a temp folder under `Assets/`, then copy here.
 - `Tests/PlayMode/` — PlayMode tests mirroring the Runtime folder structure
   (`ErccDev.Foundation.Tests.asmdef`).
+- `Tests/EditMode/` - EditMode tests for editor-only code (`ErccDev.Foundation.Editor.Tests.asmdef`); run with `--mode editmode`.
 
 ## Design principles
 - **Follow SOLID.** Keep classes single-responsibility, depend on the interfaces (the `IThing` abstractions),
@@ -59,4 +65,4 @@ Distributed via UPM git URL: `https://github.com/ercc98/Foundation.git`.
 - Versioning: keep `package.json` `version` and `CHANGELOG.md` in sync on release (a hook blocks `gh pr create` when they differ).
 - For Input System, Cinemachine and Addressables, check the docs for the version in `package.json` (context7 MCP if available) before writing code; don't rely on memory.
 - Whenever a new dependency is added to `package.json`, add it to the list above so it is also looked up via context7.
-- **Compatibility**: no breaking API changes in 1.x (until 2.0); prefer additive changes. Supports Unity 6000.2 and newer only.
+- **Compatibility**: no breaking API changes in 1.x (until 2.0); prefer additive changes. Documented exception: 1.7.0 moved Loader/Cameras/Bootstrap into their own assemblies (consumer asmdefs must reference them). Supports Unity 6000.2 and newer only.
