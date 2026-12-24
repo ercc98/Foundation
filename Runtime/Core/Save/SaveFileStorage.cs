@@ -33,7 +33,7 @@ namespace ErccDev.Foundation.Core.Save
         private readonly ISaveMigrator    _migrator;
         private readonly ISaveTransform[] _transforms;   // ascending flag order
         private readonly string           _reservedName;
-        private readonly bool             _createsFolderOnWrite;
+        private readonly bool             _isSlot;
 
         private int _writeCount;
 
@@ -45,18 +45,21 @@ namespace ErccDev.Foundation.Core.Save
                 Directory.CreateDirectory(BaseDirectory);
         }
 
-        /// <summary>Storage of a slot: its folder appears with the first write, and reservedName is not for the game (null = no such name).</summary>
+        /// <summary>
+        /// Storage of a slot: its folder appears with the first write, no file name leaves it, and reservedName is not for
+        /// the game (null = no such name).
+        /// </summary>
         internal SaveFileStorage(string baseDirectory, SaveFileOptions options, string reservedName) : this(baseDirectory, options, true)
             => _reservedName = reservedName;
 
-        private SaveFileStorage(string baseDirectory, SaveFileOptions options, bool createsFolderOnWrite)
+        private SaveFileStorage(string baseDirectory, SaveFileOptions options, bool isSlot)
         {
             BaseDirectory  = string.IsNullOrWhiteSpace(baseDirectory) ? Application.persistentDataPath : baseDirectory;
             _schemaVersion = options?.SchemaVersion ?? 0;
             _migrator      = options?.Migrator;
             _transforms    = SortedTransforms(options?.Transforms);
 
-            _createsFolderOnWrite = createsFolderOnWrite;
+            _isSlot = isSlot;
         }
 
         public string BaseDirectory { get; }
@@ -70,6 +73,8 @@ namespace ErccDev.Foundation.Core.Save
                 throw new ArgumentException("fileName cannot be null/empty.", nameof(fileName));
 
             string path = Path.Combine(BaseDirectory, fileName);
+            if (_isSlot && !IsInside(path))
+                throw new ArgumentException($"'{fileName}' is outside the slot.", nameof(fileName));
             if (_reservedName != null && IsReserved(path))
                 throw new ArgumentException($"'{fileName}' is reserved for the slot itself.", nameof(fileName));
             return path;
@@ -324,7 +329,7 @@ namespace ErccDev.Foundation.Core.Save
 
         private void Swap(string path, byte[] file)
         {
-            if (_createsFolderOnWrite) Directory.CreateDirectory(BaseDirectory);
+            if (_isSlot) Directory.CreateDirectory(BaseDirectory);
 
             string tmp = path + TmpSuffix;
             WriteToDisk(tmp, file);

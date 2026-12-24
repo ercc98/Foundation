@@ -91,6 +91,7 @@ SaveSlots.Delete("slot1");          // the whole folder
 - **The selected slot cannot be deleted**, because a pause would write it back. Call `Deselect` first.
 - **Encryption, version and serializer** do not come from the ones you gave `SaveService`. Pass them with `SaveSlots.Configure(options, serializer)` at startup.
 - **`slot.json`** holds the title, the time of the last save and the play time. It is always plain text, so a menu can list encrypted slots. Its name is reserved inside a slot.
+- **File names stay inside the slot.** With a slot selected, a name that leads out of its folder, such as `../other/run.json` or a full path, throws `ArgumentException`.
 - **Play time** counts the time with the slot selected, not the time in the background. It is written with each save.
 
 For data shared by every slot, such as purchases, open a store on the root:

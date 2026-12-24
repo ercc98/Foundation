@@ -371,6 +371,29 @@ public class SaveSlotsTests
     }
 
     [Test]
+    public void A_File_Name_Cannot_Leave_The_Selected_Slot()
+    {
+        SaveSlots.Select("b");
+        SaveService.SaveObject(new Data { score = 2 }, "run.json");
+        SaveSlots.Select("a");
+        string absolute = SlotPath("b", "run.json");
+
+        foreach (var name in new[] { "../b/run.json", "x/../../b/run.json", absolute })
+        {
+            Assert.Throws<ArgumentException>(() => SaveService.SaveObject(new Data { score = 1 }, name), name);
+            Assert.Throws<ArgumentException>(() => SaveService.SaveObjectAsync(new Data { score = 1 }, name), name);
+            Assert.Throws<ArgumentException>(() => SaveService.TryLoadObject(name, out Data _), name);
+        }
+        StringAssert.Contains("2", File.ReadAllText(absolute));
+
+        SaveService.SaveObject(new Data { score = 1 }, "x/../run.json");   // stays inside
+        Assert.IsTrue(File.Exists(SlotPath("a", "run.json")));
+
+        SaveSlots.Deselect();
+        SaveService.SaveObject(new Data(), "x/../../" + Path.GetFileName(_root) + "/run.json");   // as before slots existed
+    }
+
+    [Test]
     public void Ids_Have_A_Length_Limit()
     {
         Assert.Throws<ArgumentException>(() => SaveSlots.Select(new string('a', 65)));
