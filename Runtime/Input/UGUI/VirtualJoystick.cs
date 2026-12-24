@@ -54,12 +54,18 @@ namespace ErccDev.Foundation.Input.UGUI
         // Moving the background must not move the space the positions are measured in.
         bool CanMoveBackground => background != null && !Area.IsChildOf(background);
 
+        VirtualJoystickConfig _generated;   // the default config, ours to destroy
+
         protected virtual void Awake()
         {
-#if UNITY_EDITOR
             if (config == null)
-                Debug.LogWarning($"[{nameof(VirtualJoystick)}] Missing config ScriptableObject.", this);
-#endif
+                config = _generated = ScriptableObject.CreateInstance<VirtualJoystickConfig>();
+        }
+
+        protected virtual void OnDestroy()
+        {
+            if (_generated != null)
+                Destroy(_generated);
         }
 
         protected virtual void OnDisable() => Release();

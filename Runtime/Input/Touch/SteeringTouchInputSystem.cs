@@ -5,6 +5,7 @@ using ErccDev.Foundation.Input.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Scripting.APIUpdating;
+using DefaultInputActions = ErccDev.Foundation.Input.Shared.DefaultInputActions;
 
 namespace ErccDev.Foundation.Input.Touch
 {
@@ -114,11 +115,22 @@ namespace ErccDev.Foundation.Input.Touch
             EndPress();
         }
 
+        protected override SteeringTouchInputConfig CreateDefaultConfig()
+        {
+            var defaults = ScriptableObject.CreateInstance<SteeringTouchInputConfig>();
+            defaults.pointerPosition = DefaultInputActions.PointerPosition;
+            defaults.pointerPress    = DefaultInputActions.PointerPress;
+            return defaults;
+        }
+
         protected override void ValidateOrWarn()
         {
 #if UNITY_EDITOR
             if (config == null)
                 Debug.LogWarning($"[{nameof(SteeringTouchInputSystem)}] Missing config ScriptableObject.", this);
+            else
+                ConfigWarnings.EmptyFields(this, (nameof(config.pointerPosition), config.pointerPosition),
+                                                 (nameof(config.pointerPress),    config.pointerPress));
 #endif
         }
 

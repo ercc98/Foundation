@@ -3,6 +3,7 @@
     "rootNamespace": "ErccDev.Foundation.Cameras",
     "references": [
         "ErccDev.Foundation",
+        "ErccDev.Foundation.Haptics",
         "Unity.Cinemachine"
     ],
     "includePlatforms": [],

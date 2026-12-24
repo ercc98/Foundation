@@ -6,7 +6,9 @@
         "UnityEditor.TestRunner",
         "ErccDev.Foundation.Input",
         "ErccDev.Foundation.Input.UGUI",
-        "UnityEngine.UI"
+        "UnityEngine.UI",
+        "Unity.InputSystem",
+        "Unity.InputSystem.TestFramework"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

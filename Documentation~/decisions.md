@@ -10,6 +10,8 @@ Why the package works the way it does, and when to reconsider. Add an entry when
 
 **Exceptions:** Save, Input and Audio are their own assemblies, with no dependency on the rest, so each can become a separate package. See the [design notes](saving.md#design-notes) of Save. With Input apart, the core does not need the Input System. To move Audio to its own package, either the core depends on that package or the `audioManager` slot of `FoundationRoot` becomes a generic one, like the loader slot. Tutorial is apart too, but it does depend on the core: see the next entry.
 
+Haptics and UI are apart for the same kind of reason. Cameras needs haptics without Input, and Input may not reference another Foundation assembly, so Haptics stands alone and `Input.Haptics` bridges the two. The safe area component is needed by more than one module's prefabs.
+
 **Cost:** unused modules such as Achievements are always installed. Below the supported version, an optional module disappears without a warning.
 
 **Reconsider if:** a core module needs a new package.
@@ -44,7 +46,7 @@ Why the package works the way it does, and when to reconsider. Add an entry when
 
 ## Static facades over replaceable services
 
-**Choice:** `SaveService`, `NotificationService` and `HapticsService` are static classes over an interface.
+**Choice:** `SaveService`, `NotificationService` and `HapticsService` (in its own assembly) are static classes over an interface.
 
 **Why:** game code calls them in one line, and tests or platforms can replace the implementation with `SetDefault`.
 
@@ -80,13 +82,21 @@ Why the package works the way it does, and when to reconsider. Add an entry when
 
 **Why:** its job is a fixed startup order. Games change a step by overriding a `Boot*` method.
 
-## No prefabs or visuals
+## Plain prefabs for touch input
 
-**Choice:** the package ships base classes and a sample, not UI.
+**Choice:** the package ships neutral prefabs for touch controls that work as they are. The other modules ship base classes and no UI yet.
 
-**Why:** the look is the part that changes most between games.
+**Why:** the look is the part that changes most between games, but a joystick that has to be built by hand is not drop-in.
 
-**Cost:** each game writes its own toast view and tutorial UI.
+**Cost:** games restyle the prefabs, and each one still writes its own toast view and tutorial UI.
+
+## Input defaults are created at runtime
+
+**Choice:** a component with no settings creates them, and their actions, in memory.
+
+**Why:** there is no asset to find or load, and nothing can be stripped from a build. An assigned asset is never filled in or changed, because that could wake up input in an existing game.
+
+**Cost:** a component that was left without settings on purpose is now active.
 
 ## No breaking changes within 2.x
 

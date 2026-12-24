@@ -5,6 +5,7 @@ using ErccDev.Foundation.Input.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
+using DefaultInputActions = ErccDev.Foundation.Input.Shared.DefaultInputActions;
 
 namespace ErccDev.Foundation.Input.Pan
 {
@@ -12,14 +13,20 @@ namespace ErccDev.Foundation.Input.Pan
     /// One-finger pan and flick. The pan starts once the pointer leaves the start threshold, and its deltas
     /// are measured from that crossing point. Disabling the module ends the pan with zero velocity.
     /// </summary>
-    public class PanInputSystem : InputModule<PanInputConfig>, IPanInput
+    public class PanInputSystem : InputModule<PanInputConfig>, IPanInput, ITouchInput
     {
         public event Action PanStarted;
         public event Action<Vector2> Panned;
         public event Action<Vector2> PanEnded;
         public event Action<Vector2> Flicked;
+        public event Action StartTouch;   // the press, before any pan
+        public event Action EndTouch;     // the release, after the pan events
 
         public bool IsPanning => _isPanning;
+
+        public bool    IsTouching      => _isPressing;
+        public Vector2 PointerPosition => _position;
+        public Vector2 StartPosition   => _startPosition;
 
         public Vector2 Position   => _position;
         public Vector2 Delta      => _delta;
@@ -51,11 +58,22 @@ namespace ErccDev.Foundation.Input.Pan
             EndPress(Vector2.zero);
         }
 
+        protected override PanInputConfig CreateDefaultConfig()
+        {
+            var defaults = ScriptableObject.CreateInstance<PanInputConfig>();
+            defaults.pointerPosition = DefaultInputActions.PointerPosition;
+            defaults.pointerPress    = DefaultInputActions.PointerPress;
+            return defaults;
+        }
+
         protected override void ValidateOrWarn()
         {
 #if UNITY_EDITOR
             if (config == null)
                 Debug.LogWarning($"[{nameof(PanInputSystem)}] Missing config ScriptableObject.", this);
+            else
+                ConfigWarnings.EmptyFields(this, (nameof(config.pointerPosition), config.pointerPosition),
+                                                 (nameof(config.pointerPress),    config.pointerPress));
 #endif
         }
 
@@ -91,6 +109,8 @@ namespace ErccDev.Foundation.Input.Pan
 
             _samples.Clear();
             _samples.Add(position, time);
+
+            StartTouch?.Invoke();
         }
 
         internal void Move(Vector2 position, double time)
@@ -151,7 +171,8 @@ namespace ErccDev.Foundation.Input.Pan
         // Shared by the real release and by disabling the module mid-pan.
         void EndPress(Vector2 velocity)
         {
-            bool wasPanning = _isPanning;
+            bool wasPressing = _isPressing;
+            bool wasPanning  = _isPanning;
             bool isFlick    = velocity != Vector2.zero && velocity.magnitude >= config.flickMinSpeed * DpiScale;
 
             _isPressing = false;
@@ -159,13 +180,17 @@ namespace ErccDev.Foundation.Input.Pan
             _delta      = Vector2.zero;
             _velocity   = Vector2.zero;
 
-            if (!wasPanning) return;
+            if (wasPanning)
+            {
+                int session = _pointer.Session;
+                PanEnded?.Invoke(velocity);
 
-            int session = _pointer.Session;
-            PanEnded?.Invoke(velocity);
+                if (isFlick && session == _pointer.Session)
+                    Flicked?.Invoke(velocity);
+            }
 
-            if (isFlick && session == _pointer.Session)
-                Flicked?.Invoke(velocity);
+            if (wasPressing)
+                EndTouch?.Invoke();
         }
     }
 }

@@ -23,11 +23,12 @@ Reusable base systems for Unity 6000.2 and newer. This documentation describes v
 | [Tutorial](modules/tutorial.md) (own assembly) | Play a sequence of guided steps | `.Core.Tutorial` |
 | [Session and pause](modules/session-and-pause.md) | Start, end, restart and pause a run | `.Core.Gameplay`, `.Core.Pause` |
 | [Pooling](modules/pooling.md) | Spawn and recycle prefabs | `.Core.Factories`, `.Core.Pooling` |
-| [Haptics](modules/haptics.md) | Vibrate the device | `.Core.Haptics` |
+| [Haptics](modules/haptics.md) (own assembly) | Vibrate the device with presets | `.Core.Haptics` |
 | [Animations](modules/animations.md) | React to the end of a clip | `.Core.Animations` |
 | [Validation](modules/validation.md) | Find duplicate ids | `.Core.Validation` |
 | [Audio](modules/audio.md) | Play sounds by id and store volumes | `.Audio` |
 | [Input](modules/input.md) | Read swipe, tap, long press, pan, pinch, twist, steering, an on-screen joystick and gamepad | `.Input` |
+| [Touch quick start](modules/touch-quick-start.md) (needs Unity UI) | Add touch controls, drag objects and move the camera | `.Input`, `.UI` |
 | [Rendering](modules/rendering.md) | Make sprites face the camera | `.Rendering` |
 | [Loader](modules/loader.md) (needs Addressables) | Load scenes with progress events | `.Loader` |
 | [Splash](modules/splash.md) (needs Addressables) | Play a logo, then load a scene | `.Bootstrap` |

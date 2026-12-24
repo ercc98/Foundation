@@ -1,5 +1,20 @@
 # Migration guide
 
+## 2.4 → 2.5: Haptics has its own assembly, input works without a config
+
+The Haptics module (`ErccDev.Foundation.Core.Haptics`) moved from `ErccDev.Foundation` to the new assembly `ErccDev.Foundation.Haptics`.
+
+- **Your own asmdef references `ErccDev.Foundation` and uses `HapticsService` or `IHapticsService`**: add `ErccDev.Foundation.Haptics` to its references. Otherwise it fails with `CS0012` or `CS0246`.
+- **Your scripts are in `Assembly-CSharp`** (no asmdef): nothing to do.
+
+Scripts keep their GUIDs and the namespace is unchanged.
+
+Also check these, if your game depends on them:
+
+- An input component or a `VirtualJoystick` left without a config used to do nothing. It now creates default settings and works. If you meant it to be off, disable or remove it. An assigned config behaves as before.
+- If you subclass an input component and replace `Awake` without calling the base method, it gets no defaults.
+- If you subclass `InputModule<T>`, `VirtualJoystick` or `PanInputSystem` and already declare `CreateDefaultConfig`, `OnDestroy`, `StartTouch`, `EndTouch`, `IsTouching`, `PointerPosition` or `StartPosition`, you get the warning `CS0108` or `CS0114`: rename yours, or add `new` or `override` and call the base method.
+
 ## 2.3 → 2.4: Audio has its own assembly
 
 The Audio module (`ErccDev.Foundation.Audio`) moved from `ErccDev.Foundation` to the new assembly `ErccDev.Foundation.Audio`.

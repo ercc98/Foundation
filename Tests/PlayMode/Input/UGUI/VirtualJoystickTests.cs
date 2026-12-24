@@ -78,6 +78,21 @@ public class VirtualJoystickTests
     private static void AssertNear(Vector2 expected, Vector2 actual, float tolerance = 0.01f)
         => Assert.Less(Vector2.Distance(expected, actual), tolerance, $"Expected {expected}, got {actual}");
 
+    [UnityTest]
+    public IEnumerator Moves_With_No_Config_Assigned()
+    {
+        var area = Rect("Bare", _canvas.transform, 4000f);
+        var joystick = area.gameObject.AddComponent<VirtualJoystick>();
+        yield return null;
+        area.position = Center;
+
+        joystick.OnPointerDown(At(Center));
+        joystick.OnDrag(At(Center + Vector2.right * _radius * 2f));
+
+        Assert.IsNotNull(joystick.Config);
+        AssertNear(Vector2.right, joystick.Value);
+    }
+
     [Test]
     public void Half_Radius_Right_Reads_Half_Minus_The_Dead_Zone()
     {

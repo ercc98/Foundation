@@ -14,6 +14,18 @@
 	- Fixed the SFX voice pool cloning the manager when sfxSource sits on the manager's GameObject (the clones destroyed themselves and Play threw); such sources now get a new voice with a copy of their settings and Unity audio filters
 	- Subclass note (CS0108, CS0114): new members on AudioManagerBase: Start, OnDisable, OnApplicationPause, OnApplicationQuit (protected virtual, overrides must call base), CategoryGain, StopLoop(string, SoundCategory), PlayLoop(string|Enum, SoundCategory, float), StopLoop(SoundCategory, float), MasterVolume, MasterEnabled, SetMasterVolume, ToggleMaster, PlayControlled, PlayAt, PlayAttached, PauseCategory, ResumeCategory and IsCategoryPaused
 	- Moved the Audio tests to their own test assembly and added PlayMode tests for the above
+	- Changed packaging (migration note, see MIGRATION.md): Haptics is now its own assembly, ErccDev.Foundation.Haptics, in Runtime/Haptics, autoReferenced, always compiled and with no dependencies. The core assembly does not reference it. A consumer asmdef that references ErccDev.Foundation by name and uses HapticsService or IHapticsService must also reference it; Assembly-CSharp needs nothing. Scripts keep their GUIDs and the namespace is unchanged
+	- Added HapticPreset, IHapticPresetService, HapticsService.Play and the HapticFeedback component, with native feedback on iOS and Android
+	- Added HapticsService.Enabled, a saved user setting (on by default) that silences Play and Vibrate
+	- Changed behavior (see MIGRATION.md): an input component left without a config now creates default settings and actions and works. An assigned config is used as before
+	- Added SwipeEvents, TapEvents, PanEvents, PinchEvents and TwistEvents: each gesture as UnityEvents
+	- Added TouchTransform (drag, scale and rotate an object) and CameraPanZoom. PanInputSystem now implements ITouchInput
+	- Added ActiveInputDevice (InputDeviceKind) and ITouchButtonInput, and in Input.UGUI TouchButton, TouchGamepadInput and TouchControlsVisibility
+	- Added the VirtualJoystick, TouchButton and TouchControls prefabs and the GameObject > ErccDev > Input menu
+	- Added the assembly ErccDev.Foundation.UI with SafeAreaFitter
+	- Added the assembly ErccDev.Foundation.Input.Haptics with GestureHaptics
+	- Added the Touch Controls sample, a touch quick start page and tests for the above
+	- Subclass note (CS0108, CS0114): new members CreateDefaultConfig and OnDestroy on InputModule<T>, OnDestroy on VirtualJoystick, and StartTouch, EndTouch, IsTouching, PointerPosition and StartPosition on PanInputSystem. A subclass that replaces Awake without calling the base method gets no defaults
 ## [2.3.0] - 12 December 2026
 	- Changed packaging (migration note, see MIGRATION.md): Tutorial is now its own assembly, ErccDev.Foundation.Tutorial, autoReferenced and always compiled, in Runtime/Tutorial. The core assembly does not reference it. A consumer asmdef that references ErccDev.Foundation by name and uses any Tutorial type must also reference ErccDev.Foundation.Tutorial; Assembly-CSharp needs nothing. Scripts keep their GUIDs and the namespace is still ErccDev.Foundation.Core.Tutorial
 	- Added ITutorialEvents, implemented by TutorialRunnerBase: Started, StepStarted, StepCompleted, StepSkipped and Ended. A listener, ITutorialStepUI.Hide or condition Cleanup that throws is now logged and does not stop the tutorial

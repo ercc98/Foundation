@@ -4,6 +4,7 @@ using ErccDev.Foundation.Input.Shared;
 using ErccDev.Foundation.Input.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using DefaultInputActions = ErccDev.Foundation.Input.Shared.DefaultInputActions;
 
 namespace ErccDev.Foundation.Input.Swipe
 {
@@ -43,11 +44,22 @@ namespace ErccDev.Foundation.Input.Swipe
             EndTouch?.Invoke();
         }
 
+        protected override SwipeInputConfig CreateDefaultConfig()
+        {
+            var defaults = ScriptableObject.CreateInstance<SwipeInputConfig>();
+            defaults.pointerPosition = DefaultInputActions.PointerPosition;
+            defaults.pointerPress    = DefaultInputActions.PointerPress;
+            return defaults;
+        }
+
         protected override void ValidateOrWarn()
         {
 #if UNITY_EDITOR
             if (config == null)
                 Debug.LogWarning($"[{nameof(SwipeInputSystem)}] Missing config ScriptableObject.", this);
+            else
+                ConfigWarnings.EmptyFields(this, (nameof(config.pointerPosition), config.pointerPosition),
+                                                 (nameof(config.pointerPress),    config.pointerPress));
 #endif
         }
 
