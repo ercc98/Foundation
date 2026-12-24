@@ -128,9 +128,10 @@ namespace ErccDev.Foundation.Audio
 
         public void Play(string id, SoundCategory category)
         {
-            if (!TryResolve(id, category, "", out var entry, out var source, out var clip)) return;
+            if (!TryResolve(id, category, "", out var entry, out var source)) return;
             if (IsCategoryPaused(category) || !PassesInterval(entry)) return;
 
+            var   clip = entry.PickClip();   // after the interval: a skipped play must not use up a variation
             float gain = CategoryGain(category);
 
             if (category == SoundCategory.SFX && useSfxPool && _sfxPool.Count > 0)
@@ -156,10 +157,10 @@ namespace ErccDev.Foundation.Audio
 
         public void PlayLoop(string id, SoundCategory category)
         {
-            if (!TryResolve(id, category, "Loop ", out var entry, out var source, out var clip)) return;
+            if (!TryResolve(id, category, "Loop ", out var entry, out var source)) return;
 
             CancelFades(category);
-            StartLoop(category, source, entry, clip, 1f);
+            StartLoop(category, source, entry, entry.PickClip(), 1f);
         }
 
         public void PlayLoop(Enum id, SoundCategory category) => PlayLoop(id.ToString(), category);
@@ -236,12 +237,12 @@ namespace ErccDev.Foundation.Audio
         {
             if (fadeSeconds <= 0f || !isActiveAndEnabled) { PlayLoop(id, category); return; }
 
-            if (!TryResolve(id, category, "Loop ", out var entry, out var source, out var clip)) return;
+            if (!TryResolve(id, category, "Loop ", out var entry, out var source)) return;
 
             CancelFades(category);
             if (LoopRunning(category, source)) FadeOutOnVoice(category, source, fadeSeconds);
 
-            StartLoop(category, source, entry, clip, 0f);
+            StartLoop(category, source, entry, entry.PickClip(), 0f);
             _fadeIn[category] = StartCoroutine(FadeIn(category, source, fadeSeconds));
         }
 
@@ -286,11 +287,11 @@ namespace ErccDev.Foundation.Audio
 
         public IAudioHandle PlayControlled(string id, SoundCategory category, bool loop = false)
         {
-            if (!TryResolve(id, category, "", out var entry, out var source, out var clip)) return AudioHandle.NotPlayed();
-            if (_stoppingHandles || !isActiveAndEnabled || !PassesInterval(entry))          return AudioHandle.NotPlayed();
+            if (!TryResolve(id, category, "", out var entry, out var source)) return AudioHandle.NotPlayed();
+            if (_stoppingHandles || !isActiveAndEnabled || !PassesInterval(entry)) return AudioHandle.NotPlayed();
 
             var voice = TakeVoice(category, source);
-            voice.clip = clip;
+            voice.clip = entry.PickClip();
             voice.loop = loop;
 
             var handle = new AudioHandle(voice, category, JitteredVolume(entry), JitteredPitch(entry),
@@ -346,12 +347,11 @@ namespace ErccDev.Foundation.Audio
 
         float MasterGain => MasterEnabled ? MasterVolume : 0f;
 
-        bool TryResolve(string id, SoundCategory category, string kind, out SoundEntry entry, out AudioSource source, out AudioClip clip)
+        bool TryResolve(string id, SoundCategory category, string kind, out SoundEntry entry, out AudioSource source)
         {
             entry  = GetGroup(category)?.Get(id);
             source = GetSource(category);
-            clip   = entry?.PickClip();
-            if (clip != null && source != null) return true;
+            if (entry != null && entry.HasClip && source != null) return true;
 
             Debug.LogWarning($"[Audio] {kind}'{id}' not found in {category}.");
             return false;
@@ -399,7 +399,7 @@ namespace ErccDev.Foundation.Audio
             Transform parent = sfxSource.transform.parent ?? transform;
             for (int i = 0; i < sfxVoices; i++)
             {
-                var v = CloneSource(sfxSource, parent, $"SFXVoice_{i}");
+                var v = AudioSourceCloner.Clone(sfxSource, parent, $"SFXVoice_{i}");
                 v.loop = false;
                 _sfxPool.Add(v);
             }
@@ -409,49 +409,6 @@ namespace ErccDev.Foundation.Audio
         {
             _sfxIndex = (_sfxIndex + 1) % _sfxPool.Count;
             return _sfxPool[_sfxIndex];
-        }
-
-        // Instantiate keeps everything on the source's GameObject (filters included), but cloning a GameObject that
-        // holds the manager or other sources would duplicate them: those get a fresh source with the same settings.
-        static AudioSource CloneSource(AudioSource src, Transform parent, string name)
-        {
-            bool alone = src.GetComponent<AudioManagerBase>() == null && src.GetComponents<AudioSource>().Length == 1;
-            AudioSource v;
-            if (alone)
-            {
-                v = Instantiate(src, parent);
-            }
-            else
-            {
-                v = new GameObject().AddComponent<AudioSource>();
-                v.transform.SetParent(parent, false);
-                CopySettings(src, v);
-            }
-            v.name        = name;
-            v.playOnAwake = false;
-            return v;
-        }
-
-        static void CopySettings(AudioSource from, AudioSource to)
-        {
-            to.outputAudioMixerGroup = from.outputAudioMixerGroup;
-            to.volume                = from.volume;
-            to.pitch                 = from.pitch;
-            to.priority              = from.priority;
-            to.panStereo             = from.panStereo;
-            to.spatialBlend          = from.spatialBlend;
-            to.reverbZoneMix         = from.reverbZoneMix;
-            to.dopplerLevel          = from.dopplerLevel;
-            to.spread                = from.spread;
-            to.rolloffMode           = from.rolloffMode;
-            to.minDistance           = from.minDistance;
-            to.maxDistance           = from.maxDistance;
-            to.bypassEffects         = from.bypassEffects;
-            to.bypassListenerEffects = from.bypassListenerEffects;
-            to.bypassReverbZones     = from.bypassReverbZones;
-            to.ignoreListenerPause   = from.ignoreListenerPause;
-            to.ignoreListenerVolume  = from.ignoreListenerVolume;
-            to.mute                  = from.mute;
         }
 
         static float JitteredVolume(SoundEntry e)
@@ -497,7 +454,7 @@ namespace ErccDev.Foundation.Audio
                 while (free.Count > 0)
                     if (free.Pop() is var v && v != null) return v;
 
-            var voice = CloneSource(main, main.transform.parent ?? transform, $"{category}ControlledVoice");
+            var voice = AudioSourceCloner.Clone(main, main.transform.parent ?? transform, $"{category}ControlledVoice");
             voice.Stop();   // the clone of a source set to play on awake starts by itself
             return voice;
         }
@@ -565,7 +522,7 @@ namespace ErccDev.Foundation.Audio
         AudioSource FadeVoice(SoundCategory category, AudioSource main)
         {
             if (_fadeVoice.TryGetValue(category, out var v) && v != null) return v;
-            v = CloneSource(main, main.transform.parent ?? transform, $"{category}FadeVoice");
+            v = AudioSourceCloner.Clone(main, main.transform.parent ?? transform, $"{category}FadeVoice");
             _fadeVoice[category] = v;
             return v;
         }

@@ -183,6 +183,24 @@ public class AudioControlTests : AudioFixtureBase
         Assert.IsTrue(_mgr.PlayControlled("click", SoundCategory.UI).IsEnded);
     }
 
+    [Test]
+    public void A_Skipped_Sound_Does_Not_Use_Up_A_Variation()
+    {
+        var entry = _mgr.uiGroup.Get("click");
+        entry.variations  = new[] { MakeClip("click_b") };
+        entry.minInterval = 10f;
+
+        var first = entry.PickClip();
+        PlayUi();                                                             // the other clip
+        Assert.IsTrue(_mgr.PlayControlled("click", SoundCategory.UI).IsEnded);   // inside minInterval
+        Assert.AreSame(first, entry.PickClip());
+
+        entry.minInterval = 0f;
+        _mgr.PauseCategory(SoundCategory.UI);
+        _mgr.Play("click", SoundCategory.UI);                                 // ignored while paused
+        Assert.AreNotSame(first, entry.PickClip());
+    }
+
     [UnityTest]
     public IEnumerator Sounds_Overlap_And_Free_Sources_Are_Reused()
     {

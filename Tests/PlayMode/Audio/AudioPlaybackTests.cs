@@ -71,6 +71,36 @@ public class AudioPlaybackTests : AudioFixtureBase
     }
 
     [Test]
+    public void Variations_With_Empty_Or_Duplicated_Slots_Do_Not_Repeat_A_Clip()
+    {
+        var entry = _sfxGrp.entries[0];
+        entry.variations = new[] { null, MakeClip("hit_b"), entry.clip };
+
+        var last = entry.PickClip();
+        for (int i = 0; i < 100; i++)
+        {
+            var next = entry.PickClip();
+            Assert.IsTrue(next != null);
+            Assert.AreNotSame(last, next, $"Pick {i} repeated the previous clip.");
+            last = next;
+        }
+    }
+
+    [Test]
+    public void A_Play_Skipped_By_MinInterval_Does_Not_Use_Up_A_Variation()
+    {
+        var entry = _sfxGrp.entries[0];
+        entry.variations  = new[] { MakeClip("hit_b") };
+        entry.minInterval = 10f;
+
+        var first = entry.PickClip();
+        _mgr.Play("hit", SoundCategory.SFX);   // the other clip
+        _mgr.Play("hit", SoundCategory.SFX);   // skipped
+
+        Assert.AreSame(first, entry.PickClip(), "The skipped play must not count as the last clip heard.");
+    }
+
+    [Test]
     public void Variations_Fall_Back_To_A_Real_Clip_When_A_Slot_Is_Empty()
     {
         var entry = _sfxGrp.entries[0];
@@ -156,5 +186,63 @@ public class AudioSourcesOnManagerTests : AudioFixtureBase
 
         _mgr.Play("hit", SoundCategory.SFX);
         Assert.AreEqual(0.75f, voice.volume, 1e-4);
+    }
+}
+
+/// <summary>Sources that share a child GameObject: voices keep its position, filters and curves.</summary>
+public class AudioSharedSourceTests : AudioFixtureBase
+{
+    protected override void Configure()
+    {
+        var go = _sfxSrc.gameObject;
+        go.AddComponent<AudioSource>();
+        go.transform.localPosition = new Vector3(5f, 1f, 0f);
+
+        go.AddComponent<AudioLowPassFilter>().cutoffFrequency = 800f;
+        var echo = go.AddComponent<AudioEchoFilter>();
+        echo.delay   = 250f;
+        echo.enabled = false;
+
+        _sfxSrc.spatialBlend = 1f;
+        _sfxSrc.maxDistance  = 40f;
+        _sfxSrc.rolloffMode  = AudioRolloffMode.Custom;
+        _sfxSrc.SetCustomCurve(AudioSourceCurveType.CustomRolloff, AnimationCurve.Linear(0f, 1f, 1f, 0.25f));
+    }
+
+    private AudioSource PoolVoice()
+    {
+        foreach (var v in _root.GetComponentsInChildren<AudioSource>()) if (v.name == "SFXVoice_1") return v;
+        return null;
+    }
+
+    [Test]
+    public void Voice_Stays_Where_The_Source_Is_And_Follows_It()
+    {
+        var voice = PoolVoice();
+        Assert.Less(Vector3.Distance(_sfxSrc.transform.position, voice.transform.position), 1e-3f);
+
+        _sfxSrc.transform.position = new Vector3(-3f, 0f, 2f);
+        Assert.Less(Vector3.Distance(_sfxSrc.transform.position, voice.transform.position), 1e-3f);
+    }
+
+    [Test]
+    public void Voice_Keeps_The_Filters_And_Whether_They_Are_On()
+    {
+        var voice = PoolVoice();
+        Assert.IsTrue(voice.TryGetComponent<AudioLowPassFilter>(out var lowPass));
+        Assert.AreEqual(800f, lowPass.cutoffFrequency, 1f);
+
+        Assert.IsTrue(voice.TryGetComponent<AudioEchoFilter>(out var echo));
+        Assert.AreEqual(250f, echo.delay, 1f);
+        Assert.IsFalse(echo.enabled);
+    }
+
+    [Test]
+    public void Voice_Keeps_The_Custom_Rolloff()
+    {
+        var voice = PoolVoice();
+        Assert.AreEqual(AudioRolloffMode.Custom, voice.rolloffMode);
+        Assert.AreEqual(0.25f, voice.GetCustomCurve(AudioSourceCurveType.CustomRolloff).Evaluate(1f), 0.01f);
+        Assert.AreEqual(1f, voice.spatialBlend, 1e-4);
     }
 }

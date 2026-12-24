@@ -10,7 +10,7 @@
 	- Fixed Play in a category whose loop is running changing the loop's volume and pitch, and PlayLoop keeping the pitch a one-shot left on the source
 	- Fixed volumes and mute doing nothing without an Audio Mixer: they now scale the sources. Saved volumes below 1 become audible in projects that had no mixer
 	- Fixed an empty Audio Mixer field throwing in the Editor, and saved volumes not reaching the mixer at startup (SetFloat is ignored during Awake; they are applied again in Start)
-	- Fixed the SFX voice pool cloning the manager when sfxSource sits on the manager's GameObject (the clones destroyed themselves and Play threw); such sources now get a fresh copy of their settings
+	- Fixed the SFX voice pool cloning the manager when sfxSource sits on the manager's GameObject (the clones destroyed themselves and Play threw); such sources now get a new voice with a copy of their settings and Unity audio filters
 	- Subclass note (CS0108, CS0114): new members on AudioManagerBase: Start, OnDisable, OnApplicationPause, OnApplicationQuit (protected virtual, overrides must call base), CategoryGain, StopLoop(string, SoundCategory), PlayLoop(string|Enum, SoundCategory, float), StopLoop(SoundCategory, float), MasterVolume, MasterEnabled, SetMasterVolume, ToggleMaster, PlayControlled, PauseCategory, ResumeCategory and IsCategoryPaused
 	- Moved the Audio tests to their own test assembly and added PlayMode tests for the above
 ## [2.3.0] - 12 December 2026
