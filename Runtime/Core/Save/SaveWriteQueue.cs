@@ -134,10 +134,14 @@ namespace ErccDev.Foundation.Core.Save
             _failures.Enqueue((fileName, error));
         }
 
-        /// <summary>Raises SaveService.WriteFailed for the errors since the last call. Main thread.</summary>
+        /// <summary>
+        /// Raises SaveService.WriteFailed for the errors so far. Main thread. The ones a handler causes, for example by
+        /// saving again on a full disk, wait for the next call.
+        /// </summary>
         public static void RaiseFailures()
         {
-            while (_failures.TryDequeue(out var failure)) SaveService.RaiseWriteFailed(failure.fileName, failure.error);
+            for (int left = _failures.Count; left > 0 && _failures.TryDequeue(out var failure); left--)
+                SaveService.RaiseWriteFailed(failure.fileName, failure.error);
         }
 
         // ---------- Jobs ----------
@@ -174,13 +178,15 @@ namespace ErccDev.Foundation.Core.Save
             }
         }
 
-        /// <summary>Writes a claimed job and releases its path.</summary>
+        /// <summary>Writes a claimed job and releases its path. The log comes last, because its listeners are game code and may save or load.</summary>
         private static void Run(Job job)
         {
             Exception error = null;
             try                 { job.Storage.WriteText(job.Path, job.Text); }
-            catch (Exception e) { error = e; Report(job.FileName, e); }
+            catch (Exception e) { error = e; _failures.Enqueue((job.FileName, e)); }
             finally             { Release(job.Path, job, error); }
+
+            if (error != null) Debug.LogException(error);
         }
 
         /// <summary>Waits until nobody uses the path and takes it, with its waiting job (null when there is none).</summary>

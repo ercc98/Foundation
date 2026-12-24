@@ -4,7 +4,7 @@ namespace ErccDev.Foundation.Core.Save
 {
     /// <summary>
     /// Flushes SaveStore on pause, on quit and every SaveStore.AutoFlushInterval, and finishes the background writes on pause
-    /// and quit. It also keeps the play time and metadata of the selected slot. SaveStore, SaveSlots and the first background write create it; do not add it yourself.
+    /// and quit. It also keeps the play time and metadata of the selected slot. It is created at startup; do not add it yourself.
     /// Its execution order is late so that values set in the pause and quit messages of other components are more likely included;
     /// values set in OnDisable or OnDestroy while quitting are not, so call SaveStore.Flush there.
     /// </summary>
@@ -19,6 +19,10 @@ namespace ErccDev.Foundation.Core.Save
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => _instance = null;
+
+        /// <summary>Before any pause: a component created inside a pause or quit message might not receive that message.</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void CreateAtStartup() => Ensure();
 
         /// <summary>False outside Play Mode, where nothing would tell it to flush.</summary>
         internal static bool Ensure()

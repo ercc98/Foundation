@@ -82,6 +82,15 @@ public class SaveWriteQueueTests
 
     private static void Finish(Task task) => Assert.AreEqual(0, Task.WaitAny(new[] { task }, Limit), "The task did not end in time.");
 
+    /// <summary>Also waits for the worker to end: it logs an error after the task has it.</summary>
+    private static void FinishFailed(Task task)
+    {
+        Finish(task);
+        var working = typeof(SaveWriteQueue).GetField("_working", BindingFlags.Static | BindingFlags.NonPublic);
+        Assert.IsTrue(SpinWait.SpinUntil(() => !(bool)working.GetValue(null), Limit), "The worker did not end in time.");
+        Assert.IsTrue(task.IsFaulted);
+    }
+
     /// <summary>Starts a write and returns once the worker is stopped inside it.</summary>
     private Task HoldWorker(string fileName, string text)
     {
@@ -296,13 +305,70 @@ public class SaveWriteQueueTests
 
         LogAssert.Expect(LogType.Exception, new Regex("cannot encode"));
         var task = _storage.WriteAsync(File1, "bad");
-        Finish(task);
+        FinishFailed(task);
 
         Assert.IsInstanceOf<InvalidDataException>(task.Exception.InnerException);
         Assert.AreEqual("good", OnDisk(File1));
 
         Finish(_storage.WriteAsync(File1, "next"));
         Assert.AreEqual("next", OnDisk(File1), "The queue goes on after an error.");
+    }
+
+    [Test]
+    public void A_Disk_Error_In_The_Background_Keeps_The_Previous_File_And_Its_Backup()
+    {
+        _storage.Write(File1, "older");
+        _storage.Write(File1, "good");
+        Directory.CreateDirectory(PathOf(File1 + ".tmp"));   // the temporary file cannot be created
+
+        LogAssert.Expect(LogType.Exception, new Regex("Exception"));
+        var task = _storage.WriteAsync(File1, "new");
+        FinishFailed(task);
+
+        Assert.AreEqual("good", OnDisk(File1));
+        Assert.AreEqual("older", OnDisk(File1 + ".bak"));
+    }
+
+    [Test]
+    public void A_Write_Cut_In_The_Middle_Leaves_The_Previous_File()
+    {
+        _storage.Write(File1, "good");
+        File.WriteAllText(PathOf(File1 + ".tmp"), "ha");   // what a killed app leaves
+
+        Assert.AreEqual("good", Read(File1));
+        Finish(_storage.WriteAsync(File1, "next"));
+        Assert.AreEqual("next", OnDisk(File1));
+        Assert.IsFalse(File.Exists(PathOf(File1 + ".tmp")));
+    }
+
+    [Test]
+    public void A_Log_Listener_Can_Use_The_File_That_Failed()
+    {
+        bool free = false;
+        void OnLog(string message, string stack, LogType type)   // a crash logger that saves; probed from another thread so it cannot hang
+        {
+            if (type == LogType.Exception) free = Task.Run(() => SaveWriteQueue.Settle(PathOf(File1))).Wait(1000);
+        }
+
+        LogAssert.Expect(LogType.Exception, new Regex("cannot encode"));
+        HoldWorker(Held, "x");
+        _storage.WriteAsync(File1, "bad");
+        Application.logMessageReceivedThreaded += OnLog;
+        try     { SaveWriteQueue.Settle(PathOf(File1)); }
+        finally { Application.logMessageReceivedThreaded -= OnLog; }
+
+        Assert.IsTrue(free, "The file was still claimed while the error was logged.");
+    }
+
+    [Test]
+    public void The_Flusher_Exists_Before_The_First_Save()
+    {
+        // Created inside a pause message, it might not receive that message.
+        var create = typeof(SaveStoreFlusher).GetMethod("CreateAtStartup", BindingFlags.Static | BindingFlags.NonPublic);
+        Assert.AreEqual(RuntimeInitializeLoadType.BeforeSceneLoad, create.GetCustomAttribute<RuntimeInitializeOnLoadMethodAttribute>().loadType);
+
+        create.Invoke(null, null);
+        Assert.IsNotNull(UnityEngine.Object.FindAnyObjectByType<SaveStoreFlusher>());
     }
 
     [Test]

@@ -152,6 +152,36 @@ public class SaveVersioningTests
         Assert.AreEqual("{\"score\":1}", json);
     }
 
+    // Written by the code of 2.3.0, before the write queue: {"entries":[{"key":"coins","value":"{\"value\":42}"}]}, schema 3, gzip and AES (key 0..31).
+    private const string SealedBy230 =
+        "RURTVgEDAwAAAMKsbrhwiuU4Qf1Kv/TvJx5lDhwFnqjC8Z7jEGYTTOHz+YebR+kzkrFBwjdFXJ/2Hp2wo2l7FAKJFRDJlaNkP1lKmPZoHtvcRRUI7+tGbccb7pl0sXrnqsAxB8xQGsjpiRmnSS18ocEu5BsO/kKs975KRhh4eBH1jq0Kl/xotBTK";
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public void Files_Written_By_2_3_0_Load_And_Can_Be_Saved_Again(bool encrypted)
+    {
+        var options = new SaveFileOptions();
+        if (encrypted)
+        {
+            var key = new byte[32];
+            for (int i = 0; i < key.Length; i++) key[i] = (byte)i;
+            options = new SaveFileOptions { SchemaVersion = 3, Transforms = { new GzipSaveTransform(), new AesHmacSaveTransform(key) } };
+        }
+        var storage = new SaveFileStorage(_dir, options);
+        File.WriteAllBytes(storage.PathOf("old.json"), encrypted
+            ? Convert.FromBase64String(SealedBy230)
+            : Encoding.UTF8.GetBytes("{\"entries\":[{\"key\":\"coins\",\"value\":\"{\\\"value\\\":42}\"}]}"));
+
+        var store = new FileSaveStore(storage, "old.json");
+        Assert.AreEqual(42, store.Get("coins", 0));
+
+        store.Set("coins", 43);
+        store.FlushAsync();
+        store.Flush();
+        Assert.AreEqual(43, new FileSaveStore(storage, "old.json").Get("coins", 0));
+        LogAssert.NoUnexpectedReceived();
+    }
+
     [Test]
     public void The_Service_Uses_The_Options_For_Objects_And_ScriptableObjects()
     {

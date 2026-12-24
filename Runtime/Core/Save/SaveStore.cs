@@ -65,13 +65,13 @@ namespace ErccDev.Foundation.Core.Save
             return store;
         }
 
-        /// <summary>Writes every dirty store. A store that fails is logged and stays dirty; the others are still written.</summary>
+        /// <summary>Writes every dirty store. A store that fails is logged, raises SaveService.WriteFailed and stays dirty; the others are still written.</summary>
         public static void FlushAll()
         {
             foreach (var store in _stores.Values)
             {
                 try { store.Flush(); }
-                catch (Exception e) { Debug.LogException(e); }
+                catch (Exception e) { SaveWriteQueue.Report(store.FileName, e); }
             }
         }
 
@@ -96,7 +96,7 @@ namespace ErccDev.Foundation.Core.Save
             foreach (var store in _stores.Values)
             {
                 try { store.FlushAsync(); }
-                catch (Exception e) { Debug.LogException(e); }
+                catch (Exception e) { SaveWriteQueue.Report(store.FileName, e); }
             }
         }
 

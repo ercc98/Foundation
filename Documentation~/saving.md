@@ -86,7 +86,7 @@ SaveSlots.Delete("slot1");          // the whole folder
 - **Choose the slot in a menu scene**, before the scene with your data. Managers such as `GameDataServiceBase` load once, in `Awake`. One that already loaded keeps the old values and saves them into the new slot on pause.
 - **Reset your ScriptableObjects for a new game.** Loading changes nothing when the slot has no file yet, so the assets keep the values of the previous slot.
 - **Do not keep an `ISaveStore` reference** across `Select` or `Deselect`: it still writes to the old place.
-- **A write error while changing slots** is logged, and the unsaved values of that `SaveStore` are lost, as with `SaveStore.Configure`. To handle it, call `SaveStore.Flush()` first: it throws.
+- **A write error while changing slots** is logged and raises `SaveService.WriteFailed`, and the unsaved values of that `SaveStore` are lost, as with `SaveStore.Configure`. To handle it, call `SaveStore.Flush()` first: it throws.
 - **Ids** have 1 to 64 letters (a to z), digits, `-` or `_`. Two ids that differ only in case are refused, because Windows and macOS would share the folder.
 - **The selected slot cannot be deleted**, because a pause would write it back. Call `Deselect` first.
 - **Encryption, version and serializer** do not come from the ones you gave `SaveService`. Pass them with `SaveSlots.Configure(options, serializer)` at startup.
@@ -123,7 +123,7 @@ if (SaveService.TryLoadObject<RunStats>("run-stats.json", out var old))   // no 
 - **The newest data wins.** Two pending saves of one file become one, with the newest text. A synchronous save, a load, `Exists` or `Delete` of that file first deals with what is pending, so you can mix them.
 - **Pause and quit stay synchronous.** They finish everything before they return. While paused and while quitting, async calls write at once.
 - **Never call `.Wait()` or `.Result`.** Use `await`, which continues on the main thread, or ignore the task.
-- **Errors:** the task fails, the error is logged once and `SaveService.WriteFailed` is raised on the main thread. The previous file stays. A `SaveStore` is dirty again, so the next flush retries. A wrong file name, or data that cannot be serialized, throws at once.
+- **Errors:** the task fails, the error is logged once and `SaveService.WriteFailed` is raised on the main thread. The automatic flushes of `SaveStore` raise it too, also on pause and quit. The previous file stays. A `SaveStore` is dirty again, so the next flush retries. A wrong file name, or data that cannot be serialized, throws at once.
 - **Automatic flushes:** `SaveStore.AutoFlushInBackground = true` makes those of `AutoFlushInterval` use the worker.
 - **Your own `ISaveTransform` must be thread-safe** and must not use the Unity API. The built-in ones are ready.
 - **Very large data still costs time on the main thread**, to become text. Split it into several files.
@@ -299,7 +299,7 @@ For save slots use [`SaveSlots`](#save-slots) instead of swapping the service yo
 - **Unreadable files:** the `.bak` is loaded and restored automatically, and the bad file is kept as `.corrupt`. If the backup cannot be read either, ScriptableObjects keep their current data, `TryLoadObject` returns false and a `SaveStore` opens empty.
 - **Locked files:** if another program blocks the file, the `.bak` is loaded but the file is not replaced.
 - **Empty files:** they count as unreadable, except in `TryLoadObject` with a class and the default serializer: there an empty file is what `SaveObject` writes for `null`.
-- **Write errors:** a full disk or missing permission throws. Catch it where you save. The automatic flushes of `SaveStore` log the error and try again later.
+- **Write errors:** a full disk or missing permission throws. Catch it where you save. The automatic flushes of `SaveStore` log the error, raise `WriteFailed` and try again later.
 - **Performance:** the plain calls are synchronous. During play use the [async ones](#saving-in-the-background), and do not save every frame.
 - **Files from before 1.5.0:** they have no keys and load by list order, so keep the order of the list.
 

@@ -29,8 +29,8 @@ namespace ErccDev.Foundation.Core.Save
         public static event Action<string> FileCorrupt;
 
         /// <summary>
-        /// A background write failed; the previous file is intact. Raised on the main thread, also when nobody looks at the task.
-        /// Synchronous calls throw instead. Arguments: file name and error.
+        /// A background write failed, or a flush of SaveStore on pause, quit, FlushAll or the interval. The previous file is intact.
+        /// Raised on the main thread, one frame later at most. Other synchronous calls throw instead. Arguments: file name and error.
         /// </summary>
         public static event Action<string, Exception> WriteFailed;
 

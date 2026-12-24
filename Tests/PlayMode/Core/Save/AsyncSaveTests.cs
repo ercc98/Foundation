@@ -87,6 +87,20 @@ public class AsyncSaveTests
 
     private static void Finish(Task task) => Assert.AreEqual(0, Task.WaitAny(new[] { task }, Limit), "The task did not end in time.");
 
+    private static void FinishFailed(Task task)
+    {
+        Finish(task);
+        WaitForTheWorker();
+        Assert.IsTrue(task.IsFaulted);
+    }
+
+    /// <summary>The worker logs an error after the task has it.</summary>
+    private static void WaitForTheWorker()
+    {
+        var working = typeof(SaveWriteQueue).GetField("_working", BindingFlags.Static | BindingFlags.NonPublic);
+        Assert.IsTrue(SpinWait.SpinUntil(() => !(bool)working.GetValue(null), Limit), "The worker did not end in time.");
+    }
+
     private static SaveStoreFlusher Flusher() => UnityEngine.Object.FindAnyObjectByType<SaveStoreFlusher>();
 
     private int LoadedScore() => _service.TryLoadObject(File1, out Data data) ? data.score : -1;
@@ -197,7 +211,7 @@ public class AsyncSaveTests
 
         LogAssert.Expect(LogType.Exception, new Regex("disk full"));
         var task = SaveService.SaveObjectAsync(new Data(), File1);
-        Finish(task);
+        FinishFailed(task);
         Assert.AreEqual(0, calls, "Never from the worker.");
         yield return null;
         yield return null;
@@ -233,8 +247,50 @@ public class AsyncSaveTests
         LogAssert.Expect(LogType.Exception, new Regex("disk full"));
         SaveService.SaveObjectAsync(new Data(), File1);
         Flusher().SendMessage("OnApplicationPause", true);
+        WaitForTheWorker();
 
         Assert.AreEqual(File1, file);
+    }
+
+    [Test]
+    public void A_Handler_That_Retries_While_Paused_Does_Not_Loop()
+    {
+        int calls = 0;
+        SaveService.WriteFailed += (name, _) => { if (++calls < 20) SaveService.SaveObjectAsync(new Data(), name); };
+        _spy.Fails = true;
+
+        LogAssert.ignoreFailingMessages = true;
+        try
+        {
+            SaveService.SaveObjectAsync(new Data(), File1);
+            Flusher().SendMessage("OnApplicationPause", true);
+            Assert.AreEqual(1, calls, "The retry is reported on the next frame.");
+            Flusher().SendMessage("Update");
+            Assert.AreEqual(2, calls);
+        }
+        finally
+        {
+            WaitForTheWorker();
+            LogAssert.ignoreFailingMessages = false;
+        }
+    }
+
+    [Test]
+    public void A_Failed_Flush_On_Pause_Raises_WriteFailed_And_Stays_Dirty()
+    {
+        SaveStore.Configure(_storage);
+        SaveStore.Set("coins", 1);
+        string file = null;
+        SaveService.WriteFailed += (name, _) => file = name;
+        _spy.Fails = true;
+
+        LogAssert.Expect(LogType.Exception, new Regex("disk full"));
+        Flusher().SendMessage("OnApplicationPause", true);
+
+        Assert.AreEqual(SaveStore.DefaultFileName, file);
+        Assert.IsTrue(SaveStore.Default.IsDirty);
+        _spy.Fails = false;
+        SaveStore.Flush();
     }
 
     [Test]
@@ -323,7 +379,7 @@ public class AsyncSaveTests
         _spy.Fails = true;
 
         LogAssert.Expect(LogType.Exception, new Regex("disk full"));
-        Finish(store.FlushAsync());
+        FinishFailed(store.FlushAsync());
         Assert.IsTrue(store.IsDirty);
 
         _spy.Fails = false;
@@ -342,6 +398,7 @@ public class AsyncSaveTests
         LogAssert.Expect(LogType.Exception, new Regex("disk full"));
         store.FlushAsync();
         Assert.Throws<IOException>(() => store.Flush());
+        WaitForTheWorker();
 
         Assert.IsTrue(store.IsDirty);
     }

@@ -13,18 +13,12 @@ namespace ErccDev.Foundation.Core.Save
     {
         private const string DefaultFolder = "slots";
         private const int    MaxIdLength   = 64;
-        private const float  MaxFrame      = 1f;   // seconds of play time one frame can add, so time in the background does not count
 
         private static SaveFileOptions _options;
         private static ISaveSerializer _serializer;
         private static string          _folder = DefaultFolder;
 
-        // The selected slot
-        private static SaveFileStorage _files;
-        private static SaveFileStorage _metaFile;
-        private static SaveSlotMeta    _meta;
-        private static int             _seenWrites;
-        private static bool            _titleChanged;
+        private static SaveSlotSession _current;   // null when no slot is selected
 
         // What Deselect restores
         private static ISaveService _previousService;
@@ -38,10 +32,9 @@ namespace ErccDev.Foundation.Core.Save
             _folder          = DefaultFolder;
             _previousService = null;
             _previousStore   = default;
-            Current          = null;
+            _current         = null;
             Changed          = null;
             RootOverride     = null;
-            Close();
         }
 
         /// <summary>
@@ -50,7 +43,7 @@ namespace ErccDev.Foundation.Core.Save
         /// </summary>
         public static void Configure(SaveFileOptions options = null, ISaveSerializer serializer = null, string folder = DefaultFolder)
         {
-            if (Current != null) throw new InvalidOperationException("[SaveSlots] Deselect the slot before Configure.");
+            if (_current != null) throw new InvalidOperationException("[SaveSlots] Deselect the slot before Configure.");
             if (!IsValidName(folder)) throw new ArgumentException($"'{folder}' is not a valid folder name.", nameof(folder));
 
             _options    = options;
@@ -59,13 +52,13 @@ namespace ErccDev.Foundation.Core.Save
         }
 
         /// <summary>Id of the selected slot, or null.</summary>
-        public static string Current { get; private set; }
+        public static string Current => _current?.Id;
 
         /// <summary>Raised after Select and Deselect with the new id, or null.</summary>
         public static event Action<string> Changed;
 
         /// <summary>Time played in the selected slot, saved with each save. Time in the background does not count.</summary>
-        public static TimeSpan PlayTime => TimeSpan.FromSeconds(_meta?.playSeconds ?? 0);
+        public static TimeSpan PlayTime => _current?.PlayTime ?? TimeSpan.Zero;
 
         // ---------- Select ----------
 
@@ -80,27 +73,23 @@ namespace ErccDev.Foundation.Core.Save
             string folder = FolderOf(id);
             if (id == Current)
             {
-                SetTitle(title);
+                _current.SetTitle(title);
                 return;
             }
 
-            var files = new SaveFileStorage(folder, _options, SaveSlotMeta.FileName);   // before any change: bad options throw here
+            var slot = new SaveSlotSession(id, folder, _options);   // before any change: bad options throw here
             WritePending();
-            if (Current == null)
+            if (_current == null)
             {
                 _previousService = SaveService.Configured;
                 _previousStore   = SaveStore.Configuration;
             }
 
-            SaveService.Configured = new JsonFileSaveService(files, _serializer);
-            SaveStore.Configure(files, _serializer, _previousStore.defaultFileName);
+            SaveService.Configured = new JsonFileSaveService(slot.Files, _serializer);
+            SaveStore.Configure(slot.Files, _serializer, _previousStore.defaultFileName);
 
-            Current     = id;
-            _files      = files;
-            _seenWrites = files.WriteCount;
-            _metaFile   = new SaveFileStorage(folder, null, null);
-            _meta       = SaveSlotMeta.Read(folder);
-            SetTitle(title);
+            _current = slot;
+            _current.SetTitle(title);
 
             SaveStoreFlusher.Ensure();
             Changed?.Invoke(id);
@@ -109,14 +98,13 @@ namespace ErccDev.Foundation.Core.Save
         /// <summary>Writes what is pending and goes back to the service and store used before the first Select.</summary>
         public static void Deselect()
         {
-            if (Current == null) return;
+            if (_current == null) return;
 
             WritePending();
             SaveService.Configured = _previousService;
             SaveStore.Configure(_previousStore.storage, _previousStore.serializer, _previousStore.defaultFileName);
 
-            Current = null;
-            Close();
+            _current = null;
             Changed?.Invoke(null);
         }
 
@@ -168,47 +156,13 @@ namespace ErccDev.Foundation.Core.Save
             Directory.Delete(trash, true);
         });
 
-        // ---------- Metadata ----------
+        // ---------- Flusher ----------
 
-        /// <summary>Called by the flusher every frame: counts play time and writes slot.json after a save.</summary>
-        internal static void Tick(float deltaTime)
-        {
-            if (Current == null) return;
+        /// <summary>Every frame.</summary>
+        internal static void Tick(float deltaTime) => _current?.Tick(deltaTime);
 
-            _meta.playSeconds += Mathf.Min(deltaTime, MaxFrame);
-            if (!TakeMetaChange()) return;
-
-            try { _metaFile.WriteAsync(SaveSlotMeta.FileName, JsonUtility.ToJson(_meta)); }
-            catch (Exception e) { Debug.LogException(e); }
-        }
-
-        /// <summary>Writes slot.json now, only if there was a save since the last time. An error is logged: the data itself is safe.</summary>
-        internal static void WriteMeta()
-        {
-            if (Current == null || !TakeMetaChange()) return;
-
-            try { _metaFile.Write(SaveSlotMeta.FileName, JsonUtility.ToJson(_meta)); }
-            catch (Exception e) { Debug.LogException(e); }
-        }
-
-        private static bool TakeMetaChange()
-        {
-            int  writes = _files.WriteCount;
-            bool saved  = writes != _seenWrites;
-            if (!saved && !_titleChanged) return false;
-
-            if (saved) _meta.savedAtTicks = DateTime.UtcNow.Ticks;
-            _seenWrites   = writes;
-            _titleChanged = false;
-            return true;
-        }
-
-        private static void SetTitle(string title)
-        {
-            if (title == null || title == _meta.title) return;
-            _meta.title   = title;
-            _titleChanged = HasFiles(FolderOf(Current));   // a slot without data stays off the disk
-        }
+        /// <summary>On pause and quit, after everything else is on disk.</summary>
+        internal static void WriteMeta() => _current?.WriteMeta();
 
         // ---------- Helpers ----------
 
@@ -224,17 +178,9 @@ namespace ErccDev.Foundation.Core.Save
             WriteMeta();
         }
 
-        private static void Close()
-        {
-            _files        = null;
-            _metaFile     = null;
-            _meta         = null;
-            _titleChanged = false;
-        }
-
         private static string[] Folders() => Directory.Exists(Root) ? Directory.GetDirectories(Root) : Array.Empty<string>();
 
-        private static bool HasFiles(string folder) => Directory.Exists(folder) && Directory.GetFileSystemEntries(folder).Length > 0;
+        internal static bool HasFiles(string folder) => Directory.Exists(folder) && Directory.GetFileSystemEntries(folder).Length > 0;
 
         private static string FolderOf(string id)
         {
