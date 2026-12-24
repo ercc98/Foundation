@@ -83,11 +83,11 @@ namespace ErccDev.Foundation.Audio
             _instance = this;
             DontDestroyOnLoad(gameObject);
 
-            ambientGroup?.Init();
-            musicGroup?.Init();
-            sfxGroup?.Init();
-            uiGroup?.Init();
-            voiceGroup?.Init();
+            ambientGroup?.Rebuild();
+            musicGroup?.Rebuild();
+            sfxGroup?.Rebuild();
+            uiGroup?.Rebuild();
+            voiceGroup?.Rebuild();
 
             if (useSfxPool && sfxSource != null && _sfxPool.Count == 0)
                 BuildSfxPool();
@@ -180,7 +180,7 @@ namespace ErccDev.Foundation.Audio
             var src   = GetSource(category);
             var entry = GetGroup(category)?.Get(id);
             if (src == null || entry == null) return;
-            if (!_loopEntry.TryGetValue(category, out var current) || current != entry) return;
+            if (!_loopEntry.TryGetValue(category, out var current) || current.id != entry.id) return;   // by id: an edit in the inspector replaces the entries
 
             CancelFades(category);
             src.Stop();
