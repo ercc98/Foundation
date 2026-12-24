@@ -30,7 +30,7 @@ Distributed via UPM git URL: `https://github.com/ercc98/Foundation.git`.
     file there never changes it. Its tests live in `Tests/EditMode/Save` with their own asmdef.
   - `Audio/` is its own assembly, `ErccDev.Foundation.Audio`, always compiled and referenced by core (only `FoundationRoot` uses it). It may use only
     `System.*` and `UnityEngine.*`, never another Foundation type (`AudioAssemblyTests` checks it), so it can become its own package. Its tests have their own asmdef.
-    `DefaultAudioManager` is the ready concrete manager; `AudioManagerBase` never creates sources. `Editor/Audio/`
+    `DefaultAudioManager` is the ready concrete manager and creates the category sources left empty; `AudioManagerBase` never does. `Editor/Audio/`
     (`ErccDev.Foundation.Audio.Editor`, references only Audio) holds its inspector, id picker and menus.
   - `Input/` is its own assembly, `ErccDev.Foundation.Input`, always compiled and self-contained so it can become its own package: it
     references only the Input System, never another Foundation assembly, and core must not reference it or the Input System
