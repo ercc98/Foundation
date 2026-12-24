@@ -5,9 +5,12 @@ namespace ErccDev.Foundation.Audio
     /// <summary>
     /// Default store: PlayerPrefs with the keys <c>audio_{category}_vol</c> (float) and <c>audio_{category}</c> (int 0/1),
     /// unchanged since before the store existed, so saved preferences keep loading.
+    /// Volumes are written to disk on <see cref="Flush"/> (app pause or quit), toggles right away.
     /// </summary>
-    public sealed class PlayerPrefsAudioSettingsStore : IAudioSettingsStore
+    public sealed class PlayerPrefsAudioSettingsStore : IFlushableAudioSettingsStore
     {
+        public void Flush() => PlayerPrefs.Save();
+
         public float GetVolume(SoundCategory category) => PlayerPrefs.GetFloat($"audio_{category}_vol", 1f);
 
         public void SetVolume(SoundCategory category, float volume01)
