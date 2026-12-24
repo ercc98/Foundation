@@ -155,6 +155,49 @@ public class TutorialOverlayTests
     }
 
     [Test]
+    public void A_Target_Off_Screen_Never_Blocks()
+    {
+        Build();
+        _overlay.missingTargetWarningDelay = 0f;
+        Target("a", -500f, 150f);
+        LogAssert.Expect(LogType.Warning, new Regex("'a'"));
+        Run(_scene.Step("a"));
+
+        Assert.IsFalse(Blocks(Vector2.one));
+        Assert.IsFalse(_frame.gameObject.activeSelf);
+    }
+
+    [Test]
+    public void Ending_The_Runner_Mid_Step_Hides_The_Overlay()
+    {
+        Build();
+        Target("a");
+        Run(_scene.Step("a"));
+
+        _runner.End();
+
+        Assert.IsFalse(_dimmer.enabled);
+        Assert.IsFalse(_bubble.gameObject.activeSelf);
+    }
+
+    [Test]
+    public void Enabling_The_Overlay_Again_Reads_The_Text_Again()
+    {
+        Build();
+        var provider = new Provider();
+        TutorialText.SetProvider(provider);
+        var step = _scene.Step("a");
+        step.textKey = "k";
+        Run(step);
+
+        _overlay.enabled = false;
+        provider.Text    = "dos";
+        _overlay.enabled = true;
+
+        Assert.AreEqual("dos", _label.text);
+    }
+
+    [Test]
     public void The_Hole_Follows_A_Moving_Target()
     {
         Build();

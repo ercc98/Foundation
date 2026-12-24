@@ -1,6 +1,8 @@
 using System.Reflection;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
+using UnityEngine.TestTools.Constraints;
+using Is = UnityEngine.TestTools.Constraints.Is;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.TestTools;
@@ -202,6 +204,32 @@ public class TargetTappedConditionTests : InputTestFixture
 
         Assert.IsTrue(target.TryGetScreenRect(out var rect));
         Assert.AreEqual(new Rect(150f, 270f, 100f, 60f), rect);
+    }
+
+    [Test]
+    public void A_World_Target_Follows_A_Swapped_Model()
+    {
+        var target = _scene.WorldTarget("cube", _scene.WorldCamera(), Vector3.zero);
+        var model  = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        model.transform.SetParent(target.transform, false);
+        Object.DestroyImmediate(target.GetComponent<MeshRenderer>());
+        Assert.IsTrue(target.TryGetScreenRect(out _));
+
+        Object.DestroyImmediate(model);
+        GameObject.CreatePrimitive(PrimitiveType.Cube).transform.SetParent(target.transform, false);
+
+        Assert.IsTrue(target.TryGetScreenRect(out _));
+    }
+
+    [Test]
+    public void A_World_Target_Without_Renderers_Allocates_Nothing()
+    {
+        var target = _scene.Track(new GameObject("empty")).AddComponent<TutorialTarget>();
+        target.WorldCamera = _scene.WorldCamera();
+        target.TryGetScreenRect(out _);
+
+        Assert.That(() => { target.TryGetScreenRect(out _); },
+                    Is.Not.AllocatingGCMemory());
     }
 
     [Test]

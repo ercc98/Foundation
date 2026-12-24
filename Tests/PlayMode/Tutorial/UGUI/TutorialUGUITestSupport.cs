@@ -15,6 +15,7 @@ internal class UGUITestRunner : TutorialRunnerBase
         ui = uiMb as ITutorialStepUI;
     }
     public void Tick() => Update();
+    public void End()  => EndTutorial();   // as a subclass may, mid-step
 }
 
 /// <summary>Builds targets, steps and runners, and destroys them after each test.</summary>

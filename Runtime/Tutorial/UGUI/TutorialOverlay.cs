@@ -43,12 +43,14 @@ namespace ErccDev.Foundation.Core.Tutorial.UGUI
         float        _missingSince;
         bool         _warned;
         bool         _hasText;
+        Vector3      _frameScale = Vector3.one;   // what a prefab variant set; the pulse multiplies it
 
         // ---------- Lifecycle ----------
 
         protected virtual void Awake()
         {
             if (!runner) runner = GetComponentInParent<TutorialRunnerBase>();
+            if (frame) _frameScale = frame.localScale;
             if (!_step) HideParts();
         }
 
@@ -57,6 +59,8 @@ namespace ErccDev.Foundation.Core.Tutorial.UGUI
             TutorialText.Changed += ShowText;
             if (skipButton)    skipButton.onClick.AddListener(SkipStep);
             if (skipAllButton) skipAllButton.onClick.AddListener(SkipAll);
+            if (runner)        runner.Ended += OnEnded;
+            ShowText();   // the language may have changed while disabled
         }
 
         protected virtual void OnDisable()
@@ -64,6 +68,7 @@ namespace ErccDev.Foundation.Core.Tutorial.UGUI
             TutorialText.Changed -= ShowText;
             if (skipButton)    skipButton.onClick.RemoveListener(SkipStep);
             if (skipAllButton) skipAllButton.onClick.RemoveListener(SkipAll);
+            if (runner)        runner.Ended -= OnEnded;
         }
 
         protected virtual void LateUpdate() => Layout();
@@ -85,6 +90,12 @@ namespace ErccDev.Foundation.Core.Tutorial.UGUI
         {
             _step = null;
             HideParts();
+        }
+
+        // A subclass of the runner may end it mid-step without calling Hide. A listener may have restarted it already.
+        void OnEnded(TutorialEndReason reason)
+        {
+            if (!runner.CurrentStep) Hide();
         }
 
         // ---------- Buttons ----------
@@ -137,7 +148,7 @@ namespace ErccDev.Foundation.Core.Tutorial.UGUI
             var  target = wanted ? TutorialTarget.Find(_step.targetId) : null;
 
             Rect? hole = null;
-            if (target && target.TryGetScreenRect(out var screen))
+            if (target && target.TryGetScreenRect(out var screen) && OnScreen(screen))
             {
                 var rect = ToLocal(space, screen, camera);
                 hole = Rect.MinMaxRect(rect.xMin - padding, rect.yMin - padding, rect.xMax + padding, rect.yMax + padding);
@@ -163,7 +174,7 @@ namespace ErccDev.Foundation.Core.Tutorial.UGUI
 
             MoveTo(frame, space, rect.center);
             if (frame.sizeDelta != rect.size) frame.sizeDelta = rect.size;
-            frame.localScale = Vector3.one * (1f + PulseSize * Mathf.Abs(Mathf.Sin(Time.unscaledTime * PulseSpeed)));
+            frame.localScale = _frameScale * (1f + PulseSize * Mathf.Abs(Mathf.Sin(Time.unscaledTime * PulseSpeed)));
         }
 
         void PlaceHand(RectTransform space, Rect? hole, bool wanted, Rect safe)
@@ -197,6 +208,9 @@ namespace ErccDev.Foundation.Core.Tutorial.UGUI
             var root = _canvas ? _canvas.rootCanvas : null;
             return root && root.renderMode != RenderMode.ScreenSpaceOverlay ? root.worldCamera : null;
         }
+
+        // A hole off screen would block every tap, the scroll that brings the target in included.
+        static bool OnScreen(Rect rect) => rect.Overlaps(new Rect(0f, 0f, Screen.width, Screen.height));
 
         static Rect ToLocal(RectTransform space, Rect screen, Camera camera)
         {

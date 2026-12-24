@@ -22,10 +22,11 @@ namespace ErccDev.Foundation.Core.Tutorial.UGUI
         static readonly HashSet<string>      Warned  = new();
         static readonly Vector3[]            Corners = new Vector3[4];
 
-        Button     _button;
-        Canvas     _canvas;
-        Renderer[] _renderers;
-        bool       _pressed;
+        readonly List<Renderer> _renderers = new();   // reused, so looking again allocates nothing
+
+        Button _button;
+        Canvas _canvas;
+        bool   _pressed;
 
         public event Action Tapped;
 
@@ -69,7 +70,7 @@ namespace ErccDev.Foundation.Core.Tutorial.UGUI
             _button = GetComponent<Button>();
             if (_button) _button.onClick.AddListener(RaiseTapped);
             FindCanvas();
-            _renderers = null;
+            _renderers.Clear();
             Targets.Add(this);
             Changed?.Invoke(targetId);
         }
@@ -81,7 +82,8 @@ namespace ErccDev.Foundation.Core.Tutorial.UGUI
             if (Targets.Remove(this)) Changed?.Invoke(targetId);
         }
 
-        protected virtual void OnTransformParentChanged() => FindCanvas();
+        protected virtual void OnTransformParentChanged()   => FindCanvas();
+        protected virtual void OnTransformChildrenChanged() => _renderers.Clear();
 
         protected virtual void Update() => Poll();
 
@@ -157,7 +159,7 @@ namespace ErccDev.Foundation.Core.Tutorial.UGUI
         bool TryGetBounds(out Bounds bounds)
         {
             bounds = default;
-            if (_renderers == null || _renderers.Length == 0) _renderers = GetComponentsInChildren<Renderer>();
+            if (IsStale()) GetComponentsInChildren(true, _renderers);
 
             bool found = false;
             foreach (var r in _renderers)
@@ -168,6 +170,14 @@ namespace ErccDev.Foundation.Core.Tutorial.UGUI
                 found = true;
             }
             return found;
+        }
+
+        // Nothing found yet, or a model that was swapped deeper than a direct child.
+        bool IsStale()
+        {
+            if (_renderers.Count == 0) return true;
+            foreach (var r in _renderers) if (!r) return true;
+            return false;
         }
 
         static void Grow(Vector2 point, ref Vector2 min, ref Vector2 max)

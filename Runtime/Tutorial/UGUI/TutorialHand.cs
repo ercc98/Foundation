@@ -14,6 +14,7 @@ namespace ErccDev.Foundation.Core.Tutorial.UGUI
         TutorialHandMotion _motion;
         Vector2            _position;
         float              _start;
+        Vector3            _scale = Vector3.one;   // what a prefab variant set; the press multiplies it
 
         /// <summary>Acts out the motion around a position in the parent's space. Calling it again only moves it.</summary>
         public void Play(TutorialHandMotion motion, Vector2 localPosition)
@@ -35,6 +36,7 @@ namespace ErccDev.Foundation.Core.Tutorial.UGUI
             gameObject.SetActive(false);
         }
 
+        protected virtual void Awake()  => _scale = transform.localScale;
         protected virtual void Update() => Apply();
 
         void Apply()
@@ -56,7 +58,7 @@ namespace ErccDev.Foundation.Core.Tutorial.UGUI
 
             var t = transform;
             t.localPosition = _position + offset;
-            t.localScale    = Vector3.one * (1f - 0.15f * press);
+            t.localScale    = _scale * (1f - 0.15f * press);
         }
 
         static Vector2 Direction(TutorialHandMotion motion) => motion switch
