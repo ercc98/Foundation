@@ -14,7 +14,7 @@ namespace ErccDev.Foundation.Input.Pan
 
         PanInputSystem _system;
 
-        void OnEnable()
+        protected virtual void OnEnable()
         {
             _system = GetComponent<PanInputSystem>();
             _system.PanStarted += OnStarted;
@@ -22,7 +22,7 @@ namespace ErccDev.Foundation.Input.Pan
             _system.PanEnded   += OnEnded;
         }
 
-        void OnDisable()
+        protected virtual void OnDisable()
         {
             if (_system == null) return;
             _system.PanStarted -= OnStarted;

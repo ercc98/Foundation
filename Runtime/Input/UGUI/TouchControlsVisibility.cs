@@ -23,7 +23,7 @@ namespace ErccDev.Foundation.Input.UGUI
 
         void Apply(InputDeviceKind kind)
         {
-            if (controls != null && controls != gameObject)
+            if (controls != null && !transform.IsChildOf(controls.transform))   // hiding itself or a parent would be final
                 controls.SetActive(!(hideWithGamepad && kind == InputDeviceKind.Gamepad));
         }
     }

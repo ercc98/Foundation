@@ -14,13 +14,16 @@ namespace ErccDev.Foundation.Input.Editor
         const string UndoName = "Create Touch Control";
 
         [MenuItem("GameObject/ErccDev/Input/Touch Controls", false, 10)]
-        static void MenuTouchControls(MenuCommand command) => CreateTouchControls();
+        static void MenuTouchControls(MenuCommand command) { if (RunsOnce(command)) CreateTouchControls(); }
 
         [MenuItem("GameObject/ErccDev/Input/Virtual Joystick", false, 10)]
-        static void MenuJoystick(MenuCommand command) => CreateVirtualJoystick(command.context as GameObject);
+        static void MenuJoystick(MenuCommand command) { if (RunsOnce(command)) CreateVirtualJoystick(command.context as GameObject); }
 
         [MenuItem("GameObject/ErccDev/Input/Touch Button", false, 10)]
-        static void MenuButton(MenuCommand command) => CreateTouchButton(command.context as GameObject);
+        static void MenuButton(MenuCommand command) { if (RunsOnce(command)) CreateTouchButton(command.context as GameObject); }
+
+        // A GameObject menu item runs once per selected object.
+        static bool RunsOnce(MenuCommand command) => command.context == null || command.context == Selection.activeObject;
 
         // ---------- Create ----------
 

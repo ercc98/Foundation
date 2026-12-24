@@ -33,7 +33,7 @@ Distributed via UPM git URL: `https://github.com/ercc98/Foundation.git`.
   - `Haptics/` is its own assembly, `ErccDev.Foundation.Haptics`, with no Foundation references; core does not reference it, Cameras does.
     Its namespace stays `ErccDev.Foundation.Core.Haptics`. `Input/Haptics/` (`ErccDev.Foundation.Input.Haptics`) is the only bridge and
     references just Input and Haptics. The native code (`Haptics/Plugins/iOS`, `AndroidHaptics.cs`) is not covered by the tests.
-  - `UI/` (`ErccDev.Foundation.UI`, `SafeAreaFitter`) has no references. Prefabs may use `SafeAreaFitter`, but no asmdef may reference
+  - `UI/` (`ErccDev.Foundation.UI`, `SafeAreaFitter`) has no references. Prefabs may use `SafeAreaFitter`, but no runtime or editor asmdef (tests aside) may reference
     `ErccDev.Foundation.UI`.
   - `Editor/Input/` (`ErccDev.Foundation.Input.Editor`, gated by uGUI) holds the menu for the prefabs in `Runtime/Input/UGUI/Prefabs`.
   - `Tutorial/` is its own assembly, `ErccDev.Foundation.Tutorial`, always compiled. It references core, Save and the Input System (for

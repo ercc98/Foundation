@@ -52,6 +52,19 @@ public class TouchTransformTests : ManipulationFixture
     }
 
     [Test]
+    public void At_The_Same_Depth_The_One_Drawn_On_Top_Wins()
+    {
+        var under = Cube(Vector3.zero);
+        var over  = Cube(Vector3.zero);
+        over.GetComponent<Renderer>().sortingOrder = 1;
+
+        Drag(ScreenOf(Vector3.zero), ScreenOf(new Vector3(3f, 0f, 0f)));
+
+        Assert.AreEqual(3f, over.transform.position.x, 0.01f);
+        Assert.AreEqual(0f, under.transform.position.x);
+    }
+
+    [Test]
     public void A_Small_Object_Is_Grabbed_Inside_The_Minimum_Touch_Size()
     {
         var cube = Cube(Vector3.zero, 0.01f);

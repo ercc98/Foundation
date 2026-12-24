@@ -12,13 +12,13 @@ namespace ErccDev.Foundation.Input.Twist
 
         TwistInputSystem _system;
 
-        void OnEnable()
+        protected virtual void OnEnable()
         {
             _system = GetComponent<TwistInputSystem>();
             _system.Twisted += OnTwisted;
         }
 
-        void OnDisable()
+        protected virtual void OnDisable()
         {
             if (_system != null) _system.Twisted -= OnTwisted;
         }

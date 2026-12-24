@@ -7,7 +7,7 @@ Components that turn Input System actions and touches into gestures, plus gamepa
 | `SwipeInputSystem` | Swipes and taps | `ISwipeInput`, `ISwipeDataInput`, `ITouchInput` | Swipe Input Config |
 | `SteeringTouchInputSystem` | Continuous steering in two axes | `IHorizontalTouchInput`, `IVerticalTouchInput`, `ITouchInput` | Steering Touch Input Config |
 | `TapInputSystem` | Taps, double taps and long presses | `ITapInput`, `ILongPressInput`, `ITouchInput` | Tap Input Config |
-| `PanInputSystem` | One-finger drag, with flick | `IPanInput` | Pan Input Config |
+| `PanInputSystem` | One-finger drag, with flick | `IPanInput`, `ITouchInput` | Pan Input Config |
 | `PinchInputSystem` | Two-finger pinch | `IPinchInput` | Pinch Input Config |
 | `TwistInputSystem` | Two-finger rotation | `ITwistInput` | Twist Input Config |
 | `VirtualJoystick` (needs uGUI) | On-screen joystick | `IVirtualJoystickInput` | Virtual Joystick Config |
@@ -17,7 +17,7 @@ Make your code depend on the interface, not on the component. That lets you test
 
 ## Assembly
 
-Input is its own assembly, `ErccDev.Foundation.Input`. It depends only on the Input System and on nothing else in Foundation. `ErccDev.Foundation.Input.UGUI` adds the virtual joystick and the uGUI filter. It compiles only with uGUI (`com.unity.ugui` 2.0.0 up to 3.0) installed.
+Input is its own assembly, `ErccDev.Foundation.Input`. It depends only on the Input System and on nothing else in Foundation. `ErccDev.Foundation.Input.UGUI` adds the virtual joystick, the touch button, the merged touch and gamepad input, the controls visibility component, the prefabs and the uGUI filter. It compiles only with uGUI (`com.unity.ugui` 2.0.0 up to 3.0) installed.
 
 If your scripts have their own asmdef, reference the assemblies you use. See the [migration guide](../../MIGRATION.md). Scripts in `Assembly-CSharp` need nothing.
 
@@ -72,6 +72,10 @@ Each of these adds its system and exposes its events in the Inspector:
 - They use a gesture system on the same object if there is one, otherwise a shared hidden set that ignores presses over UI. A scene with its own `PanInputSystem` elsewhere reads the same finger twice.
 - The hit test is the projected bounds of the renderers, at least `minTouchSize` wide. The nearest object to the camera wins. Override `Contains` for an exact shape.
 - A pan belongs to the object where it started, otherwise to the camera. Pinch and twist belong to the object under their first midpoint.
+- A finger on UI is ignored by the shared set. Every raycaster counts as UI, so in a scene with a `PhysicsRaycaster` or `Physics2DRaycaster` an object with a collider cannot be dragged. Give it its own `PanInputSystem`, or set your own [UI filter](#ignoring-ui).
+- Pan follows only the first finger on the screen. While a thumb holds the on-screen stick, a second finger cannot drag an object or pan the camera; pinch and twist still work.
+- At the same depth, the sorting layer and order in layer decide.
+- The zoom limits are widened to include the camera's starting value. The defaults (2 to 12) suit an orthographic camera: set them for a perspective one, where they are the field of view.
 - With Cinemachine, set `target` to the Cinemachine camera. Only panning works, because the lens belongs to that camera.
 - `useBounds` limits the position of the target along the plane, not what is visible.
 

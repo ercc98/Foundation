@@ -120,7 +120,9 @@ namespace ErccDev.Foundation.Input.Manipulation
                 var cam = candidate.Camera;
                 float depth = cam != null ? Vector3.Dot(candidate.transform.position - cam.transform.position, cam.transform.forward) : 0f;
 
-                if (depth < bestDepth)
+                bool tie = best != null && Mathf.Approximately(depth, bestDepth);
+
+                if (tie ? candidate.DrawnOver(best) : depth < bestDepth)
                 {
                     best      = candidate;
                     bestDepth = depth;
@@ -128,6 +130,17 @@ namespace ErccDev.Foundation.Input.Manipulation
             }
 
             return best;
+        }
+
+        // Sorting layer, then order in layer: what tells 2D sprites at the same depth apart.
+        bool DrawnOver(TouchTransform other)
+        {
+            var mine   = GetComponentInChildren<Renderer>();
+            var theirs = other.GetComponentInChildren<Renderer>();
+            if (mine == null || theirs == null) return false;
+
+            int layer = SortingLayer.GetLayerValueFromID(mine.sortingLayerID) - SortingLayer.GetLayerValueFromID(theirs.sortingLayerID);
+            return layer != 0 ? layer > 0 : mine.sortingOrder > theirs.sortingOrder;
         }
 
         protected virtual bool Contains(Vector2 screenPosition)

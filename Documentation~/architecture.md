@@ -45,7 +45,7 @@ graph TD
 - Audio is its own assembly too, and depends only on Unity. The core references it for one reason: `FoundationRoot` starts the audio manager.
 - Input is its own assembly too. It depends only on the Input System. Only other Input assemblies reference it.
 - Haptics depends on nothing else in Foundation. Cameras uses it, and Input.Haptics is the one bridge between it and Input.
-- UI holds the safe area component and depends on nothing. No asmdef references it; only prefabs use it.
+- UI holds the safe area component and depends on nothing. No runtime or editor asmdef references it (tests aside); prefabs use it.
 - Input.Editor (Editor only) adds the touch control menu, and compiles only with Unity UI.
 - Tutorial is its own assembly too, always compiled. It depends on the core (Events, Services), on Save and on the Input System, but not on the Input assembly.
 - Loader and Bootstrap compile only with Addressables installed, Cameras only with Cinemachine, Save.Newtonsoft only with Newtonsoft Json and Input.UGUI only with Unity UI (`versionDefines` and `defineConstraints`).

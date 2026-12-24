@@ -23,7 +23,7 @@ namespace ErccDev.Foundation.Input.Manipulation
         [SerializeField] float planeDistance;
 
         [Header("Limits")]
-        [Tooltip("Orthographic size, or field of view in perspective.")]
+        [Tooltip("Orthographic size, or field of view in perspective. Widened to include the starting value.")]
         [SerializeField] float minZoom = 2f, maxZoom = 12f;
         [Tooltip("Keep the target inside these bounds, measured along the plane.")]
         [SerializeField] bool useBounds;
@@ -35,6 +35,7 @@ namespace ErccDev.Foundation.Input.Manipulation
 
         bool    _ownsPan, _ownsPinch;
         float   _startZoom;
+        float?  _initialZoom;   // the limits widen to include it, so a pinch never makes the view jump
         Vector2 _lastPointer, _lastMidpoint;
 
         Transform Target => target != null ? target : transform;
@@ -46,6 +47,9 @@ namespace ErccDev.Foundation.Input.Manipulation
         {
             if (!Target.TryGetComponent(out _zoomCamera))
                 TryGetComponent(out _zoomCamera);
+
+            if (_zoomCamera != null)
+                _initialZoom ??= ZoomValue;
 
             _pan   = TryGetComponent(out PanInputSystem p)     ? p : GestureHub.Ensure().Pan;
             _pinch = TryGetComponent(out PinchInputSystem q)   ? q : GestureHub.Ensure().Pinch;
@@ -98,7 +102,7 @@ namespace ErccDev.Foundation.Input.Manipulation
             _lastMidpoint = _pinch.Midpoint;
 
             if (_zoomCamera != null)
-                _startZoom = _zoomCamera.orthographic ? _zoomCamera.orthographicSize : _zoomCamera.fieldOfView;
+                _startZoom = ZoomValue;
         }
 
         void OnPinchEnded() => _ownsPinch = false;
@@ -122,11 +126,14 @@ namespace ErccDev.Foundation.Input.Manipulation
         {
             if (!zoom || _zoomCamera == null || scale <= 0f) return;
 
-            float value = Mathf.Clamp(_startZoom / scale, minZoom, maxZoom);
+            float initial = _initialZoom ?? _startZoom;
+            float value   = Mathf.Clamp(_startZoom / scale, Mathf.Min(minZoom, initial), Mathf.Max(maxZoom, initial));
 
             if (_zoomCamera.orthographic) _zoomCamera.orthographicSize = value;
             else                          _zoomCamera.fieldOfView      = value;
         }
+
+        float ZoomValue => _zoomCamera.orthographic ? _zoomCamera.orthographicSize : _zoomCamera.fieldOfView;
 
         // ---------- Plane ----------
 

@@ -15,7 +15,7 @@ namespace ErccDev.Foundation.Input.Swipe
 
         SwipeInputSystem _system;
 
-        void OnEnable()
+        protected virtual void OnEnable()
         {
             _system = GetComponent<SwipeInputSystem>();
             _system.SwipeLeft  += OnLeft;
@@ -24,7 +24,7 @@ namespace ErccDev.Foundation.Input.Swipe
             _system.SwipeDown  += OnDown;
         }
 
-        void OnDisable()
+        protected virtual void OnDisable()
         {
             if (_system == null) return;
             _system.SwipeLeft  -= OnLeft;

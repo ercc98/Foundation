@@ -14,7 +14,7 @@ namespace ErccDev.Foundation.Input.Tap
 
         TapInputSystem _system;
 
-        void OnEnable()
+        protected virtual void OnEnable()
         {
             _system = GetComponent<TapInputSystem>();
             _system.Tapped           += OnTap;
@@ -22,7 +22,7 @@ namespace ErccDev.Foundation.Input.Tap
             _system.LongPressStarted += OnLongPress;
         }
 
-        void OnDisable()
+        protected virtual void OnDisable()
         {
             if (_system == null) return;
             _system.Tapped           -= OnTap;

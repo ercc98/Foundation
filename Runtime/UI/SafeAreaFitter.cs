@@ -16,13 +16,13 @@ namespace ErccDev.Foundation.UI
         Vector2 _screen;
         bool    _applied;
 
-        void OnEnable()
+        protected virtual void OnEnable()
         {
             _applied = false;
             Apply();
         }
 
-        void Update() => Apply();
+        protected virtual void Update() => Apply();
 
         internal void Apply()
         {

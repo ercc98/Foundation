@@ -27,7 +27,7 @@ Haptics is its own assembly, `ErccDev.Foundation.Haptics`, with no dependency on
 
 iPads and old iPhones have no haptic engine and do nothing. Without amplitude control, Android ignores the amplitude. Vendors tune their vibrators differently, so try the presets on real devices.
 
-Android presets need the built-in Android JNI module (`com.unity.modules.androidjni`). If a native call fails, you get one warning and a plain vibration instead, except for `Light`.
+Android presets need the built-in Android JNI module (`com.unity.modules.androidjni`); without it `Play` does nothing on Android, and `Vibrate` still works. If a native call fails, you get one warning and a plain vibration instead, except for `Light`.
 
 ## User setting
 

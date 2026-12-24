@@ -24,7 +24,7 @@ public class Mover : MonoBehaviour
 
 A real gamepad drives the same `Move`, and the on-screen controls hide while it is in use. In the Editor the mouse stands in for a finger. The buttons are `South` and `East`: listen to `input.ButtonPressed`. If your scripts have their own asmdef, reference `ErccDev.Foundation.Input` and `ErccDev.Foundation.Input.UGUI`.
 
-The **Touch Controls** sample is a scene with this and the recipes below.
+The **Touch Controls** sample is a scene with this, draggable objects, camera pan and zoom, and haptic buttons.
 
 ## Drag an object
 
@@ -32,7 +32,7 @@ Add **ErccDev > Input > Touch Transform** to anything with a Renderer. One finge
 
 ## Pan and zoom the camera
 
-Add **ErccDev > Input > Camera Pan Zoom** to the camera. Set `planeNormal` to `(0, 0, 1)` for a 2D world or `(0, 1, 0)` for a top-down ground. A drag that starts on a Touch Transform moves the object, not the camera.
+Add **ErccDev > Input > Camera Pan Zoom** to the camera. Set `planeNormal` to `(0, 0, 1)` for a 2D world or `(0, 1, 0)` for a top-down ground. For a perspective camera, set `minZoom` and `maxZoom` to fields of view. A drag that starts on a Touch Transform moves the object, not the camera.
 
 ## Vibrate on tap
 

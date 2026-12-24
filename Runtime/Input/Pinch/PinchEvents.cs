@@ -14,7 +14,7 @@ namespace ErccDev.Foundation.Input.Pinch
 
         PinchInputSystem _system;
 
-        void OnEnable()
+        protected virtual void OnEnable()
         {
             _system = GetComponent<PinchInputSystem>();
             _system.PinchStarted += OnStarted;
@@ -23,7 +23,7 @@ namespace ErccDev.Foundation.Input.Pinch
             _system.PinchEnded   += OnEnded;
         }
 
-        void OnDisable()
+        protected virtual void OnDisable()
         {
             if (_system == null) return;
             _system.PinchStarted -= OnStarted;

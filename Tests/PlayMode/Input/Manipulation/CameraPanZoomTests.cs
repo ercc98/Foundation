@@ -83,6 +83,30 @@ public class CameraPanZoomTests : ManipulationFixture
         Assert.AreEqual(orthographic ? 8f : 90f, orthographic ? Cam.orthographicSize : Cam.fieldOfView, 0.001f);
     }
 
+    [UnityTest]
+    public IEnumerator Default_Limits_Do_Not_Snap_A_Perspective_Camera()
+    {
+        Rig(orthographic: false);   // field of view 60, above the default maximum of 12
+
+        BeginTouch(1, Middle + new Vector2(-50f, 0f));
+        BeginTouch(2, Middle + new Vector2(50f, 0f));
+        yield return null;
+        yield return null;
+        MoveTouch(1, Middle + new Vector2(-100f, 0f));
+        MoveTouch(2, Middle + new Vector2(100f, 0f));
+        yield return null;
+        yield return null;
+
+        Assert.AreEqual(30f, Cam.fieldOfView, 0.5f);
+
+        MoveTouch(1, Middle + new Vector2(-50f, 0f));
+        MoveTouch(2, Middle + new Vector2(50f, 0f));
+        yield return null;
+        yield return null;
+
+        Assert.AreEqual(60f, Cam.fieldOfView, 0.5f);   // and it can zoom back out
+    }
+
     [Test]
     public void Bounds_Hold_The_Camera()
     {

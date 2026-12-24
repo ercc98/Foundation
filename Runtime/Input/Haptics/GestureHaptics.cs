@@ -23,14 +23,14 @@ namespace ErccDev.Foundation.Input.Haptics
         ILongPressInput _longPress;
         ISwipeDataInput _swipe;
 
-        void OnEnable()
+        protected virtual void OnEnable()
         {
             if (TryGetComponent(out _tap))       _tap.Tapped                 += OnTap;
             if (TryGetComponent(out _longPress)) _longPress.LongPressStarted += OnLongPress;
             if (TryGetComponent(out _swipe))     _swipe.Swiped               += OnSwipe;
         }
 
-        void OnDisable()
+        protected virtual void OnDisable()
         {
             if (_tap != null)       _tap.Tapped                 -= OnTap;
             if (_longPress != null) _longPress.LongPressStarted -= OnLongPress;
