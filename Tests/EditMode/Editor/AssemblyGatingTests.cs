@@ -82,8 +82,8 @@ public class AssemblyGatingTests
         => CollectionAssert.AreEqual(new[] { "ErccDev.Foundation.Input" }, FoundationReferences(Load("ErccDev.Foundation.Input.UGUI")));
 
     [Test]
-    public void Tutorial_UGUI_Assembly_References_Only_Tutorial_And_The_Core_Among_Foundation_Assemblies()
-        => CollectionAssert.AreEquivalent(new[] { "ErccDev.Foundation", "ErccDev.Foundation.Tutorial" },
+    public void Tutorial_UGUI_Assembly_References_Only_Tutorial_And_Shared_Among_Foundation_Assemblies()
+        => CollectionAssert.AreEquivalent(new[] { "ErccDev.Foundation.Shared", "ErccDev.Foundation.Tutorial" },
                                           FoundationReferences(Load("ErccDev.Foundation.Tutorial.UGUI")));
 
     [Test]

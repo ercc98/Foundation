@@ -2,7 +2,7 @@
     "name": "ErccDev.Foundation.Tutorial.UGUI",
     "rootNamespace": "ErccDev.Foundation.Core.Tutorial.UGUI",
     "references": [
-        "ErccDev.Foundation",
+        "ErccDev.Foundation.Shared",
         "ErccDev.Foundation.Tutorial",
         "UnityEngine.UI",
         "Unity.TextMeshPro",
