@@ -1,10 +1,12 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
 using UnityEngine.UI;
 using ErccDev.Foundation.Input.Editor;
 using ErccDev.Foundation.Input.UGUI;
@@ -36,6 +38,24 @@ public class InputPrefabTests
             Assert.AreEqual(0, GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(child.gameObject), child.name);
 
         Assert.IsEmpty(prefab.GetComponentsInChildren<LayoutGroup>(true), "No layout groups.");
+    }
+
+    // A canvas drives its own scale only at the root: saved at zero, a prefab placed under another one is invisible.
+    [TestCaseSource(nameof(Names))]
+    public void Prefab_Root_Has_Unit_Scale(string name)
+        => Assert.AreEqual(Vector3.one, InputMenu.LoadPrefab(name).transform.localScale);
+
+    [Test]
+    public void An_EventSystem_With_The_Legacy_Module_Is_Reported_Not_Changed()
+    {
+        var events = new GameObject("Legacy", typeof(EventSystem), typeof(StandaloneInputModule));
+#if !ENABLE_LEGACY_INPUT_MANAGER
+        LogAssert.Expect(LogType.Warning, new Regex("StandaloneInputModule"));
+#endif
+        InputMenu.CreateTouchButton();
+
+        Assert.IsNotNull(events.GetComponent<StandaloneInputModule>());
+        Assert.AreEqual(1, events.GetComponents<BaseInputModule>().Length);
     }
 
     [Test]

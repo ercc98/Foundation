@@ -86,7 +86,16 @@ namespace ErccDev.Foundation.Input.Editor
         // Only creates one when there is none: an existing EventSystem is never touched.
         static void EnsureEventSystem()
         {
-            if (Object.FindAnyObjectByType<EventSystem>() != null) return;
+            var existing = Object.FindAnyObjectByType<EventSystem>();
+            if (existing != null)
+            {
+#if !ENABLE_LEGACY_INPUT_MANAGER
+                if (existing.GetComponent<StandaloneInputModule>() != null)
+                    Debug.LogWarning("[InputMenu] The EventSystem uses StandaloneInputModule, which cannot work with the Input System only. " +
+                                     "Replace it with InputSystemUIInputModule.", existing);
+#endif
+                return;
+            }
 
             var go = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
             Undo.RegisterCreatedObjectUndo(go, UndoName);
