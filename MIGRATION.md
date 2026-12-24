@@ -1,5 +1,17 @@
 # Migration guide
 
+## 2.7 → 2.8: audio comes back after an interruption
+
+Most games have nothing to do. Your `AudioManagerBase` subclass keeps its sources, calls and saved volumes.
+
+- **Your subclass declares its own `OnEnable`**: you get the warning `CS0114`. Add `override` and call `base.OnEnable()`. Without it, only the recovery after a device change is lost.
+- If your subclass already declares `OnAudioRecovered`, or your `SoundGroup` subclass declares `OnValidate` or `FindDuplicateIds`, you get the warning `CS0108` or `CS0114`: rename yours, or add `override` and call the base method.
+
+Also check these, if your game depends on them:
+
+- Loops and controlled sounds now come back after a device change or an interruption. If your game already restarts its music in `AudioSettings.OnAudioConfigurationChanged`, that code still works: `PlayLoop` replaces the loop, so it does not sound twice. You can delete it.
+- A `SoundGroup` edited in Play Mode is now heard. `StopLoop` by id compares ids, so it still finds a loop after its group was edited.
+
 ## 2.6 → 2.7: Events and Services have their own assembly
 
 `EventBus`, `FoundationEvents`, `IServiceContext`, `ServiceContext` and `GameContext` moved from `ErccDev.Foundation` to the new assembly `ErccDev.Foundation.Shared`. Tutorial no longer references the core.

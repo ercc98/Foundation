@@ -104,6 +104,24 @@ Haptics and UI are apart for the same kind of reason. Cameras needs haptics with
 
 **Cost:** games restyle the prefabs, and each one still writes its own toast view. The tutorial prefab needs TextMeshPro's resources imported once; its overlay draws a rectangular hole with plain quads and moves the hand by code, so there is no shader, stencil or Animator to maintain.
 
+## The base audio manager does not create sources
+
+**Choice:** `AudioManagerBase` uses only the sources you assign. `DefaultAudioManager`, a ready concrete manager, creates the ones you leave empty.
+
+**Why:** a game's own subclass may rely on an empty source meaning "no such category", and creating it would make sounds audible that were silent. A new class has no such past, so it can work as soon as it is added.
+
+**Cost:** two classes instead of one, and a subclass has to choose between them.
+
+## Audio recovery compares with the last frame
+
+**Choice:** after a device change or an interruption, the manager restarts only what was playing in the last frame and is silent now. What was paused is loaded again but stays paused.
+
+**Why:** silence alone is no reason to restart. The game may have stopped the source itself, and music that comes back on its own is worse than music that does not. An engine restart also drops paused sounds, so resuming them later would do nothing.
+
+**Cost:** one small check per playing sound and frame. A loss that Unity does not report is noticed only when the app returns from the background.
+
+**Reconsider if:** a device loses its audio without any notice. Looking for silent loops would catch it, but it would also restart loops the game stopped through their source.
+
 ## Input defaults are created at runtime
 
 **Choice:** a component with no settings creates them, and their actions, in memory.

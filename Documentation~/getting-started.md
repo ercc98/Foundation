@@ -33,24 +33,9 @@ Assign only what you need. Empty slots are skipped, and saving works without ass
 
 ## 3. Add audio and notifications
 
-`AudioManagerBase` is abstract, so each game has a small subclass. This one also gives you global access:
+Run **GameObject > ErccDev > Audio > Audio Manager**, assign your sound groups to it, and assign it to the root. It creates its own sources, and your code reaches it through `DefaultAudioManager.Instance`. The [audio quick start](audio-quick-start.md) has the steps from a clip to a button that sounds.
 
-```csharp
-using ErccDev.Foundation.Audio;
-
-public class GameAudio : AudioManagerBase
-{
-    public static GameAudio Instance { get; private set; }
-
-    protected override void Awake()
-    {
-        base.Awake();                              // destroys this object if a manager already exists
-        if (Instance == null) Instance = this;
-    }
-}
-```
-
-Put it on its own top-level GameObject with its sources, sound groups and mixer ([Audio](modules/audio.md)), and assign it to the root.
+If your game needs its own behavior, subclass it ([Audio](modules/audio.md#your-own-manager)).
 
 For toasts, add a `NotificationManagerBase` to another top-level GameObject, assign it to the root, and write a view ([Notifications](modules/notifications.md)).
 
@@ -100,7 +85,7 @@ To show a toast, add an `AchievementNotificationSource` and assign the manager t
 
 ## 6. Check it
 
-- Run **ErccDev > Foundation > Validate Catalogs and Achievements** to find duplicate ids.
+- Run **ErccDev > Foundation > Validate Catalogs and Achievements** and **ErccDev > Audio > Validate Sound Groups** to find duplicate ids.
 - Read [Saving](saving.md) before your first public build. Renaming some assets or classes later loses player data.
 
 For a scene that is already wired, import the **Quick Start** sample from the Package Manager.
