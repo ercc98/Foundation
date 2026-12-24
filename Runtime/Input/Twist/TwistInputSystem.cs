@@ -43,6 +43,8 @@ namespace ErccDev.Foundation.Input.Twist
                 EndTwist();
         }
 
+        protected override TwistInputConfig CreateDefaultConfig() => ScriptableObject.CreateInstance<TwistInputConfig>();
+
         protected override void ValidateOrWarn()
         {
 #if UNITY_EDITOR

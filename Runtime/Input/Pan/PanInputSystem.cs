@@ -5,6 +5,7 @@ using ErccDev.Foundation.Input.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
+using DefaultInputActions = ErccDev.Foundation.Input.Shared.DefaultInputActions;
 
 namespace ErccDev.Foundation.Input.Pan
 {
@@ -51,11 +52,22 @@ namespace ErccDev.Foundation.Input.Pan
             EndPress(Vector2.zero);
         }
 
+        protected override PanInputConfig CreateDefaultConfig()
+        {
+            var defaults = ScriptableObject.CreateInstance<PanInputConfig>();
+            defaults.pointerPosition = DefaultInputActions.PointerPosition;
+            defaults.pointerPress    = DefaultInputActions.PointerPress;
+            return defaults;
+        }
+
         protected override void ValidateOrWarn()
         {
 #if UNITY_EDITOR
             if (config == null)
                 Debug.LogWarning($"[{nameof(PanInputSystem)}] Missing config ScriptableObject.", this);
+            else
+                ConfigWarnings.EmptyFields(this, (nameof(config.pointerPosition), config.pointerPosition),
+                                                 (nameof(config.pointerPress),    config.pointerPress));
 #endif
         }
 

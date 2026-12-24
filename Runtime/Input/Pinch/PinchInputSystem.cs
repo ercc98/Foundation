@@ -48,6 +48,8 @@ namespace ErccDev.Foundation.Input.Pinch
                 EndPinch();
         }
 
+        protected override PinchInputConfig CreateDefaultConfig() => ScriptableObject.CreateInstance<PinchInputConfig>();
+
         protected override void ValidateOrWarn()
         {
 #if UNITY_EDITOR

@@ -4,6 +4,7 @@ using ErccDev.Foundation.Core.Input;
 using ErccDev.Foundation.Input.Shared;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using DefaultInputActions = ErccDev.Foundation.Input.Shared.DefaultInputActions;
 
 namespace ErccDev.Foundation.Input.Gamepad
 {
@@ -127,11 +128,44 @@ namespace ErccDev.Foundation.Input.Gamepad
                 SetButton(button, false);
         }
 
+        protected override GamepadInputConfig CreateDefaultConfig()
+        {
+            var defaults = ScriptableObject.CreateInstance<GamepadInputConfig>();
+            defaults.moveAction    = DefaultInputActions.Gamepad(nameof(defaults.moveAction));
+            defaults.lookAction    = DefaultInputActions.Gamepad(nameof(defaults.lookAction));
+            defaults.buttonSouth   = DefaultInputActions.Gamepad(nameof(defaults.buttonSouth));
+            defaults.buttonEast    = DefaultInputActions.Gamepad(nameof(defaults.buttonEast));
+            defaults.buttonWest    = DefaultInputActions.Gamepad(nameof(defaults.buttonWest));
+            defaults.buttonNorth   = DefaultInputActions.Gamepad(nameof(defaults.buttonNorth));
+            defaults.leftShoulder  = DefaultInputActions.Gamepad(nameof(defaults.leftShoulder));
+            defaults.rightShoulder = DefaultInputActions.Gamepad(nameof(defaults.rightShoulder));
+            defaults.startButton   = DefaultInputActions.Gamepad(nameof(defaults.startButton));
+            defaults.selectButton  = DefaultInputActions.Gamepad(nameof(defaults.selectButton));
+            defaults.leftTrigger   = DefaultInputActions.Gamepad(nameof(defaults.leftTrigger));
+            defaults.rightTrigger  = DefaultInputActions.Gamepad(nameof(defaults.rightTrigger));
+            defaults.dpad          = DefaultInputActions.Gamepad(nameof(defaults.dpad));
+            return defaults;
+        }
+
         protected override void ValidateOrWarn()
         {
 #if UNITY_EDITOR
             if (config == null)
                 Debug.LogWarning($"[{nameof(GamepadInputSystem)}] Missing config ScriptableObject.", this);
+            else if (!HasAnyAction(config))   // a partial config is normal: only an empty one is worth a warning
+                ConfigWarnings.EmptyFields(this, (nameof(config.moveAction),    config.moveAction),
+                                                 (nameof(config.lookAction),    config.lookAction),
+                                                 (nameof(config.buttonSouth),   config.buttonSouth),
+                                                 (nameof(config.buttonEast),    config.buttonEast),
+                                                 (nameof(config.buttonWest),    config.buttonWest),
+                                                 (nameof(config.buttonNorth),   config.buttonNorth),
+                                                 (nameof(config.leftShoulder),  config.leftShoulder),
+                                                 (nameof(config.rightShoulder), config.rightShoulder),
+                                                 (nameof(config.startButton),   config.startButton),
+                                                 (nameof(config.selectButton),  config.selectButton),
+                                                 (nameof(config.leftTrigger),   config.leftTrigger),
+                                                 (nameof(config.rightTrigger),  config.rightTrigger),
+                                                 (nameof(config.dpad),          config.dpad));
 #endif
         }
 
@@ -145,6 +179,10 @@ namespace ErccDev.Foundation.Input.Gamepad
             if (isActiveAndEnabled)   // ending the gesture raises events: a listener may have disabled it
                 EnableModule();
         }
+
+        static bool HasAnyAction(GamepadInputConfig c)
+            => c.moveAction   || c.lookAction    || c.buttonSouth  || c.buttonEast   || c.buttonWest   || c.buttonNorth
+            || c.leftShoulder || c.rightShoulder || c.startButton  || c.selectButton || c.leftTrigger  || c.rightTrigger || c.dpad;
 
         // ---------- Wiring helpers ----------
 
