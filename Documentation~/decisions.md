@@ -8,7 +8,7 @@ Why the package works the way it does, and when to reconsider. Add an entry when
 
 **Why:** those packages are heavy and many games do not use them. Splitting the rest would add references to every game's asmdef without removing a dependency.
 
-**Exceptions:** Save, Input and Audio are their own assemblies, with no dependency on the rest, so each can become a separate package. See the [design notes](saving.md#design-notes) of Save. With Input apart, the core does not need the Input System. To move Audio to its own package, either the core depends on that package or the `audioManager` slot of `FoundationRoot` becomes a generic one, like the loader slot. Tutorial is apart too, but it does depend on the core: see the next entry.
+**Exceptions:** Save, Input and Audio are their own assemblies, with no dependency on the rest, so each can become a separate package. See the [design notes](saving.md#design-notes) of Save. With Input apart, the core does not need the Input System. To move Audio to its own package, either the core depends on that package or the `audioManager` slot of `FoundationRoot` becomes a generic one, like the loader slot. Tutorial is apart too: see the next entry. Events and Services are in `ErccDev.Foundation.Shared`, so Tutorial can use them without the core.
 
 Haptics and UI are apart for the same kind of reason. Cameras needs haptics without Input, and Input may not reference another Foundation assembly, so Haptics stands alone and `Input.Haptics` bridges the two. The safe area component is needed by more than one module's prefabs.
 
@@ -23,6 +23,10 @@ Haptics and UI are apart for the same kind of reason. Cameras needs haptics with
 **Why:** it can be separated or replaced on its own, and the compiler enforces the boundary of the module. It also keeps the Input System, which `InputActionCondition` needs, out of the core.
 
 **Cost:** an asmdef that references `ErccDev.Foundation` by name must add this one too. The namespace no longer matches the folder. `WiringCheck`, internal to the core, is copied.
+
+**Core:** since 2.7.0 it does not reference the core. It shares Events and Services with it through `ErccDev.Foundation.Shared`, whose namespaces did not change.
+
+**Left for 3.0:** rename the namespace to `ErccDev.Foundation.Tutorial`; delete the obsolete `TutorialContext`; make Save optional behind a progress store interface; make the `EventBus` events opt-in; turn `cloneConditions` on by default; drop `arrowAnimationName`.
 
 **Reconsider if:** the module becomes its own package. Rename the namespace then, in a major version.
 
@@ -92,13 +96,13 @@ Haptics and UI are apart for the same kind of reason. Cameras needs haptics with
 
 **Why:** its job is a fixed startup order. Games change a step by overriding a `Boot*` method.
 
-## Plain prefabs for touch input
+## Plain prefabs for touch input and tutorials
 
-**Choice:** the package ships neutral prefabs for touch controls that work as they are. The other modules ship base classes and no UI yet.
+**Choice:** the package ships neutral prefabs for touch controls and for the tutorial that work as they are. The other modules ship base classes and no UI yet.
 
 **Why:** the look is the part that changes most between games, but a joystick that has to be built by hand is not drop-in.
 
-**Cost:** games restyle the prefabs, and each one still writes its own toast view and tutorial UI.
+**Cost:** games restyle the prefabs, and each one still writes its own toast view. The tutorial prefab needs TextMeshPro's resources imported once; its overlay draws a rectangular hole with plain quads and moves the hand by code, so there is no shader, stencil or Animator to maintain.
 
 ## Input defaults are created at runtime
 

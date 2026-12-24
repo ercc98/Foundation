@@ -2,7 +2,7 @@
 
 ## Service context
 
-`IServiceContext` gives conditions and rewards access to your systems. Namespace: `ErccDev.Foundation.Core.Services`.
+`IServiceContext` gives conditions and rewards access to your systems. Namespace: `ErccDev.Foundation.Core.Services`. Assembly: `ErccDev.Foundation.Shared`, which your asmdef must reference.
 
 ```csharp
 var context = new GameContext()
