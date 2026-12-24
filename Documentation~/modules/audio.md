@@ -2,6 +2,8 @@
 
 Plays sounds by id in five categories (`Ambient`, `Music`, `SFX`, `UI` and `Voice`) and remembers the player's volumes. Namespace: `ErccDev.Foundation.Audio`.
 
+It is its own assembly, `ErccDev.Foundation.Audio`, and depends only on Unity. If your scripts have their own asmdef, add it to the references.
+
 ## Set up
 
 1. Create an **ErccDev > Audio > Sound Group** per category and add its sounds: id, clip, volume and optional random variation of volume and pitch.

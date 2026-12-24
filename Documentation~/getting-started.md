@@ -23,7 +23,7 @@ Install these only if you use the module:
 
 Outside those ranges the module does not compile and Unity gives no warning: you only see "type not found" errors in your code.
 
-If your scripts have their own asmdef, reference `ErccDev.Foundation`, plus `ErccDev.Foundation.Save`, `.Save.Newtonsoft`, `.Tutorial`, `.Input`, `.Input.UGUI`, `.Loader`, `.Cameras` or `.Bootstrap` if you use them.
+If your scripts have their own asmdef, reference `ErccDev.Foundation`, plus `ErccDev.Foundation.Save`, `.Save.Newtonsoft`, `.Audio`, `.Tutorial`, `.Input`, `.Input.UGUI`, `.Loader`, `.Cameras` or `.Bootstrap` if you use them.
 
 ## 2. Create the root
 

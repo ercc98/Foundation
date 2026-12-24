@@ -5,6 +5,7 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "ErccDev.Foundation",
+        "ErccDev.Foundation.Audio",
         "ErccDev.Foundation.Save",
         "ErccDev.Foundation.Tutorial"
     ],

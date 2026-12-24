@@ -1,0 +1,14 @@
+{
+    "name": "ErccDev.Foundation.Audio",
+    "rootNamespace": "ErccDev.Foundation.Audio",
+    "references": [],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
