@@ -1,6 +1,6 @@
 # Input
 
-Components that turn Input System actions and touches into gestures, plus gamepad state and an on-screen joystick. Each one takes a settings asset. Namespace: `ErccDev.Foundation.Input`.
+Components that turn Input System actions and touches into gestures, plus gamepad state and on-screen controls. They work with no settings asset. Namespace: `ErccDev.Foundation.Input`. For a first run, see the [touch quick start](touch-quick-start.md).
 
 | Component | Reads | Interfaces | Settings asset |
 |---|---|---|---|
@@ -25,9 +25,15 @@ To write your own module, derive from `InputModule<TConfig>`. It keeps its origi
 
 ## Set up
 
+Add the component. With no settings assigned it creates its own in `Awake`, with the default values and default actions.
+
+To tune it or to use your own actions:
+
 1. Create the settings from **ErccDev > Input**.
 2. Assign its actions. For swipe, steering, tap and pan, bind `pointerPosition` to `<Pointer>/position` and `pointerPress` to `<Pointer>/press`. Pinch, twist and the joystick need no actions.
-3. Add the component and assign the settings.
+3. Assign the settings to the component.
+
+An assigned asset is used as it is. If its actions are empty the component stays inactive and, in the Editor, warns with the names of the empty fields. Setting `Config = null` from code turns the component off.
 
 ```csharp
 using UnityEngine;
@@ -46,6 +52,28 @@ public class LaneChanger : MonoBehaviour
     private void MoveRight() { }
 }
 ```
+
+## Events without code
+
+Each of these adds its system and exposes its events in the Inspector:
+
+| Component | UnityEvents |
+|---|---|
+| `SwipeEvents` | `onSwipeLeft`, `onSwipeRight`, `onSwipeUp`, `onSwipeDown` |
+| `TapEvents` | `onTap`, `onDoubleTap`, `onLongPress` (position) |
+| `PanEvents` | `onPanStarted`, `onPan` (delta), `onPanEnded` (velocity) |
+| `PinchEvents` | `onPinchStarted`, `onPinchScale`, `onPinchEnded` |
+| `TwistEvents` | `onTwist` (degrees) |
+
+## Objects and camera
+
+`TouchTransform` drags, scales and rotates its object; `CameraPanZoom` pans and zooms a camera. Both are in `ErccDev.Foundation.Input.Manipulation` and need no collider.
+
+- They use a gesture system on the same object if there is one, otherwise a shared hidden set that ignores presses over UI. A scene with its own `PanInputSystem` elsewhere reads the same finger twice.
+- The hit test is the projected bounds of the renderers, at least `minTouchSize` wide. The nearest object to the camera wins. Override `Contains` for an exact shape.
+- A pan belongs to the object where it started, otherwise to the camera. Pinch and twist belong to the object under their first midpoint.
+- With Cinemachine, set `target` to the Cinemachine camera. Only panning works, because the lens belongs to that camera.
+- `useBounds` limits the position of the target along the plane, not what is visible.
 
 Distances in the settings adapt to the screen density. Positions, deltas and speeds in the events are raw screen pixels.
 
@@ -142,7 +170,26 @@ Without a touchscreen, hold **left Alt** and the left mouse button, then drag. A
 
 `Value` goes from -1 to 1 with a radial dead zone, the same as a gamepad stick. `axes` limits it to one axis and `snapToEightDirections` rounds the direction.
 
-To feed a virtual gamepad instead of a C# interface, use the Input System's `OnScreenStick`.
+To feed a virtual gamepad instead of a C# interface, use the Input System's `OnScreenStick`. That is the choice for games that read `InputAction`s directly, but it makes a pad appear connected.
+
+## Touch buttons and gamepad
+
+These need uGUI, except the first interface and `ActiveInputDevice`.
+
+- `TouchButton` (`ITouchButtonInput`) reports `Pressed` and `Released`, and follows one finger. `onClicked` fires only when released inside it.
+- `TouchGamepadInput` merges joysticks, buttons and a real gamepad behind `IGamepadSticksInput` and `IGamepadButtonsInput`. The larger stick wins, and a button is held while either source holds it. `IsConnected` means a real pad.
+- `TouchControlsVisibility` hides `controls` while a gamepad is in use. Put it on a parent of them.
+- `ActiveInputDevice.Current` and `Changed` (`ErccDev.Foundation.Input.Devices`) say whether the player is using `Touch` or a `Gamepad`. A pad button, or a stick or trigger past 0.3, switches to the pad; a touch, or losing the last pad, switches back. Connecting a pad changes nothing. In the Editor a mouse click counts as a touch.
+
+## Prefabs and safe area
+
+`VirtualJoystick`, `TouchButton` and `TouchControls` are in `Runtime/Input/UGUI/Prefabs`, and in **GameObject > ErccDev > Input**. They are plain: restyle them as you like.
+
+`SafeAreaFitter` (`ErccDev.Foundation.UI`) keeps a RectTransform inside the screen's safe area. Make it a stretched, direct child of a full-screen Canvas.
+
+## Haptics
+
+`GestureHaptics` vibrates on taps, long presses and swipes, read from the systems on the same object. Add it after them. It is in `ErccDev.Foundation.Input.Haptics`. See [Haptics](haptics.md).
 
 ## Gamepad
 

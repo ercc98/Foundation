@@ -30,6 +30,12 @@ Distributed via UPM git URL: `https://github.com/ercc98/Foundation.git`.
     references only the Input System, never another Foundation assembly, and core must not reference it or the Input System
     (`AssemblyGatingTests` checks it). `Input/UGUI/` (`ErccDev.Foundation.Input.UGUI`) is gated by uGUI like the optional modules.
     `InputModule<T>` lives in `Input/Module` and keeps its legacy namespace `ErccDev.Foundation.Core.Input`. Its tests have their own asmdefs.
+  - `Haptics/` is its own assembly, `ErccDev.Foundation.Haptics`, with no Foundation references; core does not reference it, Cameras does.
+    Its namespace stays `ErccDev.Foundation.Core.Haptics`. `Input/Haptics/` (`ErccDev.Foundation.Input.Haptics`) is the only bridge and
+    references just Input and Haptics. The native code (`Haptics/Plugins/iOS`, `AndroidHaptics.cs`) is not covered by the tests.
+  - `UI/` (`ErccDev.Foundation.UI`, `SafeAreaFitter`) has no references. Prefabs may use `SafeAreaFitter`, but no asmdef may reference
+    `ErccDev.Foundation.UI`.
+  - `Editor/Input/` (`ErccDev.Foundation.Input.Editor`, gated by uGUI) holds the menu for the prefabs in `Runtime/Input/UGUI/Prefabs`.
   - `Tutorial/` is its own assembly, `ErccDev.Foundation.Tutorial`, always compiled. It references core, Save and the Input System (for
     `InputActionCondition`), never `ErccDev.Foundation.Input*`, and core must not reference it (`CoreAssemblyTests`, `TutorialAssemblyTests`).
     Its namespace stays `ErccDev.Foundation.Core.Tutorial`. Its tests live in `Tests/PlayMode/Tutorial` with their own asmdef.
