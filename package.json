@@ -2,7 +2,7 @@
   "name": "com.erccdev.foundation",
   "version": "2.3.0",
   "displayName": "ErccDev Foundation",
-  "description": "Reusable Unity utilities: Core (events, factories, pooling, save, achievements, collection, notifications, FoundationRoot bootstrap), Tutorial (own assembly: steps, events, built-in conditions, resume), Audio, Input (own assembly: swipe, tap, long press, pan, pinch, twist, steering, virtual joystick and gamepad, gesture events, drag/zoom components and touch control prefabs), Haptics (own assembly: native iOS and Android presets), Loader, Cameras, Bootstrap (splash; optional, they need Addressables/Cinemachine), a safe area component, editor tools and Quick Start and Touch Controls samples.",
+  "description": "Reusable Unity utilities: Core (events, factories, pooling, save, achievements, collection, notifications, FoundationRoot bootstrap), Tutorial (own assembly: steps, events, built-in conditions, resume), Audio, Input (own assembly: swipe, tap, long press, pan, pinch, twist, steering, virtual joystick and gamepad, gesture events, drag/zoom components and touch control prefabs), Haptics (own assembly: native iOS and Android presets), Loader, Cameras, Bootstrap (splash; optional, they need Addressables/Cinemachine), a safe area component, editor tools and Quick Start, Touch Controls and Save Slots samples.",
   "unity": "6000.2",
   "documentationUrl": "https://github.com/ercc98/Foundation#readme",
   "changelogUrl": "https://github.com/ercc98/Foundation/blob/main/CHANGELOG.md",
@@ -19,6 +19,11 @@
       "displayName": "Touch Controls",
       "description": "On-screen stick and buttons, objects to drag, camera pan and zoom, and haptic buttons, ready to play.",
       "path": "Samples~/TouchControls"
+    },
+    {
+      "displayName": "Save Slots",
+      "description": "A menu with three save slots, a coin counter saved in the background, delete and back, ready to play.",
+      "path": "Samples~/SaveSlots"
     },
     {
       "displayName": "Deprecation Templates",

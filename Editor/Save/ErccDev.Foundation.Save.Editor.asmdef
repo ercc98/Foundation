@@ -1,0 +1,14 @@
+{
+    "name": "ErccDev.Foundation.Save.Editor",
+    "rootNamespace": "ErccDev.Foundation.Core.Save.Editor",
+    "references": ["ErccDev.Foundation.Save"],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

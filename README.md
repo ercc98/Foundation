@@ -8,7 +8,7 @@ ErccDev Foundation provides a set of reusable Unity utilities intended to speed 
 
 ## Features
 - **Core**: Event bus (`EventBus`, with the package's event names in `FoundationEvents`), object factories and pooling (`IPoolable`), saving (`SaveService`, `SaveStore`, `GameDataServiceBase`), pause and gameplay-session services, and lightweight animation helpers.
-  - **Save** (own assembly, `ErccDev.Foundation.Save`): JSON files with automatic backup restore, a cached key-value store (`SaveStore.Set("coins", 10)`), optional schema versions with migration, gzip and AES encryption with an integrity check, and an optional Newtonsoft serializer for dictionaries, sets and polymorphism. See the [saving guide](Documentation~/saving.md).
+  - **Save** (own assembly, `ErccDev.Foundation.Save`): JSON files with automatic backup restore, a cached key-value store (`SaveStore.Set("coins", 10)`), optional schema versions with migration, gzip and AES encryption with an integrity check, and an optional Newtonsoft serializer for dictionaries, sets and polymorphism. Save slots (`SaveSlots.Select("slot1")`), background saves during play (`SaveObjectAsync`) and a window to look at the files (`ErccDev/Save/Save Data`). See the [quick start](Documentation~/save-quick-start.md) and the [saving guide](Documentation~/saving.md).
   - **FoundationRoot** (`Core/Bootstrap`): drop-in bootstrap that wires only the services you assign (EventBus, Save, Notifications, Audio, Loader); menu `ErccDev/Foundation/Create Foundation Root`.
   - **Services** (`IServiceContext`, `ServiceContext`, `GameContext`): one type-keyed service registry handed to achievement conditions, rewards and tutorial steps.
   - **Achievements**: Achievement system with persistent progress; conditions and rewards receive an `IServiceContext`.
@@ -29,6 +29,7 @@ ErccDev Foundation provides a set of reusable Unity utilities intended to speed 
 Import them from **Package Manager → ErccDev Foundation → Samples**:
 - **Quick Start**: a scene with `FoundationRoot`, notifications, a collection and input.
 - **Touch Controls**: on-screen stick and buttons, objects to drag, camera pan and zoom, and haptic buttons.
+- **Save Slots**: a menu with three slots, a coin counter saved in the background, delete and back.
 - **Deprecation Templates**: copy-paste versions of the types removed in 2.0 (`ICollectible`, `SettingsData`, `PlayerProfileData`).
 
 ## Installation (UPM via Git URL)
