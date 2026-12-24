@@ -28,6 +28,51 @@ audio.Toggle(SoundCategory.SFX, false);       // mute, keeps the saved volume
 
 Every method that takes an id also accepts an enum, and uses the name of its value.
 
+## Master volume
+
+The manager implements `IAudioMasterService`: one volume and one mute on top of every category, with or without a mixer.
+
+```csharp
+IAudioMasterService master = GameAudio.Instance;
+
+master.SetMasterVolume(0.8f);   // saved; the category volumes do not change
+master.ToggleMaster(false);     // mutes everything, keeps the saved volume
+```
+
+The mixer needs no extra parameter: each category receives its volume multiplied by the master.
+
+## Control a sound while it plays
+
+`Play` is fire and forget. To stop or change a sound later, use `IAudioControlService`. Each sound gets a source of its own, so sounds do not affect each other in any category.
+
+```csharp
+IAudioControlService control = GameAudio.Instance;
+
+IAudioHandle engine = control.PlayControlled("engine", SoundCategory.SFX, loop: true);
+engine.Volume = 0.6f;    // on top of the entry, category and master volumes
+engine.Pitch  = 1.3f;
+engine.Stop(0.5f);       // fades out, 0 stops at once
+
+control.PlayControlled("line_1", SoundCategory.Voice).Ended += reason =>
+{
+    if (reason == AudioEndReason.Completed) control.PlayControlled("line_2", SoundCategory.Voice);
+};
+```
+
+- `PlayControlled` never returns null. If the sound cannot start, the handle is already ended with `NotPlayed`.
+- `Ended` is raised once. If you subscribe after the sound ended, your listener is called at once.
+- Calls on an ended handle are ignored.
+- Disabling the manager stops its controlled sounds.
+
+## Pause a category
+
+```csharp
+control.PauseCategory(SoundCategory.SFX);    // loops, fades, one-shots and controlled sounds
+control.ResumeCategory(SoundCategory.SFX);
+```
+
+While a category is paused, `Play` is ignored, and new loops and controlled sounds start paused. A sound paused through its handle stays paused when the category resumes.
+
 ## Fade loops
 
 The manager also implements `IAudioFadeService`. A fade of 0 seconds or less is the instant call.
@@ -39,7 +84,7 @@ fades.PlayLoop("boss_theme", SoundCategory.Music, 1.5f);   // crossfades from th
 fades.StopLoop(SoundCategory.Music, 2f);                    // fades out
 ```
 
-Fades run on unscaled time, so they finish while the game is paused. The outgoing loop moves to a fade voice, a copy of the category's source, so the category is free for the next loop at once. An instant `PlayLoop` or `StopLoop` cuts any fade of that category, and disabling the manager completes them.
+Fades run on unscaled time, so they finish while `Time.timeScale` is 0. They wait while their category is paused. The outgoing loop moves to a fade voice, a copy of the category's source, so the category is free for the next loop at once. An instant `PlayLoop` or `StopLoop` cuts any fade of that category, and disabling the manager completes them.
 
 ## Variations and repeats
 
@@ -48,7 +93,7 @@ Fades run on unscaled time, so they finish while the game is paused. The outgoin
 
 ## Store the settings elsewhere
 
-Volumes are saved in `PlayerPrefs` and written to disk when the app is paused or quits. To keep them with the rest of your settings, implement `IAudioSettingsStore` and pass it to `SetSettingsStore`. If your store buffers writes, implement `IFlushableAudioSettingsStore` too: the manager calls `Flush` at the same moments. To build a settings screen, read the current values from `SettingsStore`.
+Volumes are saved in `PlayerPrefs` and written to disk when the app is paused or quits. To keep them with the rest of your settings, implement `IAudioSettingsStore` and pass it to `SetSettingsStore`. If your store buffers writes, implement `IFlushableAudioSettingsStore` too: the manager calls `Flush` at the same moments. To save the master volume too, implement `IMasterAudioSettingsStore`; without it, the master works but is not saved. To build a settings screen, read the current values from `SettingsStore`.
 
 ## Limits
 
@@ -56,4 +101,5 @@ Volumes are saved in `PlayerPrefs` and written to disk when the app is paused or
 - A category plays one loop at a time. A one-shot played in a category whose loop is running keeps the loop's volume and pitch: its pitch variation is ignored, and it is never louder than the loop.
 - Each category has one fade voice: starting a second crossfade before the first one ends cuts the oldest loop.
 - Without a mixer, a volume change reaches the running loop and the next one-shots, not one-shots already playing.
+- Controlled sounds have no limit: each one that overlaps adds a source, and free sources are reused. Use `minInterval` to limit bursts.
 - If an id does not exist, a warning is logged and nothing plays.

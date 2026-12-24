@@ -11,7 +11,7 @@ namespace ErccDev.Foundation.Audio
     /// GameObject, and subclasses overriding Awake/Start/OnDisable/OnDestroy must call base.
     /// Volumes go to the mixer when one is assigned; without it they scale the sources directly.
     /// </summary>
-    public abstract class AudioManagerBase : MonoBehaviour, IAudioService, IAudioFadeService
+    public abstract class AudioManagerBase : MonoBehaviour, IAudioService, IAudioFadeService, IAudioMasterService, IAudioControlService
     {
         [Header("Sound Groups (ScriptableObjects)")]
         public SoundGroup ambientGroup;
@@ -48,6 +48,17 @@ namespace ErccDev.Foundation.Audio
         private readonly Dictionary<SoundCategory, AudioSource> _fadeVoice = new();
         private readonly Dictionary<SoundCategory, Coroutine>   _fadeIn    = new();
         private readonly Dictionary<SoundCategory, Coroutine>   _fadeOut   = new();
+
+        // Controlled sounds: one source each, taken from (and returned to) a list of free ones per category.
+        private readonly List<AudioHandle> _handles = new();
+        private readonly Dictionary<SoundCategory, Stack<AudioSource>> _freeVoices = new();
+        private readonly HashSet<SoundCategory> _pausedCategories = new();
+        private Coroutine _handleRunner;
+        private bool _stoppingHandles;
+
+        // Master when the settings store cannot hold it (see IMasterAudioSettingsStore)
+        private float _masterVolume  = 1f;
+        private bool  _masterEnabled = true;
 
         private static AudioManagerBase _instance;
         private IAudioSettingsStore _settings;
@@ -90,11 +101,12 @@ namespace ErccDev.Foundation.Audio
             if (_instance == this) LoadPersistedSettings();
         }
 
-        /// <summary>Finishes running fades at once (coroutines stop on disable). Overrides must call <c>base.OnDisable()</c>.</summary>
+        /// <summary>Finishes running fades and stops controlled sounds (nothing updates them while disabled). Overrides must call <c>base.OnDisable()</c>.</summary>
         protected virtual void OnDisable()
         {
             foreach (SoundCategory cat in Enum.GetValues(typeof(SoundCategory)))
                 CompleteFades(cat);
+            StopHandles();
         }
 
         /// <summary>Releases the singleton slot. Overrides must call <c>base.OnDestroy()</c>.</summary>
@@ -116,15 +128,8 @@ namespace ErccDev.Foundation.Audio
 
         public void Play(string id, SoundCategory category)
         {
-            var entry  = GetGroup(category)?.Get(id);
-            var source = GetSource(category);
-            var clip   = entry?.PickClip();
-            if (clip == null || source == null)
-            {
-                Debug.LogWarning($"[Audio] '{id}' not found in {category}.");
-                return;
-            }
-            if (!PassesInterval(entry)) return;
+            if (!TryResolve(id, category, "", out var entry, out var source, out var clip)) return;
+            if (IsCategoryPaused(category) || !PassesInterval(entry)) return;
 
             float gain = CategoryGain(category);
 
@@ -151,14 +156,7 @@ namespace ErccDev.Foundation.Audio
 
         public void PlayLoop(string id, SoundCategory category)
         {
-            var entry  = GetGroup(category)?.Get(id);
-            var source = GetSource(category);
-            var clip   = entry?.PickClip();
-            if (clip == null || source == null)
-            {
-                Debug.LogWarning($"[Audio] Loop '{id}' not found in {category}.");
-                return;
-            }
+            if (!TryResolve(id, category, "Loop ", out var entry, out var source, out var clip)) return;
 
             CancelFades(category);
             StartLoop(category, source, entry, clip, 1f);
@@ -170,7 +168,7 @@ namespace ErccDev.Foundation.Audio
         {
             CancelFades(category);
             var src = GetSource(category);
-            if (src != null && src.isPlaying && src.loop) src.Stop();
+            if (src != null && src.loop && (src.isPlaying || IsCategoryPaused(category))) src.Stop();   // isPlaying is false while paused
             ForgetLoop(category);
         }
 
@@ -206,10 +204,10 @@ namespace ErccDev.Foundation.Audio
             LoadPersistedSettings();
         }
 
-        /// <summary>Pushes a volume to the mixer (or, without one, to the running loop) without touching the persisted preference.</summary>
+        /// <summary>Pushes a volume, scaled by the master, to the mixer (or, without one, to the running loop) without touching the persisted preference.</summary>
         protected void ApplyVolume(SoundCategory category, float volume01)
         {
-            volume01 = Mathf.Clamp01(volume01);
+            volume01 = Mathf.Clamp01(volume01) * MasterGain;
             if (audioMixer != null)
             {
                 float dB = Mathf.Log10(Mathf.Clamp(volume01, 0.0001f, 1f)) * 20f;
@@ -238,14 +236,7 @@ namespace ErccDev.Foundation.Audio
         {
             if (fadeSeconds <= 0f || !isActiveAndEnabled) { PlayLoop(id, category); return; }
 
-            var entry  = GetGroup(category)?.Get(id);
-            var source = GetSource(category);
-            var clip   = entry?.PickClip();
-            if (clip == null || source == null)
-            {
-                Debug.LogWarning($"[Audio] Loop '{id}' not found in {category}.");
-                return;
-            }
+            if (!TryResolve(id, category, "Loop ", out var entry, out var source, out var clip)) return;
 
             CancelFades(category);
             if (LoopRunning(category, source)) FadeOutOnVoice(category, source, fadeSeconds);
@@ -272,6 +263,61 @@ namespace ErccDev.Foundation.Audio
             ForgetLoop(category);
         }
 
+        // ---------------- IAudioMasterService ----------------
+
+        public float MasterVolume  => SettingsStore is IMasterAudioSettingsStore m ? m.GetMasterVolume()  : _masterVolume;
+        public bool  MasterEnabled => SettingsStore is IMasterAudioSettingsStore m ? m.GetMasterEnabled() : _masterEnabled;
+
+        public void SetMasterVolume(float volume01)
+        {
+            _masterVolume = Mathf.Clamp01(volume01);
+            (SettingsStore as IMasterAudioSettingsStore)?.SetMasterVolume(_masterVolume);
+            LoadPersistedSettings();   // every category depends on the master
+        }
+
+        public void ToggleMaster(bool isOn)
+        {
+            _masterEnabled = isOn;
+            (SettingsStore as IMasterAudioSettingsStore)?.SetMasterEnabled(isOn);
+            LoadPersistedSettings();
+        }
+
+        // ---------------- IAudioControlService ----------------
+
+        public IAudioHandle PlayControlled(string id, SoundCategory category, bool loop = false)
+        {
+            if (!TryResolve(id, category, "", out var entry, out var source, out var clip)) return AudioHandle.NotPlayed();
+            if (_stoppingHandles || !isActiveAndEnabled || !PassesInterval(entry))          return AudioHandle.NotPlayed();
+
+            var voice = TakeVoice(category, source);
+            voice.clip = clip;
+            voice.loop = loop;
+
+            var handle = new AudioHandle(voice, category, JitteredVolume(entry), JitteredPitch(entry),
+                                         () => CategoryGain(category), IsCategoryPaused(category));
+            _handles.Add(handle);
+            _handleRunner ??= StartCoroutine(RunHandles());
+            return handle;
+        }
+
+        public IAudioHandle PlayControlled(Enum id, SoundCategory category, bool loop = false) => PlayControlled(id.ToString(), category, loop);
+
+        public void PauseCategory(SoundCategory category)
+        {
+            if (!_pausedCategories.Add(category)) return;
+            foreach (var src in SharedSources(category)) src.Pause();
+            foreach (var h in _handles) if (h.Category == category) h.SetCategoryPaused(true);
+        }
+
+        public void ResumeCategory(SoundCategory category)
+        {
+            if (!_pausedCategories.Remove(category)) return;
+            foreach (var src in SharedSources(category)) src.UnPause();
+            foreach (var h in _handles) if (h.Category == category) h.SetCategoryPaused(false);
+        }
+
+        public bool IsCategoryPaused(SoundCategory category) => _pausedCategories.Contains(category);
+
         // ---------------- Helpers ----------------
 
         protected AudioSource GetSource(SoundCategory c) => c switch
@@ -294,9 +340,22 @@ namespace ErccDev.Foundation.Audio
             _ => null
         };
 
-        /// <summary>Volume multiplier for the sources: 1 with a mixer (it holds the volumes), else the saved volume, 0 when muted.</summary>
+        /// <summary>Volume multiplier for the sources: 1 with a mixer (it holds the volumes), else category and master volume, 0 when muted.</summary>
         protected float CategoryGain(SoundCategory c)
-            => audioMixer != null ? 1f : (SettingsStore.GetEnabled(c) ? SettingsStore.GetVolume(c) : 0f);
+            => audioMixer != null ? 1f : (SettingsStore.GetEnabled(c) ? SettingsStore.GetVolume(c) * MasterGain : 0f);
+
+        float MasterGain => MasterEnabled ? MasterVolume : 0f;
+
+        bool TryResolve(string id, SoundCategory category, string kind, out SoundEntry entry, out AudioSource source, out AudioClip clip)
+        {
+            entry  = GetGroup(category)?.Get(id);
+            source = GetSource(category);
+            clip   = entry?.PickClip();
+            if (clip != null && source != null) return true;
+
+            Debug.LogWarning($"[Audio] {kind}'{id}' not found in {category}.");
+            return false;
+        }
 
         void StartLoop(SoundCategory category, AudioSource source, SoundEntry entry, AudioClip clip, float level)
         {
@@ -311,11 +370,12 @@ namespace ErccDev.Foundation.Audio
             source.pitch  = 1f;     // a one-shot's pitch jitter must not carry into the loop
             source.loop   = true;
             source.Play();
+            if (IsCategoryPaused(category)) source.Pause();
         }
 
         // source.loop alone is not enough: it stays set after StopLoop, while one-shots keep the source playing.
         bool LoopRunning(SoundCategory category, AudioSource source)
-            => source != null && source.isPlaying && _currentLoop.ContainsKey(category);
+            => source != null && _currentLoop.ContainsKey(category) && (source.isPlaying || IsCategoryPaused(category));
 
         void ForgetLoop(SoundCategory category)
         {
@@ -397,12 +457,14 @@ namespace ErccDev.Foundation.Audio
         static float JitteredVolume(SoundEntry e)
             => Mathf.Clamp01(e.volume + UnityEngine.Random.Range(-e.volumeJitter, e.volumeJitter));
 
+        static float JitteredPitch(SoundEntry e)
+            => Mathf.Clamp(1f + UnityEngine.Random.Range(-e.pitchJitter, e.pitchJitter), 0.5f, 2f);
+
         static void ApplyJitter(AudioSource src, SoundEntry e, float gain = 1f)
         {
             if (!src || e == null) return;
-            float p = 1f + UnityEngine.Random.Range(-e.pitchJitter, e.pitchJitter);
             src.volume = JitteredVolume(e) * gain;
-            src.pitch  = Mathf.Clamp(p, 0.5f, 2f);
+            src.pitch  = JitteredPitch(e);
         }
 
         void LoadPersistedSettings()
@@ -416,6 +478,67 @@ namespace ErccDev.Foundation.Audio
         }
 
         void FlushSettings() => (SettingsStore as IFlushableAudioSettingsStore)?.Flush();
+
+        // ---------------- Controlled sounds ----------------
+
+        // The sources that hold loops, fades and one-shots; controlled sounds pause through their handle.
+        IEnumerable<AudioSource> SharedSources(SoundCategory category)
+        {
+            var main = GetSource(category);
+            if (main != null) yield return main;
+            if (_fadeVoice.TryGetValue(category, out var fade) && fade != null) yield return fade;
+            if (category != SoundCategory.SFX) yield break;
+            foreach (var v in _sfxPool) if (v != null) yield return v;
+        }
+
+        AudioSource TakeVoice(SoundCategory category, AudioSource main)
+        {
+            if (_freeVoices.TryGetValue(category, out var free))
+                while (free.Count > 0)
+                    if (free.Pop() is var v && v != null) return v;
+
+            var voice = CloneSource(main, main.transform.parent ?? transform, $"{category}ControlledVoice");
+            voice.Stop();   // the clone of a source set to play on awake starts by itself
+            return voice;
+        }
+
+        // A coroutine and not Update: a subclass that declares its own Update would hide it.
+        IEnumerator RunHandles()
+        {
+            while (_handles.Count > 0)
+            {
+                yield return null;
+                // Listeners of Ended may add handles or stop others: nothing leaves the list until the sweep.
+                for (int i = 0; i < _handles.Count; i++) _handles[i].Tick(Time.unscaledDeltaTime);
+                SweepHandles();
+            }
+            _handleRunner = null;
+        }
+
+        void SweepHandles()
+        {
+            for (int i = _handles.Count - 1; i >= 0; i--)
+            {
+                var h = _handles[i];
+                if (!h.IsEnded) continue;
+                _handles.RemoveAt(i);
+                if (h.Source == null) continue;
+                h.Source.clip = null;   // let the clip unload
+                if (!_freeVoices.TryGetValue(h.Category, out var free)) _freeVoices[h.Category] = free = new();
+                free.Push(h.Source);
+            }
+        }
+
+        void StopHandles()
+        {
+            _stoppingHandles = true;    // a listener of Ended must not start another sound now
+            for (int i = 0; i < _handles.Count; i++) _handles[i].Stop();
+            SweepHandles();
+            _stoppingHandles = false;
+
+            if (_handleRunner != null) StopCoroutine(_handleRunner);
+            _handleRunner = null;
+        }
 
         // ---------------- Fades ----------------
 
@@ -433,6 +556,7 @@ namespace ErccDev.Foundation.Audio
             voice.volume = main.volume;
             voice.Play();
             voice.timeSamples = pos;
+            if (IsCategoryPaused(category)) voice.Pause();
             main.Stop();
 
             _fadeOut[category] = StartCoroutine(FadeOut(category, voice, from, seconds));
@@ -448,9 +572,12 @@ namespace ErccDev.Foundation.Audio
 
         float LoopTarget(SoundCategory c) => (_loopVolume.TryGetValue(c, out var v) ? v : 1f) * CategoryGain(c);
 
+        // Fades wait while their category is paused.
+        float FadeStep(SoundCategory c) => IsCategoryPaused(c) ? 0f : Time.unscaledDeltaTime;
+
         IEnumerator FadeIn(SoundCategory category, AudioSource src, float seconds)
         {
-            for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime)
+            for (float t = 0f; t < seconds; t += FadeStep(category))
             {
                 _loopLevel[category] = t / seconds;
                 src.volume = LoopTarget(category) * _loopLevel[category];
@@ -463,7 +590,7 @@ namespace ErccDev.Foundation.Audio
 
         IEnumerator FadeOut(SoundCategory category, AudioSource voice, float from, float seconds)
         {
-            for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime)
+            for (float t = 0f; t < seconds; t += FadeStep(category))
             {
                 voice.volume = from * CategoryGain(category) * (1f - t / seconds);
                 yield return null;
