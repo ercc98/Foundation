@@ -1,5 +1,19 @@
 # Migration guide
 
+## 2.3 → 2.4: Audio has its own assembly
+
+The Audio module (`ErccDev.Foundation.Audio`) moved from `ErccDev.Foundation` to the new assembly `ErccDev.Foundation.Audio`.
+
+- **Your own asmdef references `ErccDev.Foundation` and uses any Audio type** (`AudioManagerBase`, `IAudioService`, `SoundGroup`...): add `ErccDev.Foundation.Audio` to its references. Otherwise it fails with `CS0012` or `CS0246`.
+- **Your scripts are in `Assembly-CSharp`** (no asmdef): nothing to do.
+
+Scripts keep their GUIDs and the namespace is unchanged, so scenes, prefabs, sound groups and saved volumes need nothing.
+
+Also check these, if your game depends on them:
+
+- Without an Audio Mixer, volumes and mute now scale the sources. A saved volume below 1 that had no effect becomes audible.
+- If you subclass `AudioManagerBase` and declare your own `Start`, `OnDisable`, `OnApplicationPause` or `OnApplicationQuit`, you get the warning `CS0114`: add `override` and call the base method.
+
 ## 2.2 → 2.3: Tutorial has its own assembly
 
 The Tutorial module (`ErccDev.Foundation.Core.Tutorial`) moved from `ErccDev.Foundation` to the new assembly `ErccDev.Foundation.Tutorial`.

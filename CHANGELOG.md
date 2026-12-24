@@ -1,4 +1,5 @@
 ## [Unreleased]
+	- Changed packaging (migration note, see MIGRATION.md): Audio is now its own assembly, ErccDev.Foundation.Audio, autoReferenced, always compiled and with no dependencies. The core assembly references it only for FoundationRoot. A consumer asmdef that references ErccDev.Foundation by name and uses any Audio type must also reference ErccDev.Foundation.Audio; Assembly-CSharp needs nothing. Scripts keep their GUIDs and the namespace is unchanged
 	- Added IAudioFadeService, implemented by AudioManagerBase: PlayLoop with a fade (crossfades from the running loop) and StopLoop with a fade, on unscaled time
 	- Added SoundEntry.variations (each play picks a random clip, never the same one twice in a row) and SoundEntry.minInterval (skips repeats of an id inside the window); defaults keep the previous behavior
 	- Added IFlushableAudioSettingsStore, implemented by PlayerPrefsAudioSettingsStore: the manager flushes the store when the app is paused or quits, so a volume set from a slider is no longer lost when the OS kills the app
@@ -9,7 +10,7 @@
 	- Fixed an empty Audio Mixer field throwing in the Editor, and saved volumes not reaching the mixer at startup (SetFloat is ignored during Awake; they are applied again in Start)
 	- Fixed the SFX voice pool cloning the manager when sfxSource sits on the manager's GameObject (the clones destroyed themselves and Play threw); such sources now get a fresh copy of their settings
 	- Subclass note (CS0108, CS0114): new members on AudioManagerBase: Start, OnDisable, OnApplicationPause, OnApplicationQuit (protected virtual, overrides must call base), CategoryGain, StopLoop(string, SoundCategory), PlayLoop(string|Enum, SoundCategory, float) and StopLoop(SoundCategory, float)
-	- Added PlayMode tests for the above
+	- Moved the Audio tests to their own test assembly and added PlayMode tests for the above
 ## [2.3.0] - 12 December 2026
 	- Changed packaging (migration note, see MIGRATION.md): Tutorial is now its own assembly, ErccDev.Foundation.Tutorial, autoReferenced and always compiled, in Runtime/Tutorial. The core assembly does not reference it. A consumer asmdef that references ErccDev.Foundation by name and uses any Tutorial type must also reference ErccDev.Foundation.Tutorial; Assembly-CSharp needs nothing. Scripts keep their GUIDs and the namespace is still ErccDev.Foundation.Core.Tutorial
 	- Added ITutorialEvents, implemented by TutorialRunnerBase: Started, StepStarted, StepCompleted, StepSkipped and Ended. A listener, ITutorialStepUI.Hide or condition Cleanup that throws is now logged and does not stop the tutorial

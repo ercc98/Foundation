@@ -8,7 +8,7 @@ Why the package works the way it does, and when to reconsider. Add an entry when
 
 **Why:** those packages are heavy and many games do not use them. Splitting the rest would add references to every game's asmdef without removing a dependency.
 
-**Exceptions:** Save and Input are their own assemblies, with no dependency on the rest, so each can become a separate package. See the [design notes](saving.md#design-notes) of Save. With Input apart, the core does not need the Input System. Tutorial is apart too, but it does depend on the core: see the next entry.
+**Exceptions:** Save, Input and Audio are their own assemblies, with no dependency on the rest, so each can become a separate package. See the [design notes](saving.md#design-notes) of Save. With Input apart, the core does not need the Input System. To move Audio to its own package, either the core depends on that package or the `audioManager` slot of `FoundationRoot` becomes a generic one, like the loader slot. Tutorial is apart too, but it does depend on the core: see the next entry.
 
 **Cost:** unused modules such as Achievements are always installed. Below the supported version, an optional module disappears without a warning.
 

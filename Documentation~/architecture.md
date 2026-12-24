@@ -1,6 +1,6 @@
 # Architecture
 
-Foundation is one core assembly, a Save, an Input and a Tutorial assembly, and five optional ones. Games subclass its base classes, configure them with ScriptableObjects and reach the shared services through static facades.
+Foundation is one core assembly, a Save, an Audio, an Input and a Tutorial assembly, and five optional ones. Games subclass its base classes, configure them with ScriptableObjects and reach the shared services through static facades.
 
 ## Assemblies
 
@@ -17,6 +17,7 @@ graph TD
     Editor["ErccDev.Foundation.Editor<br/>(Editor only)"] --> Core
     Splash --> InputSystem
     Core["ErccDev.Foundation<br/>(core)"] --> Save["ErccDev.Foundation.Save"]
+    Core --> Audio["ErccDev.Foundation.Audio"]
     Game --> Tutorial
     Tutorial["ErccDev.Foundation.Tutorial"] --> Core
     Tutorial --> Save
@@ -35,6 +36,7 @@ graph TD
 
 - The core never references an optional assembly, nor Tutorial.
 - Save is its own assembly and depends on nothing else in Foundation. The reasons are in its [design notes](saving.md#design-notes).
+- Audio is its own assembly too, and depends only on Unity. The core references it for one reason: `FoundationRoot` starts the audio manager.
 - Input is its own assembly too. It depends only on the Input System, and no other Foundation assembly references it.
 - Tutorial is its own assembly too, always compiled. It depends on the core (Events, Services), on Save and on the Input System, but not on the Input assembly.
 - Loader and Bootstrap compile only with Addressables installed, Cameras only with Cinemachine, Save.Newtonsoft only with Newtonsoft Json and Input.UGUI only with Unity UI (`versionDefines` and `defineConstraints`).

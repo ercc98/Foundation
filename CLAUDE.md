@@ -24,6 +24,8 @@ Distributed via UPM git URL: `https://github.com/ercc98/Foundation.git`.
   - `Core/Save/` is its own assembly, `ErccDev.Foundation.Save`, always compiled and referenced by core. It may use only `System.*` and
     `UnityEngine.*`, never another Foundation type (`SaveAssemblyTests` checks it). `Core/Save/NewtonsoftJson/`
     (`ErccDev.Foundation.Save.Newtonsoft`) is gated by Newtonsoft the same way as the optional modules.
+  - `Audio/` is its own assembly, `ErccDev.Foundation.Audio`, always compiled and referenced by core (only `FoundationRoot` uses it). It may use only
+    `System.*` and `UnityEngine.*`, never another Foundation type (`AudioAssemblyTests` checks it), so it can become its own package. Its tests have their own asmdef.
   - `Input/` is its own assembly, `ErccDev.Foundation.Input`, always compiled and self-contained so it can become its own package: it
     references only the Input System, never another Foundation assembly, and core must not reference it or the Input System
     (`AssemblyGatingTests` checks it). `Input/UGUI/` (`ErccDev.Foundation.Input.UGUI`) is gated by uGUI like the optional modules.
