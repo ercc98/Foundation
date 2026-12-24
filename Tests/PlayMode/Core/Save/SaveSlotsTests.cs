@@ -327,6 +327,50 @@ public class SaveSlotsTests
     }
 
     [Test]
+    public void A_Failed_Background_Metadata_Write_Is_Tried_Again_On_Pause_With_The_Date_Of_The_Save()
+    {
+        SaveWriteQueue.Inline = true;   // the write of Update runs here, so its log arrives in order
+        SaveIn("a", 1, "Old");
+        Send("Update");
+        SaveSlots.Select("a", "New");
+        Directory.CreateDirectory(SlotPath("a", Meta + ".tmp"));   // the temporary file cannot be created
+        SaveStore.Set("coins", 2);
+        SaveStore.Flush();
+        LogAssert.Expect(LogType.Exception, new Regex("Exception"));
+        Send("Update");
+        Send("Update");   // not again every frame: a second log would fail the test
+        var failedAt = DateTime.UtcNow;
+        Directory.Delete(SlotPath("a", Meta + ".tmp"));
+        System.Threading.Thread.Sleep(30);
+
+        Send("OnApplicationPause", true);
+
+        var info = SaveSlotMeta.Read(SlotPath("a")).ToInfo("a");
+        Assert.AreEqual("New", info.Title);
+        Assert.LessOrEqual(info.SavedAtUtc, failedAt);
+    }
+
+    [Test]
+    public void A_Failed_Metadata_Write_On_Pause_Is_Tried_Again_On_The_Next_One()
+    {
+        SaveIn("a", 1, "New");
+        Directory.CreateDirectory(SlotPath("a", Meta + ".tmp"));
+        LogAssert.Expect(LogType.Exception, new Regex("Exception"));
+        Send("OnApplicationPause", true);
+        Assert.IsFalse(File.Exists(SlotPath("a", Meta)));
+        Directory.Delete(SlotPath("a", Meta + ".tmp"));
+
+        Send("OnApplicationPause", false);
+        Send("OnApplicationPause", true);
+
+        Assert.AreEqual("New", SaveSlotMeta.Read(SlotPath("a")).title);
+
+        File.Delete(SlotPath("a", Meta));
+        Send("OnApplicationPause", true);
+        Assert.IsFalse(File.Exists(SlotPath("a", Meta)));   // written once: nothing is pending any more
+    }
+
+    [Test]
     public void Ids_Have_A_Length_Limit()
     {
         Assert.Throws<ArgumentException>(() => SaveSlots.Select(new string('a', 65)));

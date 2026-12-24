@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 using UnityEngine;
 
 namespace ErccDev.Foundation.Core.Save
@@ -14,6 +15,8 @@ namespace ErccDev.Foundation.Core.Save
 
         private int  _seenWrites;
         private bool _titleChanged;
+        private Task _writing;   // the last background write of slot.json
+        private bool _failed;    // the last write of slot.json did not start, or failed right away
 
         public SaveSlotSession(string id, string folder, SaveFileOptions options)
         {
@@ -45,17 +48,30 @@ namespace ErccDev.Foundation.Core.Save
             _meta.playSeconds += Mathf.Min(deltaTime, MaxFrame);
             if (!TakeChange()) return;
 
-            try { _metaFile.WriteAsync(SaveSlotMeta.FileName, JsonUtility.ToJson(_meta)); }
-            catch (Exception e) { Debug.LogException(e); }
+            _failed = false;
+            try { _writing = _metaFile.WriteAsync(SaveSlotMeta.FileName, JsonUtility.ToJson(_meta)); }
+            catch (Exception e) { Fail(e); }
         }
 
-        /// <summary>Writes slot.json now, only if there was a save since the last time. An error is logged: the data itself is safe.</summary>
+        /// <summary>
+        /// Writes slot.json now, only if there was a save since the last time or the last write failed. An error is logged:
+        /// the data itself is safe. Tick does not try again, or a full disk would log every frame.
+        /// </summary>
         public void WriteMeta()
         {
-            if (!TakeChange()) return;
+            bool retry = _failed || _writing is { IsFaulted: true };
+            if (!TakeChange() && !retry) return;
 
+            _failed  = false;
+            _writing = null;
             try { _metaFile.Write(SaveSlotMeta.FileName, JsonUtility.ToJson(_meta)); }
-            catch (Exception e) { Debug.LogException(e); }
+            catch (Exception e) { Fail(e); }
+        }
+
+        private void Fail(Exception error)
+        {
+            _failed = true;
+            Debug.LogException(error);
         }
 
         private bool TakeChange()
