@@ -118,14 +118,14 @@ namespace ErccDev.Foundation.Audio
         {
             var entry  = GetGroup(category)?.Get(id);
             var source = GetSource(category);
-            var clip   = entry?.PickClip();
-            if (clip == null || source == null)
+            if (entry == null || !entry.HasClip || source == null)
             {
                 Debug.LogWarning($"[Audio] '{id}' not found in {category}.");
                 return;
             }
             if (!PassesInterval(entry)) return;
 
+            var   clip = entry.PickClip();   // after the interval: a skipped play must not use up a variation
             float gain = CategoryGain(category);
 
             if (category == SoundCategory.SFX && useSfxPool && _sfxPool.Count > 0)
@@ -339,7 +339,7 @@ namespace ErccDev.Foundation.Audio
             Transform parent = sfxSource.transform.parent ?? transform;
             for (int i = 0; i < sfxVoices; i++)
             {
-                var v = CloneSource(sfxSource, parent, $"SFXVoice_{i}");
+                var v = AudioSourceCloner.Clone(sfxSource, parent, $"SFXVoice_{i}");
                 v.loop = false;
                 _sfxPool.Add(v);
             }
@@ -349,49 +349,6 @@ namespace ErccDev.Foundation.Audio
         {
             _sfxIndex = (_sfxIndex + 1) % _sfxPool.Count;
             return _sfxPool[_sfxIndex];
-        }
-
-        // Instantiate keeps everything on the source's GameObject (filters included), but cloning a GameObject that
-        // holds the manager or other sources would duplicate them: those get a fresh source with the same settings.
-        static AudioSource CloneSource(AudioSource src, Transform parent, string name)
-        {
-            bool alone = src.GetComponent<AudioManagerBase>() == null && src.GetComponents<AudioSource>().Length == 1;
-            AudioSource v;
-            if (alone)
-            {
-                v = Instantiate(src, parent);
-            }
-            else
-            {
-                v = new GameObject().AddComponent<AudioSource>();
-                v.transform.SetParent(parent, false);
-                CopySettings(src, v);
-            }
-            v.name        = name;
-            v.playOnAwake = false;
-            return v;
-        }
-
-        static void CopySettings(AudioSource from, AudioSource to)
-        {
-            to.outputAudioMixerGroup = from.outputAudioMixerGroup;
-            to.volume                = from.volume;
-            to.pitch                 = from.pitch;
-            to.priority              = from.priority;
-            to.panStereo             = from.panStereo;
-            to.spatialBlend          = from.spatialBlend;
-            to.reverbZoneMix         = from.reverbZoneMix;
-            to.dopplerLevel          = from.dopplerLevel;
-            to.spread                = from.spread;
-            to.rolloffMode           = from.rolloffMode;
-            to.minDistance           = from.minDistance;
-            to.maxDistance           = from.maxDistance;
-            to.bypassEffects         = from.bypassEffects;
-            to.bypassListenerEffects = from.bypassListenerEffects;
-            to.bypassReverbZones     = from.bypassReverbZones;
-            to.ignoreListenerPause   = from.ignoreListenerPause;
-            to.ignoreListenerVolume  = from.ignoreListenerVolume;
-            to.mute                  = from.mute;
         }
 
         static float JitteredVolume(SoundEntry e)
@@ -441,7 +398,7 @@ namespace ErccDev.Foundation.Audio
         AudioSource FadeVoice(SoundCategory category, AudioSource main)
         {
             if (_fadeVoice.TryGetValue(category, out var v) && v != null) return v;
-            v = CloneSource(main, main.transform.parent ?? transform, $"{category}FadeVoice");
+            v = AudioSourceCloner.Clone(main, main.transform.parent ?? transform, $"{category}FadeVoice");
             _fadeVoice[category] = v;
             return v;
         }

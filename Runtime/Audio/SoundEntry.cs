@@ -20,26 +20,37 @@ namespace ErccDev.Foundation.Audio
         [Tooltip("Seconds before this id can play again (0 = no limit). Stops a burst of hits from stacking.")]
         [Min(0f)] public float minInterval = 0f;
 
-        [NonSerialized] private int _lastPick = -1;
+        [NonSerialized] private AudioClip _lastPick;
 
-        /// <summary>Clip for the next play: <see cref="clip"/> alone, or a random pick from clip + variations that avoids an immediate repeat.</summary>
+        /// <summary>
+        /// Clip for the next play: <see cref="clip"/> alone, or a random pick from clip + variations that avoids an
+        /// immediate repeat. Empty slots are ignored. Null when there is no clip at all.
+        /// </summary>
         public AudioClip PickClip()
         {
             int count = 1 + (variations?.Length ?? 0);
             if (count == 1) return clip;
 
-            int i = UnityEngine.Random.Range(0, count);
-            if (i == _lastPick) i = (i + UnityEngine.Random.Range(1, count)) % count;   // any other option, uniformly
-            _lastPick = i;
+            // Compare clips and not slots: a slot can be empty or hold the same clip as another.
+            int options = 0;
+            for (int i = 0; i < count; i++) if (IsOption(Slot(i))) options++;
+            if (options == 0) return FirstClip();   // a single usable clip
 
-            var picked = i == 0 ? clip : variations[i - 1];
-            return picked != null ? picked : FirstClip();
+            int pick = UnityEngine.Random.Range(0, options);
+            for (int i = 0; i < count; i++)
+                if (IsOption(Slot(i)) && pick-- == 0) return _lastPick = Slot(i);
+            return null;
         }
 
-        // Empty slots in the inspector fall back to the first clip that exists.
+        internal bool HasClip => FirstClip() != null;
+
+        private AudioClip Slot(int i) => i == 0 ? clip : variations[i - 1];
+
+        private bool IsOption(AudioClip c) => c != null && c != _lastPick;
+
         private AudioClip FirstClip()
         {
-            if (clip != null) return clip;
+            if (clip != null || variations == null) return clip;
             foreach (var v in variations) if (v != null) return v;
             return null;
         }
