@@ -45,13 +45,27 @@ public class InputPrefabTests
     public void Prefab_Root_Has_Unit_Scale(string name)
         => Assert.AreEqual(Vector3.one, InputMenu.LoadPrefab(name).transform.localScale);
 
+    [TestCaseSource(nameof(Names))]
+    public void Instantiated_Controls_Have_A_Nonzero_Scale(string name)
+    {
+        var prefab = InputMenu.LoadPrefab(name);
+        var canvas = new GameObject("Canvas", typeof(Canvas));
+
+        var atRoot = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+        var nested = (GameObject)PrefabUtility.InstantiatePrefab(prefab, canvas.transform);
+        Canvas.ForceUpdateCanvases();
+
+        // The root Canvas of the scene drives the scale of what has its own, so only the local one of the nested copy counts.
+        if (atRoot.GetComponent<Canvas>() != null) Assert.AreNotEqual(Vector3.zero, atRoot.transform.localScale, "at the root");
+        Assert.AreNotEqual(Vector3.zero, nested.transform.localScale, "under a canvas");
+    }
+
     [Test]
-    public void An_EventSystem_With_The_Legacy_Module_Is_Reported_Not_Changed()
+    public void An_EventSystem_Without_The_Input_System_Module_Is_Reported_Not_Changed()
     {
         var events = new GameObject("Legacy", typeof(EventSystem), typeof(StandaloneInputModule));
-#if !ENABLE_LEGACY_INPUT_MANAGER
-        LogAssert.Expect(LogType.Warning, new Regex("StandaloneInputModule"));
-#endif
+        LogAssert.Expect(LogType.Warning, new Regex("InputSystemUIInputModule"));
+
         InputMenu.CreateTouchButton();
 
         Assert.IsNotNull(events.GetComponent<StandaloneInputModule>());
