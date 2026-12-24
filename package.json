@@ -1,6 +1,6 @@
 {
   "name": "com.erccdev.foundation",
-  "version": "2.3.0",
+  "version": "2.8.0",
   "displayName": "ErccDev Foundation",
   "description": "Reusable Unity utilities: Core (events, factories, pooling, save, achievements, collection, notifications, FoundationRoot bootstrap), Tutorial (own assembly: steps, events, built-in conditions, resume), Audio (own assembly: ready manager, sound groups, fades, recovery after interruptions), Input (own assembly: swipe, tap, long press, pan, pinch, twist, steering, virtual joystick and gamepad, gesture events, drag/zoom components and touch control prefabs), Haptics (own assembly: native iOS and Android presets), Loader, Cameras, Bootstrap (splash; optional, they need Addressables/Cinemachine), a safe area component, editor tools and Quick Start, Touch Controls, Save Slots, Guided Tutorial and Audio Basics samples.",
   "unity": "6000.2",

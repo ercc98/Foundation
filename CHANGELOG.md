@@ -1,4 +1,4 @@
-## [Unreleased]
+## [2.8.0] - 24 December 2026
 	- Changed packaging (migration note, see MIGRATION.md): Audio is now its own assembly, ErccDev.Foundation.Audio, autoReferenced, always compiled and with no dependencies. The core assembly references it only for FoundationRoot. A consumer asmdef that references ErccDev.Foundation by name and uses any Audio type must also reference ErccDev.Foundation.Audio; Assembly-CSharp needs nothing. Scripts keep their GUIDs and the namespace is unchanged
 	- Added IAudioMasterService, implemented by AudioManagerBase: master volume and mute on top of every category, with or without a mixer. PlayerPrefsAudioSettingsStore saves them (keys audio_Master_vol and audio_Master); a custom store saves them by implementing IMasterAudioSettingsStore
 	- Added IAudioControlService, implemented by AudioManagerBase: PlayControlled returns an IAudioHandle to pause, resume, stop (with an optional fade) and change the volume and pitch of one sound, with an Ended event (AudioEndReason). PauseCategory and ResumeCategory pause everything in a category
