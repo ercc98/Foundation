@@ -12,8 +12,8 @@ Distributed via UPM git URL: `https://github.com/ercc98/Foundation.git`.
 
 ## Layout
 - `Runtime/` — the library, organized by module. Each file's namespace is `ErccDev.Foundation.<Module>...`.
-  - `Core/` — Events (EventBus), Factories, Pooling, Save (+ `GameDataServiceBase`), Pause, Gameplay,
-    Animations, Services (`IServiceContext`), Rewards (shared `Reward` assets), Achievements, Collection (driven by an authored `CollectionCatalog` SO — the
+  - `Core/` — Factories, Pooling, Save (+ `GameDataServiceBase`), Pause, Gameplay,
+    Animations, Rewards (shared `Reward` assets), Achievements, Collection (driven by an authored `CollectionCatalog` SO — the
     single source of truth for the manager and any game-side UI), Notifications.
   - `Audio/`, `Input/` (gamepad, swipe, steering, tap, pan, pinch, twist, joystick), `Loader/`, `Cameras/`, `Rendering/`,
     `Bootstrap/` — explore the folder for the contracts.
@@ -24,8 +24,14 @@ Distributed via UPM git URL: `https://github.com/ercc98/Foundation.git`.
   - `Core/Save/` is its own assembly, `ErccDev.Foundation.Save`, always compiled and referenced by core. It may use only `System.*` and
     `UnityEngine.*`, never another Foundation type (`SaveAssemblyTests` checks it). `Core/Save/NewtonsoftJson/`
     (`ErccDev.Foundation.Save.Newtonsoft`) is gated by Newtonsoft the same way as the optional modules.
+    Background writes go through `SaveWriteQueue`. Writes on pause and quit stay synchronous: when those callbacks return, nothing may be
+    pending. Never call Unity or game code (logs included) inside its locks.
+  - `Editor/Save/` (`ErccDev.Foundation.Save.Editor`, Editor only, references only `ErccDev.Foundation.Save`) holds the Save Data window. Reading a
+    file there never changes it. Its tests live in `Tests/EditMode/Save` with their own asmdef.
   - `Audio/` is its own assembly, `ErccDev.Foundation.Audio`, always compiled and referenced by core (only `FoundationRoot` uses it). It may use only
     `System.*` and `UnityEngine.*`, never another Foundation type (`AudioAssemblyTests` checks it), so it can become its own package. Its tests have their own asmdef.
+    `DefaultAudioManager` is the ready concrete manager; `AudioManagerBase` never creates sources. `Editor/Audio/`
+    (`ErccDev.Foundation.Audio.Editor`, references only Audio) holds its inspector, id picker and menus.
   - `Input/` is its own assembly, `ErccDev.Foundation.Input`, always compiled and self-contained so it can become its own package: it
     references only the Input System, never another Foundation assembly, and core must not reference it or the Input System
     (`AssemblyGatingTests` checks it). `Input/UGUI/` (`ErccDev.Foundation.Input.UGUI`) is gated by uGUI like the optional modules.
@@ -36,9 +42,13 @@ Distributed via UPM git URL: `https://github.com/ercc98/Foundation.git`.
   - `UI/` (`ErccDev.Foundation.UI`, `SafeAreaFitter`) has no references. Prefabs may use `SafeAreaFitter`, but no runtime or editor asmdef (tests aside) may reference
     `ErccDev.Foundation.UI`.
   - `Editor/Input/` (`ErccDev.Foundation.Input.Editor`, gated by uGUI) holds the menu for the prefabs in `Runtime/Input/UGUI/Prefabs`.
-  - `Tutorial/` is its own assembly, `ErccDev.Foundation.Tutorial`, always compiled. It references core, Save and the Input System (for
-    `InputActionCondition`), never `ErccDev.Foundation.Input*`, and core must not reference it (`CoreAssemblyTests`, `TutorialAssemblyTests`).
+  - `Shared/` (`ErccDev.Foundation.Shared`, Events and Services) has no Foundation references; core and Tutorial reference it. Its
+    namespaces stay `ErccDev.Foundation.Core.Events` and `.Core.Services` (`SharedAssemblyTests`).
+  - `Tutorial/` is its own assembly, `ErccDev.Foundation.Tutorial`, always compiled. It references Shared, Save and the Input System (for
+    `InputActionCondition`), never core or `ErccDev.Foundation.Input*`, and core must not reference it (`CoreAssemblyTests`, `TutorialAssemblyTests`).
     Its namespace stays `ErccDev.Foundation.Core.Tutorial`. Its tests live in `Tests/PlayMode/Tutorial` with their own asmdef.
+  - `Tutorial/UGUI/` (`ErccDev.Foundation.Tutorial.UGUI`, overlay and prefab) is gated by uGUI like the optional modules and uses
+    TextMeshPro (part of `com.unity.ugui` 2.0). `Editor/Tutorial/` (`ErccDev.Foundation.Tutorial.Editor`, same gate) holds its menu.
 - `Editor/` - editor-only assembly `ErccDev.Foundation.Editor` (menu items, validators).
 - `Samples~/` - UPM samples (not imported by Unity); author them in a temp folder under `Assets/`, then copy here.
 - `Tests/PlayMode/` — PlayMode tests mirroring the Runtime folder structure
@@ -59,6 +69,7 @@ Distributed via UPM git URL: `https://github.com/ercc98/Foundation.git`.
 - **Interface + base class pairs**: ship an `IThing` interface alongside an abstract `ThingBase : MonoBehaviour`
   so games subclass/wire in the editor. See `AudioManagerBase`, `CameraShakerBase`, `TutorialRunnerBase`,
   `NotificationManagerBase` (`INotificationService`).
+  When a module can work without game code, also ship a ready concrete class next to the base (`DefaultAudioManager`).
 - **Static facades over swappable services**: e.g. `SaveService` is a static class wrapping a swappable
   `ISaveService` (`SetDefault(...)` for tests/encryption/cloud). `EventBus` exposes a static API over a
   `DontDestroyOnLoad` singleton. `NotificationService` is a static facade that pushes any toast in one line.
