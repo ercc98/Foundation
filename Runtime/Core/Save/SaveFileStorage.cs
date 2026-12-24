@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -14,9 +15,9 @@ namespace ErccDev.Foundation.Core.Save
     /// </summary>
     public sealed class SaveFileStorage
     {
-        private const string TmpSuffix     = ".tmp";
-        private const string BackupSuffix  = ".bak";
-        private const string CorruptSuffix = ".corrupt";
+        internal const string TmpSuffix     = ".tmp";
+        internal const string BackupSuffix  = ".bak";
+        internal const string CorruptSuffix = ".corrupt";
 
         // Envelope (little-endian): magic (4) | format version (1) | transform flags (1) | schema version (4) | payload
         private const byte EnvelopeVersion = 1;
@@ -164,6 +165,39 @@ namespace ErccDev.Foundation.Core.Save
             return existed;
         }
 
+        // ---------- Tools ----------
+
+        /// <summary>Reads a file without changing anything: no .corrupt copy, no restored .bak, no events and no logs.</summary>
+        internal static SaveFilePeek Peek(string path, List<ISaveTransform> transforms)
+        {
+            var peek = new SaveFilePeek();
+            try
+            {
+                byte[] file = null;
+                SaveWriteQueue.Locked(() => file = File.ReadAllBytes(path));   // an open file would make a write of the game fail
+
+                peek.HasHeader = HasMagic(file);
+                if (peek.HasHeader && file.Length >= HeaderSize)
+                {
+                    peek.Flags         = file[5];
+                    peek.SchemaVersion = SchemaOf(file);
+                }
+                peek.Text = Decode(file, SortedTransforms(transforms), out _);
+            }
+            catch (CryptographicException) { peek.Error = "wrong key or damaged file"; }
+            catch (Exception e)            { peek.Error = e.Message; }
+            return peek;
+        }
+
+        internal static bool IsEnvelope(string path)
+        {
+            var start = new byte[Magic.Length];
+            bool read = false;
+            try   { SaveWriteQueue.Locked(() => { using var stream = File.OpenRead(path); read = stream.Read(start, 0, start.Length) == start.Length; }); }
+            catch { return false; }
+            return read && HasMagic(start);
+        }
+
         // ---------- Envelope ----------
 
         private byte[] Encode(string text)
@@ -187,7 +221,9 @@ namespace ErccDev.Foundation.Core.Save
             return file;
         }
 
-        private string Decode(byte[] file, out int schemaVersion)
+        private static int SchemaOf(byte[] file) => file[6] | file[7] << 8 | file[8] << 16 | file[9] << 24;
+
+        private static string Decode(byte[] file, ISaveTransform[] transforms, out int schemaVersion)
         {
             schemaVersion = 0;
             if (!HasMagic(file)) return ReadText(file);
@@ -198,7 +234,7 @@ namespace ErccDev.Foundation.Core.Save
                 throw new InvalidDataException($"unknown file format version {file[4]}");
 
             byte flags    = file[5];
-            schemaVersion = file[6] | file[7] << 8 | file[8] << 16 | file[9] << 24;
+            schemaVersion = SchemaOf(file);
 
             var payload = new byte[file.Length - HeaderSize];
             Buffer.BlockCopy(file, HeaderSize, payload, 0, payload.Length);
@@ -207,15 +243,15 @@ namespace ErccDev.Foundation.Core.Save
             {
                 if ((flags & flag) == 0) continue;
 
-                var transform = FindTransform(flag) ?? throw new InvalidDataException(MissingTransform(flag));
+                var transform = FindTransform(transforms, flag) ?? throw new InvalidDataException(MissingTransform(flag));
                 payload = transform.Decode(payload);
             }
             return ReadText(payload);
         }
 
-        private ISaveTransform FindTransform(int flag)
+        private static ISaveTransform FindTransform(ISaveTransform[] transforms, int flag)
         {
-            foreach (var transform in _transforms)
+            foreach (var transform in transforms)
                 if (transform.Flag == flag) return transform;
             return null;
         }
@@ -248,7 +284,7 @@ namespace ErccDev.Foundation.Core.Save
                 byte[] file = ReadFromDisk(path);
                 opened = true;
 
-                string json = Decode(file, out int fileVersion);
+                string json = Decode(file, _transforms, out int fileVersion);
                 result = parse(Upgrade(fileName, fileVersion, json));
                 error  = null;
                 return true;
@@ -327,9 +363,11 @@ namespace ErccDev.Foundation.Core.Save
         private bool IsReserved(string path)
             => string.Equals(Path.GetRelativePath(BaseDirectory, path), _reservedName, StringComparison.OrdinalIgnoreCase);
 
-        private bool IsInside(string path)
+        private bool IsInside(string path) => IsInside(BaseDirectory, path);
+
+        internal static bool IsInside(string folder, string path)
         {
-            string relative = Path.GetRelativePath(BaseDirectory, path);   // resolves "..", and is absolute on another drive
+            string relative = Path.GetRelativePath(folder, path);   // resolves "..", and is absolute on another drive
             return !Path.IsPathRooted(relative) && relative != "." && relative.Split('/', '\\')[0] != "..";
         }
 

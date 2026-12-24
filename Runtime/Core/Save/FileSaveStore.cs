@@ -137,7 +137,7 @@ namespace ErccDev.Foundation.Core.Save
             _storage.TryRead(FileName, json => _values = Parse(json), out _);
         }
 
-        private static Dictionary<string, string> Parse(string json)
+        internal static Dictionary<string, string> Parse(string json)
         {
             var file   = JsonUtility.FromJson<StoreFile>(json) ?? throw new FormatException("the file is empty");
             var values = new Dictionary<string, string>(StringComparer.Ordinal);

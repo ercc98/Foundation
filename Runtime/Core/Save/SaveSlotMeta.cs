@@ -23,7 +23,7 @@ namespace ErccDev.Foundation.Core.Save
         public static SaveSlotMeta Read(string folder)
         {
             string path = Path.Combine(folder, FileName);
-            return TryRead(path) ?? TryRead(path + ".bak") ?? new SaveSlotMeta { savedAtTicks = NewestFile(folder).Ticks };
+            return TryRead(path) ?? TryRead(path + SaveFileStorage.BackupSuffix) ?? new SaveSlotMeta { savedAtTicks = NewestFile(folder).Ticks };
         }
 
         public SaveSlotInfo ToInfo(string id) => new()
