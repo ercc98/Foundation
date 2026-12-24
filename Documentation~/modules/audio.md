@@ -64,6 +64,22 @@ control.PlayControlled("line_1", SoundCategory.Voice).Ended += reason =>
 - Calls on an ended handle are ignored.
 - Disabling the manager stops its controlled sounds.
 
+## Play a sound at a position
+
+For 3D games, `IAudioPositionService` plays a sound at a point or following a `Transform`. Both calls return the same handle as `PlayControlled`.
+
+```csharp
+IAudioPositionService world = GameAudio.Instance;
+
+world.PlayAt("explosion", SoundCategory.SFX, hit.point);
+IAudioHandle engine = world.PlayAttached("engine", SoundCategory.SFX, car.transform, loop: true);
+```
+
+- **3D settings:** they come from the category's `AudioSource` (rolloff, distances, Doppler, spread). If that source is 2D, positioned sounds use a full 3D blend; other sounds stay 2D.
+- **Range per sound:** set `minDistance` and `maxDistance` on an entry to replace the distances of the source. 0 keeps them.
+- **Lost target:** when the target is destroyed or deactivated, a loop stops, and any other sound finishes where it was. For a sound that starts as its object disappears, use `PlayAt`.
+- `minInterval` counts per id, not per position: two enemies that play the same id share it.
+
 ## Pause a category
 
 ```csharp
@@ -101,5 +117,5 @@ Volumes are saved in `PlayerPrefs` and written to disk when the app is paused or
 - A category plays one loop at a time. A one-shot played in a category whose loop is running keeps the loop's volume and pitch: its pitch variation is ignored, and it is never louder than the loop.
 - Each category has one fade voice: starting a second crossfade before the first one ends cuts the oldest loop.
 - Without a mixer, a volume change reaches the running loop and the next one-shots, not one-shots already playing.
-- Controlled sounds have no limit: each one that overlaps adds a source, and free sources are reused. Use `minInterval` to limit bursts.
+- Controlled and positioned sounds have no limit: each one that overlaps adds a source, and free sources are reused. Use `minInterval` to limit bursts.
 - If an id does not exist, a warning is logged and nothing plays.

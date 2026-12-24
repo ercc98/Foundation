@@ -11,7 +11,7 @@ namespace ErccDev.Foundation.Audio
     /// GameObject, and subclasses overriding Awake/Start/OnDisable/OnDestroy must call base.
     /// Volumes go to the mixer when one is assigned; without it they scale the sources directly.
     /// </summary>
-    public abstract class AudioManagerBase : MonoBehaviour, IAudioService, IAudioFadeService, IAudioMasterService, IAudioControlService
+    public abstract class AudioManagerBase : MonoBehaviour, IAudioService, IAudioFadeService, IAudioMasterService, IAudioControlService, IAudioPositionService
     {
         [Header("Sound Groups (ScriptableObjects)")]
         public SoundGroup ambientGroup;
@@ -50,8 +50,9 @@ namespace ErccDev.Foundation.Audio
         private readonly Dictionary<SoundCategory, Coroutine>   _fadeOut   = new();
 
         // Controlled sounds: one source each, taken from (and returned to) a list of free ones per category.
+        // Positioned ones keep their own list, their sources are set up as 3D.
         private readonly List<AudioHandle> _handles = new();
-        private readonly Dictionary<SoundCategory, Stack<AudioSource>> _freeVoices = new();
+        private readonly Dictionary<(SoundCategory, bool positioned), Stack<AudioSource>> _freeVoices = new();
         private readonly HashSet<SoundCategory> _pausedCategories = new();
         private Coroutine _handleRunner;
         private bool _stoppingHandles;
@@ -285,21 +286,7 @@ namespace ErccDev.Foundation.Audio
 
         // ---------------- IAudioControlService ----------------
 
-        public IAudioHandle PlayControlled(string id, SoundCategory category, bool loop = false)
-        {
-            if (!TryResolve(id, category, "", out var entry, out var source)) return AudioHandle.NotPlayed();
-            if (_stoppingHandles || !isActiveAndEnabled || !PassesInterval(entry)) return AudioHandle.NotPlayed();
-
-            var voice = TakeVoice(category, source);
-            voice.clip = entry.PickClip();
-            voice.loop = loop;
-
-            var handle = new AudioHandle(voice, category, JitteredVolume(entry), JitteredPitch(entry),
-                                         () => CategoryGain(category), IsCategoryPaused(category));
-            _handles.Add(handle);
-            _handleRunner ??= StartCoroutine(RunHandles());
-            return handle;
-        }
+        public IAudioHandle PlayControlled(string id, SoundCategory category, bool loop = false) => StartHandle(id, category, loop);
 
         public IAudioHandle PlayControlled(Enum id, SoundCategory category, bool loop = false) => PlayControlled(id.ToString(), category, loop);
 
@@ -318,6 +305,23 @@ namespace ErccDev.Foundation.Audio
         }
 
         public bool IsCategoryPaused(SoundCategory category) => _pausedCategories.Contains(category);
+
+        // ---------------- IAudioPositionService ----------------
+
+        public IAudioHandle PlayAt(string id, SoundCategory category, Vector3 position, bool loop = false)
+            => StartHandle(id, category, loop, position);
+
+        public IAudioHandle PlayAt(Enum id, SoundCategory category, Vector3 position, bool loop = false) => PlayAt(id.ToString(), category, position, loop);
+
+        public IAudioHandle PlayAttached(string id, SoundCategory category, Transform target, bool loop = false)
+        {
+            if (AudioHandle.IsAlive(target)) return StartHandle(id, category, loop, target.position, target);
+
+            Debug.LogWarning($"[Audio] '{id}' not played in {category}: its target is missing or inactive.");
+            return AudioHandle.NotPlayed();
+        }
+
+        public IAudioHandle PlayAttached(Enum id, SoundCategory category, Transform target, bool loop = false) => PlayAttached(id.ToString(), category, target, loop);
 
         // ---------------- Helpers ----------------
 
@@ -448,15 +452,44 @@ namespace ErccDev.Foundation.Audio
             foreach (var v in _sfxPool) if (v != null) yield return v;
         }
 
-        AudioSource TakeVoice(SoundCategory category, AudioSource main)
+        IAudioHandle StartHandle(string id, SoundCategory category, bool loop, Vector3? position = null, Transform target = null)
         {
-            if (_freeVoices.TryGetValue(category, out var free))
+            if (!TryResolve(id, category, "", out var entry, out var source)) return AudioHandle.NotPlayed();
+            if (_stoppingHandles || !isActiveAndEnabled || !PassesInterval(entry)) return AudioHandle.NotPlayed();
+
+            var voice = TakeVoice(category, source, position.HasValue);
+            voice.clip = entry.PickClip();
+            voice.loop = loop;
+            if (position.HasValue) PlaceVoice(voice, source, entry, position.Value);
+
+            var handle = new AudioHandle(voice, category, JitteredVolume(entry), JitteredPitch(entry),
+                                         () => CategoryGain(category), IsCategoryPaused(category), position, target);
+            _handles.Add(handle);
+            _handleRunner ??= StartCoroutine(RunHandles());
+            return handle;
+        }
+
+        AudioSource TakeVoice(SoundCategory category, AudioSource main, bool positioned)
+        {
+            if (_freeVoices.TryGetValue((category, positioned), out var free))
                 while (free.Count > 0)
                     if (free.Pop() is var v && v != null) return v;
 
-            var voice = AudioSourceCloner.Clone(main, main.transform.parent ?? transform, $"{category}ControlledVoice");
+            var voice = AudioSourceCloner.Clone(main, main.transform.parent ?? transform, $"{category}{(positioned ? "Positioned" : "Controlled")}Voice");
             voice.Stop();   // the clone of a source set to play on awake starts by itself
+            if (positioned && Is2D(voice)) voice.spatialBlend = 1f;
             return voice;
+        }
+
+        // A blend curve starts at 0 on a source that is 2D up close and 3D far away.
+        static bool Is2D(AudioSource src)
+            => src.spatialBlend <= 0f && src.GetCustomCurve(AudioSourceCurveType.SpatialBlend) is not { length: > 1 };
+
+        static void PlaceVoice(AudioSource voice, AudioSource main, SoundEntry entry, Vector3 position)
+        {
+            voice.transform.position = position;
+            voice.minDistance = entry.minDistance > 0f ? entry.minDistance : main.minDistance;
+            voice.maxDistance = Mathf.Max(voice.minDistance, entry.maxDistance > 0f ? entry.maxDistance : main.maxDistance);
         }
 
         // A coroutine and not Update: a subclass that declares its own Update would hide it.
@@ -481,7 +514,8 @@ namespace ErccDev.Foundation.Audio
                 _handles.RemoveAt(i);
                 if (h.Source == null) continue;
                 h.Source.clip = null;   // let the clip unload
-                if (!_freeVoices.TryGetValue(h.Category, out var free)) _freeVoices[h.Category] = free = new();
+                var key = (h.Category, h.Positioned);
+                if (!_freeVoices.TryGetValue(key, out var free)) _freeVoices[key] = free = new();
                 free.Push(h.Source);
             }
         }

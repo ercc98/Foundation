@@ -4,7 +4,7 @@ namespace ErccDev.Foundation.Audio
     public enum AudioEndReason
     {
         Completed,   // reached the end of its clip
-        Stopped,     // Stop, or the manager was disabled
-        NotPlayed    // never started: unknown id, inside minInterval, or manager disabled
+        Stopped,     // Stop, the manager was disabled, or a loop lost the target it followed
+        NotPlayed    // never started: unknown id, inside minInterval, manager disabled, or no target to follow
     }
 }

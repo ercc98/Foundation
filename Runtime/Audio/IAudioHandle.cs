@@ -3,7 +3,7 @@ using System;
 namespace ErccDev.Foundation.Audio
 {
     /// <summary>
-    /// One playing sound, returned by <see cref="IAudioControlService"/>. Once it ends every call is ignored,
+    /// One playing sound, returned by <see cref="IAudioControlService"/> and <see cref="IAudioPositionService"/>. Once it ends every call is ignored,
     /// so a handle can be kept without checking it.
     /// </summary>
     public interface IAudioHandle
