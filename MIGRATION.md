@@ -1,5 +1,7 @@
 # Migration guide
 
+Versions 2.4 to 2.7 were not released on their own: 2.8.0 includes them. Coming from 2.3, read every section from 2.3 → 2.4 to 2.7 → 2.8.
+
 ## 2.7 → 2.8: audio comes back after an interruption
 
 Most games have nothing to do. Your `AudioManagerBase` subclass keeps its sources, calls and saved volumes.
