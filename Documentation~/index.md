@@ -6,7 +6,8 @@ Reusable base systems for Unity 6000.2 and newer. This documentation describes v
 
 - [Getting started](getting-started.md): install the package and wire a new game.
 - [Architecture](architecture.md): assemblies, layers and how the modules talk to each other.
-- [Saving](saving.md): files and key-value data, encryption, versioning, and how not to lose it.
+- [Save quick start](save-quick-start.md): save values, add slots and save during play, in one page.
+- [Saving](saving.md): files and key-value data, slots, background saves, encryption, versioning, and how not to lose it.
 - [Decisions](decisions.md): why the package is built the way it is.
 - [Migration guide](../MIGRATION.md) and [changelog](../CHANGELOG.md).
 

@@ -2,6 +2,8 @@
 
 `SaveService` saves whole files, and `SaveStore` saves single values by key. Both are static facades. By default they write JSON files to `Application.persistentDataPath`.
 
+New here? Start with the [quick start](save-quick-start.md).
+
 The module is one assembly, `ErccDev.Foundation.Save`, that depends only on Unity. Its namespace is `ErccDev.Foundation.Core.Save`.
 
 ## Which call to use
@@ -59,16 +61,82 @@ SaveStore.Flush();                                        // write now
 All the keys share one file, `savestore.json`. Open another one when a group of values has its own life:
 
 ```csharp
-ISaveStore slot = SaveStore.Open("slot1.json");
-slot.Set("level", 3);
+ISaveStore stats = SaveStore.Open("stats.json");
+stats.Set("level", 3);
 SaveStore.FlushAll();   // every open store
 ```
 
-Always spell the file name the same way. Two spellings of one file, such as `Slot1.json` and `slot1.json` on Windows, are two stores that overwrite each other.
+Always spell the file name the same way. Two spellings of one file, such as `Stats.json` and `stats.json` on Windows, are two stores that overwrite each other.
 
 `SaveStore.Configure(storage, serializer)` changes the folder, the file options and the serializer. Call it before the first use. It flushes and drops the stores that were open, so do not keep an `ISaveStore` reference across it.
 
 Use the store from the main thread only.
+
+## Save slots
+
+`SaveSlots` gives each slot its own folder, `slots/<id>`, and sends `SaveService` and `SaveStore` there. The rest of your code does not change.
+
+```csharp
+SaveSlots.Select("slot1", "Ana");   // nothing is created until the first save
+SaveSlots.List();                   // SaveSlotInfo: Id, Title, SavedAtUtc, PlayTime; the newest first
+SaveSlots.Deselect();               // back to the service and store used before the first Select
+SaveSlots.Delete("slot1");          // the whole folder
+```
+
+- **Choose the slot in a menu scene**, before the scene with your data. Managers such as `GameDataServiceBase` load once, in `Awake`. One that already loaded keeps the old values and saves them into the new slot on pause.
+- **Reset your ScriptableObjects for a new game.** Loading changes nothing when the slot has no file yet, so the assets keep the values of the previous slot.
+- **Do not keep an `ISaveStore` reference** across `Select` or `Deselect`: it still writes to the old place.
+- **A write error while changing slots** is logged, and the unsaved values of that `SaveStore` are lost, as with `SaveStore.Configure`. To handle it, call `SaveStore.Flush()` first: it throws.
+- **Ids** have 1 to 64 letters (a to z), digits, `-` or `_`. Two ids that differ only in case are refused, because Windows and macOS would share the folder.
+- **The selected slot cannot be deleted**, because a pause would write it back. Call `Deselect` first.
+- **Encryption, version and serializer** do not come from the ones you gave `SaveService`. Pass them with `SaveSlots.Configure(options, serializer)` at startup.
+- **`slot.json`** holds the title, the time of the last save and the play time. It is always plain text, so a menu can list encrypted slots. Its name is reserved inside a slot.
+- **Play time** counts the time with the slot selected, not the time in the background. It is written with each save.
+
+For data shared by every slot, such as purchases, open a store on the root:
+
+```csharp
+var shared = new FileSaveStore(new SaveFileStorage(), "shared.json");   // keep one instance
+shared.Set("noAds", true);
+shared.Flush();   // your own store: nobody flushes it for you
+```
+
+To move a save made before you had slots, copy it once:
+
+```csharp
+if (SaveService.TryLoadObject<RunStats>("run-stats.json", out var old))   // no slot selected yet
+{
+    SaveSlots.Select("slot1");
+    SaveService.SaveObject(old, "run-stats.json");
+}
+```
+
+## Saving in the background
+
+`SaveObjectAsync`, `SaveSOAsync`, `SaveAllSOAsync` and `SaveStore.FlushAsync` return a `Task` and do the slow part on another thread:
+
+| Where | What |
+|---|---|
+| Main thread, during the call | Your data becomes text. Later changes are not saved |
+| Worker | Compression, encryption and the disk |
+
+- **The newest data wins.** Two pending saves of one file become one, with the newest text. A synchronous save, a load, `Exists` or `Delete` of that file first deals with what is pending, so you can mix them.
+- **Pause and quit stay synchronous.** They finish everything before they return. While paused and while quitting, async calls write at once.
+- **Never call `.Wait()` or `.Result`.** Use `await`, which continues on the main thread, or ignore the task.
+- **Errors:** the task fails, the error is logged once and `SaveService.WriteFailed` is raised on the main thread. The previous file stays. A `SaveStore` is dirty again, so the next flush retries. A wrong file name, or data that cannot be serialized, throws at once.
+- **Automatic flushes:** `SaveStore.AutoFlushInBackground = true` makes those of `AutoFlushInterval` use the worker.
+- **Your own `ISaveTransform` must be thread-safe** and must not use the Unity API. The built-in ones are ready.
+- **Very large data still costs time on the main thread**, to become text. Split it into several files.
+- **A custom `ISaveService`** saves synchronously here until it also implements `IAsyncSaveService`. If you subclass `JsonFileSaveService` and replace its save methods, replace the async ones too, or they skip your code.
+- **Web builds** have no threads, so async calls write at once.
+
+## Save Data window
+
+**ErccDev > Save > Save Data** lists the files of this package under `persistentDataPath`, by folder and slot, with their `.bak`, `.tmp` and `.corrupt` copies. Select one to see its content. Reading a file never changes it, and the window cannot edit.
+
+- Compressed files open directly. For encrypted ones choose your `SaveSecuritySettings` asset; the window remembers which one, never its passphrase.
+- **Delete File**, **Delete Slot** and **Delete All** ask first. In Play Mode the game may write the files again.
+- Files of other tools that also end in `.json` are listed too, and **Delete All** includes them: read the list it shows.
 
 ## Keys: how not to lose data
 
@@ -222,13 +290,7 @@ new NewtonsoftSaveSerializer(typeof(Sword), typeof(Potion));
 
 Pass any `ISaveService` to `SaveService.SetDefault` before something loads, for example to save to the cloud. To change only the folder, the file format or the serializer, keep `JsonFileSaveService` and pass it a `SaveFileStorage` and an `ISaveSerializer`.
 
-The default service accepts a folder, which is enough for save slots:
-
-```csharp
-SaveService.SetDefault(new JsonFileSaveService(Path.Combine(Application.persistentDataPath, "slot1")));
-```
-
-Managers load once, in `Awake`. Choose the slot before you load the scene that contains them.
+For save slots use [`SaveSlots`](#save-slots) instead of swapping the service yourself.
 
 ## What to expect
 
@@ -238,10 +300,10 @@ Managers load once, in `Awake`. Choose the slot before you load the scene that c
 - **Locked files:** if another program blocks the file, the `.bak` is loaded but the file is not replaced.
 - **Empty files:** they count as unreadable, except in `TryLoadObject` with a class and the default serializer: there an empty file is what `SaveObject` writes for `null`.
 - **Write errors:** a full disk or missing permission throws. Catch it where you save. The automatic flushes of `SaveStore` log the error and try again later.
-- **Performance:** saving is synchronous. Do not save every frame.
+- **Performance:** the plain calls are synchronous. During play use the [async ones](#saving-in-the-background), and do not save every frame.
 - **Files from before 1.5.0:** they have no keys and load by list order, so keep the order of the list.
 
-Two events tell you what happened, with the file name:
+Two events tell you what happened on a load, with the file name (`WriteFailed`, for background saves, is [above](#saving-in-the-background)):
 
 ```csharp
 SaveService.FileRecovered += file => Debug.Log($"{file}: the last save was lost, the previous one is loaded");
@@ -255,13 +317,15 @@ Subscribe before the first load. A backup is one save old, so tell the player on
 Why the module works this way, for whoever changes it.
 
 - **Own assembly, no dependencies.** The code uses only `System` and `UnityEngine`, and reports through plain C# events. It can become a separate package by moving one folder. Keep it that way: `SaveAssemblyTests` fails if a reference is added.
-- **`ISaveService` does not grow.** A new member would break every custom service. New capabilities go in their own interface, as `ISaveFileOps` did.
+- **`ISaveService` does not grow.** A new member would break every custom service. New capabilities go in their own interface, as `ISaveFileOps`, `IAsyncSaveService` and `IAsyncSaveStore` did.
 - **Plain JSON by default.** With no options, files are byte for byte what 2.0 wrote, so an older build can still read them. The header appears only when a feature needs it.
 - **HMAC next to AES.** AES alone hides the data but does not notice changes: an edited file decrypts to garbage, or to something that looks valid. The tag is checked before decrypting, and a failure takes the same path as any unreadable file.
 - **ScriptableObjects stay on `JsonUtility`.** Loading overwrites an existing asset in place. Newtonsoft creates new objects and cannot fill a ScriptableObject correctly.
 - **Newtonsoft is optional.** Many games do not need it, and it adds build size. It lives in its own assembly, which compiles only when the package is installed.
 - **Fields only with Newtonsoft.** Following the rules of `JsonUtility` keeps the files of plain classes compatible in both directions, and avoids the endless loop of properties such as `Vector3.normalized`.
 - **Known types only.** A save file can be edited by the player, so it must not choose which classes are created.
+- **One queue for every file.** Phones gain nothing from parallel writes, and with one worker the order is easy to reason about. Whoever touches a file claims its path first, so an old write can never land after a newer one.
+- **Text is made on the main thread.** `JsonUtility` on Unity objects, and any custom serializer, may use the Unity API. The text is also the snapshot.
 - **The store keeps serialized text.** It makes `Set` a snapshot, lets it detect that nothing changed, and lets a file hold values of any type.
 
 ## Using it with Foundation

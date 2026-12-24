@@ -29,6 +29,7 @@ graph TD
     InputUGUI --> UGUI[Unity UI]
     SaveNewtonsoft["ErccDev.Foundation.Save.Newtonsoft"] --> Save
     SaveNewtonsoft --> Newtonsoft[Newtonsoft Json]
+    SaveEditor["ErccDev.Foundation.Save.Editor<br/>(Editor only)"] --> Save
     Game -.-> SaveNewtonsoft
     Loader --> Addressables
     Cameras --> Cinemachine
@@ -42,6 +43,7 @@ graph TD
 
 - The core never references an optional assembly, nor Tutorial.
 - Save is its own assembly and depends on nothing else in Foundation. The reasons are in its [design notes](saving.md#design-notes).
+- Save.Editor (Editor only) holds the Save Data window. It references only Save.
 - Audio is its own assembly too, and depends only on Unity. The core references it for one reason: `FoundationRoot` starts the audio manager.
 - Input is its own assembly too. It depends only on the Input System. Only other Input assemblies reference it.
 - Haptics depends on nothing else in Foundation. Cameras uses it, and Input.Haptics is the one bridge between it and Input.

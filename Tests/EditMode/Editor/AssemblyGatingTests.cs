@@ -79,6 +79,14 @@ public class AssemblyGatingTests
     public void Input_UGUI_Assembly_References_Only_Input_Among_Foundation_Assemblies()
         => CollectionAssert.AreEqual(new[] { "ErccDev.Foundation.Input" }, FoundationReferences(Load("ErccDev.Foundation.Input.UGUI")));
 
+    [Test]
+    public void Save_Editor_Assembly_References_Only_Save_And_Is_Not_Gated()
+    {
+        var asmdef = Load("ErccDev.Foundation.Save.Editor");
+        CollectionAssert.AreEqual(new[] { "ErccDev.Foundation.Save" }, asmdef.references);
+        Assert.IsEmpty(asmdef.defineConstraints);
+    }
+
     [TestCase("ErccDev.Foundation.UI")]
     [TestCase("ErccDev.Foundation.Haptics")]
     public void Assembly_References_No_Foundation_Assembly(string assembly)

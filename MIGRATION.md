@@ -1,5 +1,12 @@
 # Migration guide
 
+## 2.5 → 2.6: save slots and background saves
+
+Nothing to do. Existing saves load as they are, and every existing call stays synchronous.
+
+- To use slots in a released game, copy the old save into one. The [saving guide](Documentation~/saving.md#save-slots) shows how.
+- If you subclass `JsonFileSaveService` and replace its save methods, replace `SaveObjectAsync`, `SaveSOAsync` and `SaveAllSOAsync` too. Otherwise the async calls skip your code. If you already declare members with those names, you get the warning `CS0108`: rename yours or add `new`.
+
 ## 2.4 → 2.5: Haptics has its own assembly, input works without a config
 
 The Haptics module (`ErccDev.Foundation.Core.Haptics`) moved from `ErccDev.Foundation` to the new assembly `ErccDev.Foundation.Haptics`.

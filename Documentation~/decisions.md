@@ -68,6 +68,16 @@ Haptics and UI are apart for the same kind of reason. Cameras needs haptics with
 
 **Cost:** renaming the asset, class or namespace orphans the saved data. See [Saving](saving.md).
 
+## Slots are folders
+
+**Choice:** a save slot is the folder `slots/<id>`. `SaveSlots.Select` points `SaveService` and `SaveStore` at it.
+
+**Why:** the file format does not change, game code does not need to know the slot, and a slot is copied or deleted as a unit.
+
+**Cost:** managers that already loaded keep the previous data, so they must load again. The package does not reload them, because it cannot know the default values of a new game.
+
+**Reconsider if:** cloud sync arrives. It may need one file per slot.
+
 ## Pool order is not guaranteed
 
 **Choice:** `ObjectPool<T>` wraps `UnityEngine.Pool.ObjectPool` and does not promise which instance comes next.

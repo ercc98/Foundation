@@ -26,6 +26,12 @@
 	- Added the assembly ErccDev.Foundation.Input.Haptics with GestureHaptics
 	- Added the Touch Controls sample, a touch quick start page and tests for the above
 	- Subclass note (CS0108, CS0114): new members CreateDefaultConfig and OnDestroy on InputModule<T>, OnDestroy on VirtualJoystick, and StartTouch, EndTouch, IsTouching, PointerPosition and StartPosition on PanInputSystem. A subclass that replaces Awake without calling the base method gets no defaults
+	- Added SaveSlots and SaveSlotInfo: Select gives SaveService and SaveStore a folder per slot, with title, date and play time for a menu. Deselect restores the previous service and store. Without slots nothing changes
+	- Added background saves: IAsyncSaveService (SaveObjectAsync, SaveSOAsync, SaveAllSOAsync), implemented by JsonFileSaveService and exposed by SaveService; IAsyncSaveStore.FlushAsync, implemented by FileSaveStore; SaveStore.FlushAsync and SaveFileStorage.WriteAsync. Data is serialized during the call; compression, encryption and disk run on a worker. Pause and quit still leave everything on disk before they return
+	- Added SaveService.WriteFailed (raised on the main thread when a background write fails) and SaveStore.AutoFlushInBackground (off by default)
+	- Added the Save Data window (ErccDev/Save/Save Data), in the new Editor-only assembly ErccDev.Foundation.Save.Editor: shows and deletes the save files, also compressed and encrypted ones, and never changes them by reading
+	- Added the Save Slots sample, a save quick start page and tests for the above
+	- Subclass note (CS0108): new members SaveObjectAsync, SaveSOAsync and SaveAllSOAsync on JsonFileSaveService. A subclass that replaces the synchronous methods must replace these too, or async calls skip its logic
 ## [2.3.0] - 12 December 2026
 	- Changed packaging (migration note, see MIGRATION.md): Tutorial is now its own assembly, ErccDev.Foundation.Tutorial, autoReferenced and always compiled, in Runtime/Tutorial. The core assembly does not reference it. A consumer asmdef that references ErccDev.Foundation by name and uses any Tutorial type must also reference ErccDev.Foundation.Tutorial; Assembly-CSharp needs nothing. Scripts keep their GUIDs and the namespace is still ErccDev.Foundation.Core.Tutorial
 	- Added ITutorialEvents, implemented by TutorialRunnerBase: Started, StepStarted, StepCompleted, StepSkipped and Ended. A listener, ITutorialStepUI.Hide or condition Cleanup that throws is now logged and does not stop the tutorial
