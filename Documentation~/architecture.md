@@ -18,6 +18,7 @@ graph TD
     Splash --> InputSystem
     Core["ErccDev.Foundation<br/>(core)"] --> Save["ErccDev.Foundation.Save"]
     Core --> Audio["ErccDev.Foundation.Audio"]
+    AudioEditor["ErccDev.Foundation.Audio.Editor<br/>(Editor only)"] --> Audio
     Core --> Shared["ErccDev.Foundation.Shared"]
     Game --> Tutorial
     Tutorial["ErccDev.Foundation.Tutorial"] --> Shared
@@ -51,6 +52,7 @@ graph TD
 - Save is its own assembly and depends on nothing else in Foundation. The reasons are in its [design notes](saving.md#design-notes).
 - Save.Editor (Editor only) holds the Save Data window. It references only Save.
 - Audio is its own assembly too, and depends only on Unity. The core references it for one reason: `FoundationRoot` starts the audio manager.
+- Audio.Editor (Editor only) holds the sound group inspector, the sound id list and the audio menus. It references only Audio.
 - Input is its own assembly too. It depends only on the Input System. Only other Input assemblies reference it.
 - Haptics depends on nothing else in Foundation. Cameras uses it, and Input.Haptics is the one bridge between it and Input.
 - UI holds the safe area component and depends on nothing. No runtime or editor asmdef references it (tests aside); prefabs use it.
@@ -116,6 +118,7 @@ Static state resets at `SubsystemRegistration`, so the services also work with d
 
 ## Where it departs from the patterns
 
-- Audio has no static facade. [Audio](modules/audio.md) shows a small subclass that adds global access.
+- Audio has no static facade. `DefaultAudioManager.Instance` gives access to the manager in the scene.
+- `DefaultAudioManager` is a ready concrete manager next to its abstract base, so a game without special needs writes no subclass.
 - `GameContext` is a plain class and cannot be assigned in the inspector. [Getting started](getting-started.md#4-connect-your-game-to-conditions-and-rewards) has the adapter.
 - `FoundationRoot` is concrete on purpose: you override its `Boot*` steps.

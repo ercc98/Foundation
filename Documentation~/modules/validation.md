@@ -5,6 +5,7 @@ Finds duplicate ids before they cause problems in the game.
 ## In the Editor
 
 - **ErccDev > Foundation > Validate Catalogs and Achievements** checks every collection catalog and achievement in the project and reports to the console.
+- **ErccDev > Audio > Validate Sound Groups** does the same for the [sound groups](audio.md#editor-tools), and also finds missing clips.
 - Catalogs and achievement managers also warn about duplicates when you edit them.
 
 ## In your own code

@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e27949cd58b5ca140800cd497311fde3, type: 3}
+  m_Name: SFX
+  m_EditorClassIdentifier: ErccDev.Foundation.Audio::ErccDev.Foundation.Audio.SoundGroup
+  entries:
+  - id: coin
+    clip: {fileID: 8300000, guid: 3e5b0d4e536d7d140b23b59cfc0981d6, type: 3}
+    volume: 0.8
+    volumeJitter: 0
+    pitchJitter: 0.08
+    variations: []
+    minInterval: 0
+    minDistance: 0
+    maxDistance: 0
+  - id: boom
+    clip: {fileID: 8300000, guid: 060f6fa4b430332499b920c36ae3d52f, type: 3}
+    volume: 1
+    volumeJitter: 0
+    pitchJitter: 0.1
+    variations: []
+    minInterval: 0
+    minDistance: 0
+    maxDistance: 0

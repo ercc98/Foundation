@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e27949cd58b5ca140800cd497311fde3, type: 3}
+  m_Name: UI
+  m_EditorClassIdentifier: ErccDev.Foundation.Audio::ErccDev.Foundation.Audio.SoundGroup
+  entries:
+  - id: click
+    clip: {fileID: 8300000, guid: e5b2dc03a2dc8db43825365726162452, type: 3}
+    volume: 0.8
+    volumeJitter: 0
+    pitchJitter: 0
+    variations: []
+    minInterval: 0
+    minDistance: 0
+    maxDistance: 0

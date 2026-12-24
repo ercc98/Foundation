@@ -8,6 +8,7 @@ Reusable base systems for Unity 6000.2 and newer. This documentation describes v
 - [Architecture](architecture.md): assemblies, layers and how the modules talk to each other.
 - [Save quick start](save-quick-start.md): save values, add slots and save during play, in one page.
 - [Tutorial quick start](tutorial-quick-start.md) (needs Unity UI): a guided step with a highlight, a hand and text, in one page.
+- [Audio quick start](audio-quick-start.md): from a clip to a button that sounds, in one page.
 - [Saving](saving.md): files and key-value data, slots, background saves, encryption, versioning, and how not to lose it.
 - [Decisions](decisions.md): why the package is built the way it is.
 - [Migration guide](../MIGRATION.md) and [changelog](../CHANGELOG.md).
@@ -28,7 +29,7 @@ Reusable base systems for Unity 6000.2 and newer. This documentation describes v
 | [Haptics](modules/haptics.md) (own assembly) | Vibrate the device with presets | `.Core.Haptics` |
 | [Animations](modules/animations.md) | React to the end of a clip | `.Core.Animations` |
 | [Validation](modules/validation.md) | Find duplicate ids | `.Core.Validation` |
-| [Audio](modules/audio.md) | Play sounds by id and store volumes | `.Audio` |
+| [Audio](modules/audio.md) (own assembly) | Play sounds by id, store volumes and recover from interruptions | `.Audio` |
 | [Input](modules/input.md) | Read swipe, tap, long press, pan, pinch, twist, steering, an on-screen joystick and gamepad | `.Input` |
 | [Touch quick start](modules/touch-quick-start.md) (needs Unity UI) | Add touch controls, drag objects and move the camera | `.Input`, `.UI` |
 | [Rendering](modules/rendering.md) | Make sprites face the camera | `.Rendering` |
