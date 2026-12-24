@@ -1,0 +1,14 @@
+{
+    "name": "ErccDev.Foundation.Haptics",
+    "rootNamespace": "ErccDev.Foundation.Core.Haptics",
+    "references": [],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
