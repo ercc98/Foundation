@@ -40,7 +40,7 @@ public abstract class AudioFixtureBase
     {
         PlayerPrefs.DeleteAll();
         _root = new GameObject("AudioRig");
-        _mgr  = _root.AddComponent<RigAudioManager>();
+        _mgr  = AddManager();
 
         _musicSrc = ChildSource("MusicSrc");
         _sfxSrc   = ChildSource("SFXSrc");
@@ -59,6 +59,9 @@ public abstract class AudioFixtureBase
         Configure();
         _mgr.SendMessage("Awake", SendMessageOptions.DontRequireReceiver);
     }
+
+    /// <summary>Hook to use a manager with more to observe.</summary>
+    protected virtual RigAudioManager AddManager() => _root.AddComponent<RigAudioManager>();
 
     /// <summary>Hook to change the rig before Awake runs.</summary>
     protected virtual void Configure() { }

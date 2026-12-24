@@ -54,8 +54,11 @@ namespace ErccDev.Foundation.Audio
         private readonly List<AudioHandle> _handles = new();
         private readonly Dictionary<(SoundCategory, bool positioned), Stack<AudioSource>> _freeVoices = new();
         private readonly HashSet<SoundCategory> _pausedCategories = new();
-        private Coroutine _handleRunner;
+        private Coroutine _runner;
         private bool _stoppingHandles;
+
+        private AudioRecovery _recovery;
+        private AudioRecovery Recovery => _recovery ??= new AudioRecovery(_pausedCategories, _handles);
 
         // Master when the settings store cannot hold it (see IMasterAudioSettingsStore)
         private float _masterVolume  = 1f;
@@ -105,12 +108,22 @@ namespace ErccDev.Foundation.Audio
             if (_instance == this) LoadPersistedSettings();
         }
 
+        /// <summary>Starts listening for audio device changes. Overrides must call <c>base.OnEnable()</c>.</summary>
+        protected virtual void OnEnable()
+        {
+            if (_instance != this) return;
+            AudioSettings.OnAudioConfigurationChanged += HandleConfigurationChanged;
+            if (Recovery.HasLoops) StartRunner();   // a loop may have started while disabled
+        }
+
         /// <summary>Finishes running fades and stops controlled sounds (nothing updates them while disabled). Overrides must call <c>base.OnDisable()</c>.</summary>
         protected virtual void OnDisable()
         {
+            AudioSettings.OnAudioConfigurationChanged -= HandleConfigurationChanged;
             foreach (SoundCategory cat in Enum.GetValues(typeof(SoundCategory)))
                 CompleteFades(cat);
             StopHandles();
+            Recovery.CancelChecks();
         }
 
         /// <summary>Releases the singleton slot. Overrides must call <c>base.OnDestroy()</c>.</summary>
@@ -119,10 +132,11 @@ namespace ErccDev.Foundation.Audio
             if (_instance == this) _instance = null;
         }
 
-        /// <summary>Flushes a buffering settings store when the app goes to the background. Overrides must call base.</summary>
+        /// <summary>Flushes a buffering settings store when the app goes to the background, and recovers lost sounds when it is back. Overrides must call base.</summary>
         protected virtual void OnApplicationPause(bool paused)
         {
             if (paused) FlushSettings();
+            else if (isActiveAndEnabled) Recovery.OnResumed();
         }
 
         /// <summary>Flushes a buffering settings store on quit. Overrides must call base.</summary>
@@ -370,6 +384,8 @@ namespace ErccDev.Foundation.Audio
             _loopEntry[category]   = entry;
             _loopVolume[category]  = Mathf.Clamp01(entry.volume);
             _loopLevel[category]   = level;
+            Recovery.AddLoop(category, source);
+            StartRunner();
 
             source.Stop();
             source.clip   = clip;
@@ -390,6 +406,7 @@ namespace ErccDev.Foundation.Audio
             _loopEntry.Remove(category);
             _loopVolume.Remove(category);
             _loopLevel.Remove(category);
+            Recovery.RemoveLoop(category);
         }
 
         bool PassesInterval(SoundEntry entry)
@@ -468,7 +485,7 @@ namespace ErccDev.Foundation.Audio
             var handle = new AudioHandle(voice, category, JitteredVolume(entry), JitteredPitch(entry),
                                          () => CategoryGain(category), IsCategoryPaused(category), position, target);
             _handles.Add(handle);
-            _handleRunner ??= StartCoroutine(RunHandles());
+            StartRunner();
             return handle;
         }
 
@@ -495,17 +512,23 @@ namespace ErccDev.Foundation.Audio
             voice.maxDistance = Mathf.Max(voice.minDistance, entry.maxDistance > 0f ? entry.maxDistance : main.maxDistance);
         }
 
-        // A coroutine and not Update: a subclass that declares its own Update would hide it.
-        IEnumerator RunHandles()
+        void StartRunner()
         {
-            while (_handles.Count > 0)
+            if (isActiveAndEnabled) _runner ??= StartCoroutine(Run());
+        }
+
+        // A coroutine and not Update: a subclass that declares its own Update would hide it.
+        IEnumerator Run()
+        {
+            while (_handles.Count > 0 || Recovery.HasLoops)
             {
                 yield return null;
+                if (Recovery.Tick()) OnAudioRecovered();
                 // Listeners of Ended may add handles or stop others: nothing leaves the list until the sweep.
-                for (int i = 0; i < _handles.Count; i++) _handles[i].Tick(Time.unscaledDeltaTime);
+                for (int i = 0; i < _handles.Count; i++) _handles[i].Tick(Time.unscaledDeltaTime, Recovery.CheckPending);
                 SweepHandles();
             }
-            _handleRunner = null;
+            _runner = null;
         }
 
         void SweepHandles()
@@ -530,8 +553,20 @@ namespace ErccDev.Foundation.Audio
             SweepHandles();
             _stoppingHandles = false;
 
-            if (_handleRunner != null) StopCoroutine(_handleRunner);
-            _handleRunner = null;
+            if (_runner != null) StopCoroutine(_runner);
+            _runner = null;
+        }
+
+        // ---------------- Recovery ----------------
+
+        /// <summary>Called after loops or controlled sounds were restarted, e.g. to restart your own sources.</summary>
+        protected virtual void OnAudioRecovered() { }
+
+        // The engine restarted (headphones, another output device) and every source lost its sound.
+        internal void HandleConfigurationChanged(bool deviceWasChanged)
+        {
+            LoadPersistedSettings();   // before anything sounds again
+            if (Recovery.OnConfigurationChanged()) OnAudioRecovered();
         }
 
         // ---------------- Fades ----------------

@@ -19,6 +19,7 @@ namespace ErccDev.Foundation.Audio
         internal readonly AudioSource   Source;
         internal readonly SoundCategory Category;
         internal readonly bool          Positioned;       // has a place in the world
+        internal readonly PlaybackMemory Memory;          // for AudioRecovery
 
         /// <summary>A handle for a sound that never started.</summary>
         internal static AudioHandle NotPlayed() => new();
@@ -36,6 +37,7 @@ namespace ErccDev.Foundation.Audio
             Positioned  = position.HasValue;
             _position   = position.GetValueOrDefault();
             _target     = target;
+            Memory      = new PlaybackMemory(source);
 
             Apply();
             Source.Play();
@@ -70,7 +72,8 @@ namespace ErccDev.Foundation.Audio
         // ---------- Driven by the manager ----------
         internal void SetCategoryPaused(bool paused) => SetPaused(_paused, paused);
 
-        internal void Tick(float deltaTime)
+        /// <param name="checkPending">AudioRecovery may still restart a sound that went silent: do not end it yet.</param>
+        internal void Tick(float deltaTime, bool checkPending)
         {
             if (IsEnded) return;
             if (Source == null) { End(AudioEndReason.Stopped); return; }
@@ -79,7 +82,8 @@ namespace ErccDev.Foundation.Audio
             if (!IsPaused)
             {
                 bool listenerPaused = AudioListener.pause && !Source.ignoreListenerPause;
-                if (!listenerPaused && !Source.isPlaying) { End(_fadeTotal > 0f ? AudioEndReason.Stopped : AudioEndReason.Completed); return; }
+                bool mayComeBack    = checkPending && Memory.WasActive;
+                if (!listenerPaused && !Source.isPlaying && !mayComeBack) { End(_fadeTotal > 0f ? AudioEndReason.Stopped : AudioEndReason.Completed); return; }
                 if (_fadeTotal > 0f && (_fadeLeft -= deltaTime) <= 0f) { End(AudioEndReason.Stopped); return; }
             }
             Apply();
