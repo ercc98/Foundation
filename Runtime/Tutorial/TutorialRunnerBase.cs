@@ -144,12 +144,23 @@ namespace ErccDev.Foundation.Core.Tutorial
             var step = currentStep = steps[currentIndex];
             _conditionIsClone = cloneConditions && step.condition;
             CurrentCondition  = _conditionIsClone ? Instantiate(step.condition) : step.condition;
-            if (CurrentCondition != null) CurrentCondition.Initialize(Context);
+            if (CurrentCondition != null) InitializeCondition(step);
             ui?.Show(step);
             if (currentStep != step) return;   // the UI already moved on
             TutorialEvents.StepStarted(step);
             if (currentStep != step) return;   // so did an EventBus listener
             Raise(StepStarted, step);
+        }
+
+        /// <summary>The targetId of the step whose condition is being initialized, for conditions that have no id of their own.</summary>
+        internal static string InitializingTargetId { get; private set; }
+
+        private void InitializeCondition(TutorialStep step)
+        {
+            var previous = InitializingTargetId;
+            InitializingTargetId = step.targetId;
+            try     { CurrentCondition.Initialize(Context); }
+            finally { InitializingTargetId = previous; }
         }
 
         private void Advance(bool skipped)
