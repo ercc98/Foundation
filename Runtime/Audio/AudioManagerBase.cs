@@ -64,6 +64,9 @@ namespace ErccDev.Foundation.Audio
         private static AudioManagerBase _instance;
         private IAudioSettingsStore _settings;
 
+        /// <summary>The running manager, whatever its class.</summary>
+        internal static AudioManagerBase Current => _instance;
+
         /// <summary>Where volumes/toggles persist (PlayerPrefs unless replaced via <see cref="SetSettingsStore"/>).</summary>
         public IAudioSettingsStore SettingsStore => _settings ??= new PlayerPrefsAudioSettingsStore();
 
