@@ -1,0 +1,20 @@
+{
+    "name": "ErccDev.Foundation.Tutorial.Editor",
+    "rootNamespace": "ErccDev.Foundation.Tutorial.Editor",
+    "references": ["ErccDev.Foundation.Tutorial.UGUI", "UnityEngine.UI", "Unity.TextMeshPro", "Unity.InputSystem"],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": ["FOUNDATION_UGUI"],
+    "versionDefines": [
+        {
+            "name": "com.unity.ugui",
+            "expression": "[2.0.0,3.0.0)",
+            "define": "FOUNDATION_UGUI"
+        }
+    ],
+    "noEngineReferences": false
+}
