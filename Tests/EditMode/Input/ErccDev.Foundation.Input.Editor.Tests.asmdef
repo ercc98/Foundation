@@ -1,0 +1,20 @@
+{
+    "name": "ErccDev.Foundation.Input.Editor.Tests",
+    "rootNamespace": "",
+    "references": ["UnityEngine.TestRunner", "UnityEditor.TestRunner", "ErccDev.Foundation.Input", "ErccDev.Foundation.Input.UGUI", "ErccDev.Foundation.Input.Editor", "ErccDev.Foundation.UI", "UnityEngine.UI"],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS", "FOUNDATION_UGUI"],
+    "versionDefines": [
+        {
+            "name": "com.unity.ugui",
+            "expression": "[2.0.0,3.0.0)",
+            "define": "FOUNDATION_UGUI"
+        }
+    ],
+    "noEngineReferences": false
+}

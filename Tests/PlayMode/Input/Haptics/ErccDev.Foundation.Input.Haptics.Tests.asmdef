@@ -1,0 +1,14 @@
+{
+    "name": "ErccDev.Foundation.Input.Haptics.Tests",
+    "rootNamespace": "",
+    "references": ["UnityEngine.TestRunner", "UnityEditor.TestRunner", "ErccDev.Foundation.Input", "ErccDev.Foundation.Input.Haptics", "ErccDev.Foundation.Haptics", "ErccDev.Foundation.Input.Tests", "Unity.InputSystem", "Unity.InputSystem.TestFramework"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
