@@ -68,6 +68,9 @@ namespace ErccDev.Foundation.Core.Tutorial
         public event Action<TutorialStep>      StepSkipped;
         public event Action<TutorialEndReason> Ended;
 
+        /// <summary>True when NextStep doesn't skip, so a skip button that calls it has nothing to do.</summary>
+        internal bool Gated => stepsWaitForNextStep;
+
         // ---------- Lifecycle ----------
 
         protected virtual void OnValidate()
