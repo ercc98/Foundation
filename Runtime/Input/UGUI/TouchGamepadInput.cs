@@ -73,6 +73,12 @@ namespace ErccDev.Foundation.Input.UGUI
                     gamepad.ButtonReleased -= Evaluate;
                 });
             }
+
+            // What is already held raises no new event, so read it.
+            OnStick(default);
+
+            for (var role = GamepadButton.South; role <= GamepadButton.Select; role++)
+                Evaluate(role);
         }
 
         protected virtual void OnDisable()

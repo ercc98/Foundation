@@ -70,7 +70,7 @@ namespace ErccDev.Foundation.Input.Devices
             if (update == InputUpdateType.Editor || update == InputUpdateType.BeforeRender) return;
 
             var  screen  = Touchscreen.current;
-            bool touched = screen != null && screen.press.wasPressedThisFrame;
+            bool touched = screen != null && NewFinger(screen);
             bool held    = screen != null && screen.press.isPressed;
 
             if (Application.isEditor && Mouse.current != null)
@@ -99,6 +99,17 @@ namespace ErccDev.Foundation.Input.Devices
             }
 
             if (!hasPad) Set(InputDeviceKind.Touch);
+        }
+
+        // Every finger counts: the primary press stays down until all of them lift.
+        static bool NewFinger(Touchscreen screen)
+        {
+            var touches = screen.touches;
+
+            for (int i = 0; i < touches.Count; i++)
+                if (touches[i].press.wasPressedThisFrame) return true;
+
+            return false;
         }
 
         static void Set(InputDeviceKind kind)

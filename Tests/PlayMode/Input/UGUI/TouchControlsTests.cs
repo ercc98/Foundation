@@ -196,6 +196,22 @@ public class TouchGamepadInputTests : TouchControlsFixture
     }
 
     [Test]
+    public void Enabling_Again_Reads_What_Is_Still_Held()
+    {
+        var pad = InputSystem.AddDevice<Pad>();
+        _a.OnPointerDown(At(Center));
+        _move.OnPointerDown(At(Center));
+        _move.OnDrag(At(Center + Vector2.right * 2000f));
+        _input.enabled = false;
+        _log.Clear();
+
+        _input.enabled = true;
+
+        CollectionAssert.AreEqual(new[] { "down South" }, _log);
+        Assert.AreEqual(1f, _input.Move.x, 0.01f);
+    }
+
+    [Test]
     public void Disabling_Releases_What_Is_Held()
     {
         _a.OnPointerDown(At(Center));

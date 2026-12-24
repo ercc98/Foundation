@@ -42,6 +42,19 @@ public class ActiveInputDeviceTests : GestureFixture
     }
 
     [Test]
+    public void A_Second_Finger_Switches_Back_While_The_First_Rests()
+    {
+        var pad = InputSystem.AddDevice<Pad>();
+        BeginTouch(1, new Vector2(10f, 10f));
+        Press(pad.buttonSouth);
+        Assert.AreEqual(InputDeviceKind.Gamepad, ActiveInputDevice.Current);
+
+        BeginTouch(2, new Vector2(200f, 200f));
+
+        Assert.AreEqual(InputDeviceKind.Touch, ActiveInputDevice.Current);
+    }
+
+    [Test]
     public void A_Stick_Or_Trigger_Past_The_Threshold_Switches()
     {
         var pad = InputSystem.AddDevice<Pad>();
