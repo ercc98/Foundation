@@ -48,6 +48,10 @@ namespace ErccDev.Foundation.Core.Save
             _defaultFileName = string.IsNullOrWhiteSpace(defaultFileName) ? DefaultFileName : defaultFileName;
         }
 
+        /// <summary>What Configure needs to come back to the current state.</summary>
+        internal static (SaveFileStorage storage, ISaveSerializer serializer, string defaultFileName) Configuration
+            => (_storage, _serializer, _defaultFileName);
+
         public static ISaveStore Default => Open(_defaultFileName);
 
         /// <summary>The store of that file, always the same instance, so FlushAll reaches every one. Always spell the name the same way.</summary>

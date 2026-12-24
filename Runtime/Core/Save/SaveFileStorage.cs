@@ -31,28 +31,47 @@ namespace ErccDev.Foundation.Core.Save
         private readonly int              _schemaVersion;
         private readonly ISaveMigrator    _migrator;
         private readonly ISaveTransform[] _transforms;   // ascending flag order
+        private readonly string           _reservedName;
+        private readonly bool             _createsFolderOnWrite;
+
+        private int _writeCount;
 
         /// <param name="baseDirectory">Folder of every file. Null or empty uses Application.persistentDataPath.</param>
         /// <param name="options">Versioning, compression and encryption. Null writes plain files.</param>
-        public SaveFileStorage(string baseDirectory = null, SaveFileOptions options = null)
+        public SaveFileStorage(string baseDirectory = null, SaveFileOptions options = null) : this(baseDirectory, options, false)
+        {
+            if (!Directory.Exists(BaseDirectory))
+                Directory.CreateDirectory(BaseDirectory);
+        }
+
+        /// <summary>Storage of a slot: its folder appears with the first write, and reservedName is not for the game (null = no such name).</summary>
+        internal SaveFileStorage(string baseDirectory, SaveFileOptions options, string reservedName) : this(baseDirectory, options, true)
+            => _reservedName = reservedName;
+
+        private SaveFileStorage(string baseDirectory, SaveFileOptions options, bool createsFolderOnWrite)
         {
             BaseDirectory  = string.IsNullOrWhiteSpace(baseDirectory) ? Application.persistentDataPath : baseDirectory;
             _schemaVersion = options?.SchemaVersion ?? 0;
             _migrator      = options?.Migrator;
             _transforms    = SortedTransforms(options?.Transforms);
 
-            if (!Directory.Exists(BaseDirectory))
-                Directory.CreateDirectory(BaseDirectory);
+            _createsFolderOnWrite = createsFolderOnWrite;
         }
 
         public string BaseDirectory { get; }
+
+        /// <summary>Files written so far. Any thread.</summary>
+        internal int WriteCount => Volatile.Read(ref _writeCount);
 
         public string PathOf(string fileName)
         {
             if (string.IsNullOrWhiteSpace(fileName))
                 throw new ArgumentException("fileName cannot be null/empty.", nameof(fileName));
 
-            return Path.Combine(BaseDirectory, fileName);
+            string path = Path.Combine(BaseDirectory, fileName);
+            if (_reservedName != null && IsReserved(path))
+                throw new ArgumentException($"'{fileName}' is reserved for the slot itself.", nameof(fileName));
+            return path;
         }
 
         // ---------- File API ----------
@@ -267,8 +286,10 @@ namespace ErccDev.Foundation.Core.Save
             SaveWriteQueue.Locked(() => Swap(path, file));
         }
 
-        private static void Swap(string path, byte[] file)
+        private void Swap(string path, byte[] file)
         {
+            if (_createsFolderOnWrite) Directory.CreateDirectory(BaseDirectory);
+
             string tmp = path + TmpSuffix;
             WriteToDisk(tmp, file);
 
@@ -276,6 +297,7 @@ namespace ErccDev.Foundation.Core.Save
                 File.Replace(tmp, path, path + BackupSuffix);
             else
                 File.Move(tmp, path);
+            Interlocked.Increment(ref _writeCount);
         }
 
         /// <summary>Flushes through the OS cache: after a power loss the swapped file must not be empty.</summary>
@@ -301,6 +323,9 @@ namespace ErccDev.Foundation.Core.Save
             try { SaveWriteQueue.Locked(() => File.Copy(from, to, true)); return true; }
             catch { return false; }   // best effort
         }
+
+        private bool IsReserved(string path)
+            => string.Equals(Path.GetRelativePath(BaseDirectory, path), _reservedName, StringComparison.OrdinalIgnoreCase);
 
         private bool IsInside(string path)
         {

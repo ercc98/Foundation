@@ -4,7 +4,7 @@ namespace ErccDev.Foundation.Core.Save
 {
     /// <summary>
     /// Flushes SaveStore on pause, on quit and every SaveStore.AutoFlushInterval, and finishes the background writes on pause
-    /// and quit. SaveStore and the first background write create it; do not add it yourself.
+    /// and quit. It also keeps the play time and metadata of the selected slot. SaveStore, SaveSlots and the first background write create it; do not add it yourself.
     /// Its execution order is late so that values set in the pause and quit messages of other components are more likely included;
     /// values set in OnDisable or OnDestroy while quitting are not, so call SaveStore.Flush there.
     /// </summary>
@@ -35,6 +35,7 @@ namespace ErccDev.Foundation.Core.Save
         private void Update()
         {
             SaveWriteQueue.RaiseFailures();
+            SaveSlots.Tick(Time.unscaledDeltaTime);
             AutoFlush();
         }
 
@@ -67,6 +68,7 @@ namespace ErccDev.Foundation.Core.Save
         {
             SaveStore.FlushAll();
             SaveWriteQueue.SettleAll();
+            SaveSlots.WriteMeta();
             SaveWriteQueue.RaiseFailures();
         }
     }

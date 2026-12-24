@@ -39,6 +39,13 @@ namespace ErccDev.Foundation.Core.Save
         /// </summary>
         public static ISaveService Default => _default ??= new JsonFileSaveService();
 
+        /// <summary>The service that is set, or null while the default has not been created. SaveSlots swaps and restores it.</summary>
+        internal static ISaveService Configured
+        {
+            get => _default;
+            set => _default = value;
+        }
+
         /// <summary>
         /// Allows swapping the implementation (for tests, encryption, cloud, etc).
         /// </summary>
