@@ -161,6 +161,24 @@ public class AudioRecoveryTests : AudioFixtureBase
         Assert.Greater(_musicSrc.timeSamples, 4000);
     }
 
+    // A loop as long as a whole number of audio buffers reads exactly 0 when it starts over.
+    [UnityTest]
+    public IEnumerator A_Loop_Seen_At_The_Moment_It_Starts_Over_Is_Still_Playing([Values(true, false)] bool paused)
+    {
+        yield return StartTheme();
+        var memory = new PlaybackMemory(_musicSrc);
+        _musicSrc.timeSamples = _musicSrc.clip.samples - 1000;
+        memory.Sample(false, false);
+        _musicSrc.timeSamples = 0;
+        if (paused) _musicSrc.Pause();
+        memory.Sample(paused, false);
+        Assert.IsTrue(memory.WasActive);
+
+        _musicSrc.Stop();
+        Assert.IsTrue(memory.Restart(paused, true));
+        Assert.AreEqual(!paused, _musicSrc.isPlaying);
+    }
+
     // ---------- Pause ----------
 
     // An engine restart also drops paused sounds: they must be loaded again, silently, or resuming brings nothing back.

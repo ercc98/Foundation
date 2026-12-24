@@ -24,7 +24,7 @@ namespace ErccDev.Foundation.Audio
             if (_source == null) { WasActive = false; return; }
 
             int  now     = _source.timeSamples;
-            bool rewound = now == 0 && _position != 0;   // stopped, by the game or by the engine
+            bool rewound = now == 0 && _position != 0 && !StartedOver;   // stopped, by the game or by the engine
             bool audible = _source.isPlaying;            // also true for a one-shot, which leaves the position at 0
 
             if (rewound || !(audible || paused || ListenerPaused))
@@ -58,7 +58,15 @@ namespace ErccDev.Foundation.Audio
 
         private bool ListenerPaused => AudioListener.pause && !_source.ignoreListenerPause;
 
-        private bool AtEnd => !_source.loop && (_source.clip == null ||
-            _source.clip.samples - _position <= TailSeconds * _source.clip.frequency * Mathf.Abs(_source.pitch));
+        private bool AtEnd => !_source.loop && (_source.clip == null || CanReachStart(TailSeconds));
+
+        /// <summary>A loop now at 0 that was so close to its end in the last sample that it just began again.</summary>
+        private bool StartedOver => _source.loop && _source.clip != null && CanReachStart(Time.unscaledDeltaTime + TailSeconds);
+
+        private bool CanReachStart(float seconds)
+        {
+            int left = _source.pitch < 0f ? _position : _source.clip.samples - _position;
+            return left <= seconds * _source.clip.frequency * Mathf.Abs(_source.pitch);
+        }
     }
 }
