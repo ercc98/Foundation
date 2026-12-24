@@ -56,6 +56,10 @@ namespace ErccDev.Foundation.Audio.Editor
                            .OrderBy(i => i.Path, StringComparer.OrdinalIgnoreCase)
                            .ToList();
 
+        // An undo changes a group without an import.
+        [InitializeOnLoadMethod]
+        private static void WatchUndo() => Undo.undoRedoPerformed += Invalidate;
+
         // A deleted asset has no type left to check, so any .asset counts.
         private class Refresher : AssetPostprocessor
         {

@@ -120,20 +120,20 @@ fades.StopLoop(SoundCategory.Music, 2f);                    // fades out
 
 Fades run on unscaled time, so they finish while `Time.timeScale` is 0. They wait while their category is paused. The outgoing loop moves to a fade voice, a copy of the category's source, so the category is free for the next loop at once. An instant `PlayLoop` or `StopLoop` cuts any fade of that category, and disabling the manager completes them.
 
-## Headphones, calls and other interruptions
+## Device changes and interruptions
 
 When the output device changes, Unity can restart its audio engine, and every source loses its sound. The manager brings loops and controlled sounds back at the position they had, with their volume and fade. It checks when Unity reports the change, and when the app returns from the background.
 
 - A controlled sound that comes back does not raise `Ended`.
 - What was paused stays paused, and can be resumed.
 - One-shots (`Play`) and a loop that was fading out are lost: they are short, and late is worse.
-- A loop you stopped stays stopped, also with `musicSource.Stop()`. The exception is a source stopped directly in the half second after the app returns: use `StopLoop`.
+- A loop you stopped stays stopped, also with `musicSource.Stop()`. The exception is a source stopped directly while the app goes to the background or in the half second after it returns: use `StopLoop`.
 - A sound with less than 0.1 seconds left counts as finished.
 - Clips made in code with `AudioClip.Create` cannot come back, because the engine loses their data.
 
 To restart sources of your own, override `OnAudioRecovered` in your manager. It is called after something was restarted.
 
-Unity does not always report a change of output, for example between two devices with the same sample rate. Playback normally goes on in that case. On iOS, the silent switch behaves as Unity sets it: the package does not change it.
+Unity does not always report a change of output, for example between two devices with the same sample rate. Playback normally goes on in that case. An interruption is not noticed if Unity reports no device change and the app does not go to the background. On iOS, the silent switch behaves as Unity sets it: the package does not change it.
 
 ## Variations and repeats
 

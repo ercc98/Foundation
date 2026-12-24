@@ -18,7 +18,12 @@ public class AudioRecoveryTests : AudioFixtureBase
     private class RecoveryManager : RigAudioManager
     {
         public int Recovered;
-        protected override void OnAudioRecovered() => Recovered++;
+        public bool Throws;
+        protected override void OnAudioRecovered()
+        {
+            Recovered++;
+            if (Throws) throw new InvalidOperationException("recovered");
+        }
     }
 
     private RecoveryManager _rec;
@@ -40,7 +45,11 @@ public class AudioRecoveryTests : AudioFixtureBase
     private AudioSource UiVoice => Voice("UIControlledVoice");
 
     private void DeviceChange() => _rec.HandleConfigurationChanged(true);
-    private void Resume()       => _rec.SendMessage("OnApplicationPause", false);
+    private void Resume()
+    {
+        _rec.SendMessage("OnApplicationPause", true);
+        _rec.SendMessage("OnApplicationPause", false);
+    }
 
     private static IEnumerator Wait(float seconds) { yield return new WaitForSecondsRealtime(seconds); }
 
@@ -216,6 +225,7 @@ public class AudioRecoveryTests : AudioFixtureBase
         yield return null;
         yield return null;
         Assert.IsFalse(_musicSrc.isPlaying, "Still paused.");
+        Assert.AreEqual(1, _rec.Recovered);
 
         AudioListener.pause = false;
         yield return null;
@@ -235,6 +245,97 @@ public class AudioRecoveryTests : AudioFixtureBase
         DeviceChange();
         _rec.ResumeCategory(SoundCategory.Music);
         Assert.IsFalse(_musicSrc.isPlaying);
+    }
+
+    // Typical "show the pause menu on return": the last sample is older than the pause.
+    [UnityTest]
+    public IEnumerator A_Category_Paused_In_The_Frame_Of_The_Return_Is_Not_Touched()
+    {
+        yield return StartTheme();
+        Resume();
+        yield return null;
+        yield return Wait(0.2f);
+        _rec.PauseCategory(SoundCategory.Music);
+        _musicSrc.timeSamples += 5000;   // as if it had played on since the last sample
+        int before = _musicSrc.timeSamples;
+        yield return Wait(0.6f);
+        Assert.AreEqual(before, _musicSrc.timeSamples);
+        Assert.AreEqual(0, _rec.Recovered);
+    }
+
+    [UnityTest]
+    public IEnumerator StopLoop_Works_While_The_Listener_Is_Paused()
+    {
+        yield return StartTheme();
+        AudioListener.pause = true;
+        yield return null;
+        yield return null;
+        _rec.StopLoop(SoundCategory.Music);
+        AudioListener.pause = false;
+        yield return null;
+        Assert.IsFalse(_musicSrc.isPlaying);
+    }
+
+    [UnityTest]
+    public IEnumerator A_One_Shot_Does_Not_Bring_Back_A_Loop_The_Game_Stopped([Values(true, false)] bool sameFrame)
+    {
+        _musicGrp.Get("boss").clip = MakeClip("stinger", 22050);   // 0.5 s
+        yield return StartTheme();
+        _musicSrc.Stop();
+        if (!sameFrame) { yield return null; yield return null; }
+        _rec.Play("boss", SoundCategory.Music);
+        yield return Wait(0.2f);
+
+        Resume();
+        yield return Wait(0.8f);
+        Assert.IsFalse(_musicSrc.isPlaying);
+        Assert.AreEqual(0, _rec.Recovered);
+    }
+
+    // ---------- App lifecycle ----------
+
+    // Unity also reports "not paused" when the app starts.
+    [UnityTest]
+    public IEnumerator The_First_Not_Paused_Message_Is_Not_A_Return()
+    {
+        yield return StartTheme();
+        _rec.SendMessage("OnApplicationPause", false);
+        _musicSrc.Stop();
+        yield return Wait(0.7f);
+        Assert.IsFalse(_musicSrc.isPlaying);
+    }
+
+    [UnityTest]
+    public IEnumerator Sounds_Silenced_While_The_App_Goes_To_The_Background_Come_Back()
+    {
+        yield return StartTheme();
+        var handle = _rec.PlayControlled("click", SoundCategory.UI);
+        yield return null;
+        _rec.SendMessage("OnApplicationPause", true);
+        _musicSrc.Stop();
+        UiVoice.Stop();
+        yield return null;   // a device may still run a frame
+        yield return null;
+        Assert.IsFalse(handle.IsEnded);
+
+        _rec.SendMessage("OnApplicationPause", false);
+        yield return null;
+        yield return null;
+        Assert.IsTrue(_musicSrc.isPlaying);
+        Assert.IsTrue(UiVoice.isPlaying);
+    }
+
+    [UnityTest]
+    public IEnumerator An_Override_That_Throws_Does_Not_Stop_The_Manager()
+    {
+        yield return StartTheme();
+        var handle = _rec.PlayControlled("blip", SoundCategory.UI);
+        _rec.Throws = true;
+        LogAssert.Expect(LogType.Exception, "InvalidOperationException: recovered");
+        _musicSrc.Stop();
+        Resume();
+        yield return Wait(0.8f);
+        Assert.IsTrue(handle.IsEnded, "Handles are still updated.");
     }
 
     // ---------- Handles ----------

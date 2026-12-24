@@ -112,6 +112,7 @@ namespace ErccDev.Foundation.Audio
         protected virtual void OnEnable()
         {
             if (_instance != this) return;
+            AudioSettings.OnAudioConfigurationChanged -= HandleConfigurationChanged;   // a subclass may hide OnDisable
             AudioSettings.OnAudioConfigurationChanged += HandleConfigurationChanged;
             if (Recovery.HasLoops) StartRunner();   // a loop may have started while disabled
         }
@@ -129,6 +130,7 @@ namespace ErccDev.Foundation.Audio
         /// <summary>Releases the singleton slot. Overrides must call <c>base.OnDestroy()</c>.</summary>
         protected virtual void OnDestroy()
         {
+            AudioSettings.OnAudioConfigurationChanged -= HandleConfigurationChanged;
             if (_instance == this) _instance = null;
         }
 
@@ -136,7 +138,9 @@ namespace ErccDev.Foundation.Audio
         protected virtual void OnApplicationPause(bool paused)
         {
             if (paused) FlushSettings();
-            else if (isActiveAndEnabled) Recovery.OnResumed();
+            if (!isActiveAndEnabled) return;
+            if (paused) Recovery.OnSuspended();
+            else        Recovery.OnResumed();
         }
 
         /// <summary>Flushes a buffering settings store on quit. Overrides must call base.</summary>
@@ -187,7 +191,8 @@ namespace ErccDev.Foundation.Audio
         {
             CancelFades(category);
             var src = GetSource(category);
-            if (src != null && src.loop && (src.isPlaying || IsCategoryPaused(category))) src.Stop();   // isPlaying is false while paused
+            // isPlaying is false while the category or the listener is paused.
+            if (src != null && src.loop && (src.isPlaying || _currentLoop.ContainsKey(category) || IsCategoryPaused(category))) src.Stop();
             ForgetLoop(category);
         }
 
@@ -523,7 +528,7 @@ namespace ErccDev.Foundation.Audio
             while (_handles.Count > 0 || Recovery.HasLoops)
             {
                 yield return null;
-                if (Recovery.Tick()) OnAudioRecovered();
+                if (Recovery.Tick()) NotifyRecovered();
                 // Listeners of Ended may add handles or stop others: nothing leaves the list until the sweep.
                 for (int i = 0; i < _handles.Count; i++) _handles[i].Tick(Time.unscaledDeltaTime, Recovery.CheckPending);
                 SweepHandles();
@@ -566,7 +571,14 @@ namespace ErccDev.Foundation.Audio
         internal void HandleConfigurationChanged(bool deviceWasChanged)
         {
             LoadPersistedSettings();   // before anything sounds again
-            if (Recovery.OnConfigurationChanged()) OnAudioRecovered();
+            if (Recovery.OnConfigurationChanged()) NotifyRecovered();
+        }
+
+        // An override that throws must not end the coroutine that updates every sound.
+        void NotifyRecovered()
+        {
+            try { OnAudioRecovered(); }
+            catch (Exception e) { Debug.LogException(e, this); }
         }
 
         // ---------------- Fades ----------------

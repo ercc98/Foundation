@@ -23,19 +23,17 @@ namespace ErccDev.Foundation.Audio
         {
             if (_source == null) { WasActive = false; return; }
 
-            if (_source.isPlaying)
+            int  now     = _source.timeSamples;
+            bool rewound = now == 0 && _position != 0;   // stopped, by the game or by the engine
+            bool audible = _source.isPlaying;            // also true for a one-shot, which leaves the position at 0
+
+            if (rewound || !(audible || paused || ListenerPaused))
             {
-                WasActive = true;
-                _position = _source.timeSamples;
+                if (checkPending && !AtEnd) return;
+                WasActive = false;
             }
-            else if (paused || ListenerPaused)
-            {
-                if (checkPending) return;
-                int now = _source.timeSamples;
-                if (now == 0 && _position != 0) WasActive = false;   // stopped through its source while paused
-                _position = now;
-            }
-            else if (!checkPending || AtEnd) WasActive = false;
+            else if (audible && now != _position) WasActive = true;
+            _position = now;
         }
 
         /// <summary>Starts the source where it was if the engine dropped it. A paused one is loaded again but stays paused. True when it did.</summary>
@@ -45,9 +43,9 @@ namespace ErccDev.Foundation.Audio
 
             if (paused || ListenerPaused)
             {
-                // A paused source that was dropped goes back to 0. At 0 only the event can tell.
-                bool intact = _source.timeSamples == _position && !(engineRestarted && _position == 0);
-                if (intact) return false;
+                // The engine leaves a dropped source at 0. For one that was paused at 0, only the event can tell.
+                bool dropped = _source.timeSamples == 0 && (_position != 0 || engineRestarted);
+                if (!dropped) return false;
             }
             else if (AtEnd) return false;
 

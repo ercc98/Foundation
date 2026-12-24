@@ -80,6 +80,20 @@ public class AudioEditorTests
         Assert.AreEqual("(none)",              SoundIdIndex.Describe(""));
     }
 
+    [Test]
+    public void Index_Is_Read_Again_After_An_Undo()
+    {
+        var group = MakeGroup("TmpA", Entry("tmp_one"));
+        var so    = new SerializedObject(group);
+        so.FindProperty("entries").GetArrayElementAtIndex(0).FindPropertyRelative("id").stringValue = "tmp_two";
+        so.ApplyModifiedProperties();
+        SoundIdIndex.Invalidate();
+        CollectionAssert.AreEqual(new[] { "TmpA/tmp_two" }, Paths());
+
+        Undo.PerformUndo();
+        CollectionAssert.AreEqual(new[] { "TmpA/tmp_one" }, Paths());
+    }
+
     // ---------- Drawer ----------
 
     private class DrawWindow : EditorWindow

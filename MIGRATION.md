@@ -9,7 +9,7 @@ Most games have nothing to do. Your `AudioManagerBase` subclass keeps its source
 
 Also check these, if your game depends on them:
 
-- Loops and controlled sounds now come back after a device change or an interruption. If your game already restarts its music in `AudioSettings.OnAudioConfigurationChanged`, that code still works: `PlayLoop` replaces the loop, so it does not sound twice. You can delete it.
+- Loops and controlled sounds now come back after a device change or an interruption. If your game already restarts its music in `AudioSettings.OnAudioConfigurationChanged`, delete that code. An instant `PlayLoop` only starts the loop once more, but one with a fade crossfades the loop with itself.
 - A `SoundGroup` edited in Play Mode is now heard. `StopLoop` by id compares ids, so it still finds a loop after its group was edited.
 
 ## 2.6 → 2.7: Events and Services have their own assembly

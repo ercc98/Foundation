@@ -44,6 +44,7 @@
 	- Changed behavior (see MIGRATION.md): loops and controlled sounds come back where they were after an audio device change or an interruption, without raising Ended. What was paused stays paused and can be resumed. AudioManagerBase.OnAudioRecovered is called after a restart
 	- Changed behavior: a SoundGroup edited in Play Mode is heard, and its ids are read again when a manager starts (they were kept from the last run with domain reload off). StopLoop by id now compares ids, so it still finds a loop whose group was edited
 	- Added SoundGroup.FindDuplicateIds
+	- Fixed StopLoop(SoundCategory) leaving the loop alive while AudioListener.pause is on: it played again when the listener resumed
 	- Added the Editor-only assembly ErccDev.Foundation.Audio.Editor: a sound group inspector with clip preview and a list of problems, and the menus GameObject > ErccDev > Audio > Audio Manager and ErccDev > Audio > Validate Sound Groups
 	- Added the Audio Basics sample, an audio quick start page and tests for the above
 	- Subclass note (CS0108, CS0114): new members OnEnable and OnAudioRecovered (protected virtual) on AudioManagerBase, and FindDuplicateIds and OnValidate (protected virtual) on SoundGroup. OnEnable and OnValidate overrides must call base

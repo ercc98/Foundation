@@ -18,6 +18,7 @@ namespace ErccDev.Foundation.Audio
 
         private int    _checkAfterFrame = None;
         private double _lateCheckAt     = None;
+        private bool   _suspended;
 
         public AudioRecovery(HashSet<SoundCategory> pausedCategories, List<AudioHandle> handles)
         {
@@ -28,7 +29,7 @@ namespace ErccDev.Foundation.Audio
         public bool HasLoops => _loops.Count > 0;
 
         /// <summary>A check is still to come: a sound that went silent may not have finished.</summary>
-        public bool CheckPending => _checkAfterFrame != None || _lateCheckAt != None;
+        public bool CheckPending => _suspended || _checkAfterFrame != None || _lateCheckAt != None;
 
         public void AddLoop(SoundCategory category, AudioSource source) => _loops[category] = new PlaybackMemory(source);
         public void RemoveLoop(SoundCategory category)                  => _loops.Remove(category);
@@ -42,15 +43,21 @@ namespace ErccDev.Foundation.Audio
             return RestartLost(engineRestarted: true);
         }
 
-        /// <summary>The app is back: checks on the next frame, and again a moment later.</summary>
+        /// <summary>The app goes to the background: what falls silent from here on is not the game's doing.</summary>
+        public void OnSuspended() => _suspended = true;
+
+        /// <summary>The app is back: checks on the next frame, and again a moment later. Ignored if it never left (Unity also says so at startup).</summary>
         public void OnResumed()
         {
+            if (!_suspended) return;
+            _suspended       = false;
             _checkAfterFrame = Time.frameCount;
             _lateCheckAt     = Time.realtimeSinceStartupAsDouble + LateCheckDelay;   // unscaledTime still jumps on the first frame back
         }
 
         public void CancelChecks()
         {
+            _suspended       = false;
             _checkAfterFrame = None;
             _lateCheckAt     = None;
         }
