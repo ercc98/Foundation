@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ErccDev.Foundation.Input.Devices;
 using ErccDev.Foundation.Input.Gamepad;
 using UnityEngine;
 
@@ -33,7 +34,7 @@ namespace ErccDev.Foundation.Input.UGUI
         public Vector2 Move => _move;
         public Vector2 Look => _look;
 
-        public bool IsConnected => gamepad != null && gamepad.IsConnected;
+        public bool IsConnected => ActiveInputDevice.HasPad();
 
         public bool IsPressed(GamepadButton button) => _held.Contains(button);
 

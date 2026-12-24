@@ -120,7 +120,8 @@ namespace ErccDev.Foundation.Input.Devices
             _changed?.Invoke(kind);
         }
 
-        static bool HasPad()
+        /// <summary>True when a physical pad is connected; on-screen virtual pads do not count.</summary>
+        internal static bool HasPad()
         {
             var pads = Pad.all;
 

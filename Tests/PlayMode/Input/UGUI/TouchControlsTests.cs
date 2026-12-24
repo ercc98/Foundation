@@ -5,6 +5,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.OnScreen;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 using ErccDev.Foundation.Input.Devices;
@@ -192,6 +193,26 @@ public class TouchGamepadInputTests : TouchControlsFixture
     public void It_Adds_The_Gamepad_System_It_Needs()
     {
         Assert.IsNotNull(_input.GetComponent<GamepadInputSystem>());
+        Assert.IsFalse(_input.IsConnected);
+    }
+
+    // The Input System's own on-screen controls create a virtual pad.
+    [Test]
+    public void IsConnected_Means_A_Real_Pad_Even_Next_To_A_Virtual_One()
+    {
+        var real = InputSystem.AddDevice<Pad>();
+        Assert.IsTrue(_input.IsConnected);
+
+        var go = Own(new GameObject("OnScreen"));
+        go.SetActive(false);
+        go.AddComponent<OnScreenButton>().controlPath = "<Gamepad>/buttonSouth";
+        go.SetActive(true);
+        Assert.AreEqual(2, Pad.all.Count);
+        Assert.IsTrue(_input.IsConnected);
+
+        InputSystem.RemoveDevice(real);
+
+        Assert.AreEqual(1, Pad.all.Count);
         Assert.IsFalse(_input.IsConnected);
     }
 

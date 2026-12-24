@@ -197,7 +197,7 @@ These need uGUI, except the first interface and `ActiveInputDevice`.
 
 ## Gamepad
 
-Buttons are named by position (`South`, `East`, `West`, `North`), so the same code works on any controller. Sticks and triggers apply the dead zones from the settings. `IsConnected` tells you whether a gamepad is present.
+Buttons are named by position (`South`, `East`, `West`, `North`), so the same code works on any controller. Sticks and triggers apply the dead zones from the settings. `IsConnected` tells you whether a gamepad is present. In `GamepadInputSystem` the virtual one of the Input System on-screen controls counts too; in `TouchGamepadInput` it does not.
 
 Disabling the component releases what was held: you get `ButtonReleased`, and the sticks and triggers go back to 0.
 
