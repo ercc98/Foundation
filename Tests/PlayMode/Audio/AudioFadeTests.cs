@@ -58,6 +58,78 @@ public class AudioFadeTests : AudioFixtureBase
     }
 
     [Test]
+    public void Fades_Do_Not_Revive_A_Stopped_Loop_While_A_OneShot_Plays()
+    {
+        _mgr.PlayLoop("theme", SoundCategory.Music);
+        _mgr.StopLoop(SoundCategory.Music);
+        _mgr.Play("boss", SoundCategory.Music);
+        Assume.That(_musicSrc.isPlaying, "Audio output is needed for this test.");
+
+        _mgr.StopLoop(SoundCategory.Music, 5f);
+        Assert.IsNull(FadeVoice, "There is no loop to fade out.");
+
+        _mgr.Play("boss", SoundCategory.Music);
+        _mgr.PlayLoop("boss", SoundCategory.Music, 5f);
+        Assert.IsNull(FadeVoice, "The stopped loop must not come back on the fade voice.");
+    }
+
+    [Test]
+    public void A_Second_StopLoop_With_Fade_Does_Not_Cut_The_First()
+    {
+        _mgr.PlayLoop("theme", SoundCategory.Music);
+        Assume.That(_musicSrc.isPlaying, "Audio output is needed for this test.");
+
+        _mgr.StopLoop(SoundCategory.Music, 5f);
+        _mgr.StopLoop(SoundCategory.Music, 5f);
+
+        Assert.IsTrue(FadeVoice.isPlaying);
+    }
+
+    [UnityTest]
+    public IEnumerator Muting_During_A_Fade_Out_Silences_The_Outgoing_Loop()
+    {
+        _mgr.PlayLoop("theme", SoundCategory.Music);
+        Assume.That(_musicSrc.isPlaying, "Audio output is needed for this test.");
+        _mgr.PlayLoop("boss", SoundCategory.Music, 5f);
+
+        _mgr.Toggle(SoundCategory.Music, false);
+        yield return null;
+        yield return null;
+
+        Assert.AreEqual(0f, FadeVoice.volume, 1e-4);
+        Assert.AreEqual(0f, _musicSrc.volume, 1e-4);
+    }
+
+    [UnityTest]
+    public IEnumerator SetVolume_During_A_Fade_Out_Scales_The_Outgoing_Loop()
+    {
+        _mgr.PlayLoop("theme", SoundCategory.Music);   // entry volume 0.5
+        Assume.That(_musicSrc.isPlaying, "Audio output is needed for this test.");
+        _mgr.StopLoop(SoundCategory.Music, 60f);
+
+        _mgr.SetVolume(SoundCategory.Music, 0.2f);
+        yield return null;
+        yield return null;
+
+        Assert.AreEqual(0.1f, FadeVoice.volume, 0.01f);
+    }
+
+    [UnityTest]
+    public IEnumerator Unmuting_During_A_Fade_Out_Brings_The_Outgoing_Loop_Back()
+    {
+        _mgr.Toggle(SoundCategory.Music, false);
+        _mgr.PlayLoop("theme", SoundCategory.Music);
+        Assume.That(_musicSrc.isPlaying, "Audio output is needed for this test.");
+        _mgr.StopLoop(SoundCategory.Music, 60f);
+
+        _mgr.Toggle(SoundCategory.Music, true);
+        yield return null;
+        yield return null;
+
+        Assert.AreEqual(0.5f, FadeVoice.volume, 0.02f);
+    }
+
+    [Test]
     public void Instant_StopLoop_Cuts_A_Running_Fade()
     {
         _mgr.PlayLoop("theme", SoundCategory.Music);
