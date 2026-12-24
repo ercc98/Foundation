@@ -89,11 +89,9 @@ namespace ErccDev.Foundation.Input.Editor
             var existing = Object.FindAnyObjectByType<EventSystem>();
             if (existing != null)
             {
-#if !ENABLE_LEGACY_INPUT_MANAGER
-                if (existing.GetComponent<StandaloneInputModule>() != null)
-                    Debug.LogWarning("[InputMenu] The EventSystem uses StandaloneInputModule, which cannot work with the Input System only. " +
-                                     "Replace it with InputSystemUIInputModule.", existing);
-#endif
+                if (existing.GetComponent<InputSystemUIInputModule>() == null)
+                    Debug.LogWarning("[InputMenu] The EventSystem has no InputSystemUIInputModule. If the touch controls do not respond, " +
+                                     "replace its input module with that one.", existing);
                 return;
             }
 
