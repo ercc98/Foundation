@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Threading;
+using System.Threading.Tasks;
 using UnityEngine;
 
 namespace ErccDev.Foundation.Core.Save
@@ -60,14 +61,16 @@ namespace ErccDev.Foundation.Core.Save
         public void Write(string fileName, string text)
         {
             string path = PathOf(fileName);
-            string tmp  = path + TmpSuffix;
-            WriteToDisk(tmp, Encode(text));
-
-            if (File.Exists(path))
-                File.Replace(tmp, path, path + BackupSuffix);
-            else
-                File.Move(tmp, path);
+            byte[] file = Encode(text);   // before the queue: if this throws, a pending write of the file is still written
+            SaveWriteQueue.RunNow(path, () => Swap(path, file));
         }
+
+        /// <summary>
+        /// Writes in the background: transforms and disk run on a worker, so custom transforms must be thread-safe.
+        /// Two pending writes of one file become one, with the newest text. Pause and quit finish what is pending.
+        /// The task faults on an error, which is also logged. Call it from the main thread, and never wait for the task with Wait().
+        /// </summary>
+        public Task WriteAsync(string fileName, string text) => SaveWriteQueue.WriteAsync(this, fileName, text);
 
         /// <summary>
         /// Reads the file through parse. When decoding or parsing throws, keeps a .corrupt copy and restores the .bak.
@@ -82,7 +85,7 @@ namespace ErccDev.Foundation.Core.Save
             bool   canRestore = true;
 
             result = default;
-            if (!Exists(fileName)) return false;
+            if (!Exists(fileName)) return false;   // also finishes a pending write
 
             if (File.Exists(path))
             {
@@ -114,6 +117,7 @@ namespace ErccDev.Foundation.Core.Save
         public bool Exists(string fileName)
         {
             string path = PathOf(fileName);
+            SaveWriteQueue.Settle(path);
             return File.Exists(path) || File.Exists(path + BackupSuffix);
         }
 
@@ -127,13 +131,17 @@ namespace ErccDev.Foundation.Core.Save
             if (!IsInside(path))
                 throw new ArgumentException($"'{fileName}' is outside the save folder.", nameof(fileName));
 
-            bool existed = File.Exists(path);
+            bool existed = false;
+            SaveWriteQueue.RunNow(path, () =>
+            {
+                existed = File.Exists(path);
 
-            // Siblings first: if this is interrupted, the .bak must not bring a deleted file back.
-            DeleteIfExists(path + TmpSuffix);
-            DeleteIfExists(path + BackupSuffix);
-            DeleteIfExists(path + CorruptSuffix);
-            DeleteIfExists(path);
+                // Siblings first: if this is interrupted, the .bak must not bring a deleted file back.
+                DeleteIfExists(path + TmpSuffix);
+                DeleteIfExists(path + BackupSuffix);
+                DeleteIfExists(path + CorruptSuffix);
+                DeleteIfExists(path);
+            });
             return existed;
         }
 
@@ -249,6 +257,24 @@ namespace ErccDev.Foundation.Core.Save
             return reader.ReadToEnd();
         }
 
+        /// <summary>One queued write, on whatever thread runs it. Nothing here may use the Unity API.</summary>
+        internal void WriteText(string path, string text)
+        {
+            byte[] file = Encode(text);
+            SaveWriteQueue.Locked(() => Swap(path, file));
+        }
+
+        private static void Swap(string path, byte[] file)
+        {
+            string tmp = path + TmpSuffix;
+            WriteToDisk(tmp, file);
+
+            if (File.Exists(path))
+                File.Replace(tmp, path, path + BackupSuffix);
+            else
+                File.Move(tmp, path);
+        }
+
         /// <summary>Flushes through the OS cache: after a power loss the swapped file must not be empty.</summary>
         private static void WriteToDisk(string path, byte[] bytes)
         {
@@ -269,7 +295,7 @@ namespace ErccDev.Foundation.Core.Save
 
         private static bool TryCopy(string from, string to)
         {
-            try { File.Copy(from, to, true); return true; }
+            try { SaveWriteQueue.Locked(() => File.Copy(from, to, true)); return true; }
             catch { return false; }   // best effort
         }
 
