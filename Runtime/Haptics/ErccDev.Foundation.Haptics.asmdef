@@ -1,0 +1,20 @@
+{
+    "name": "ErccDev.Foundation.Haptics",
+    "rootNamespace": "ErccDev.Foundation.Core.Haptics",
+    "references": [],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.modules.androidjni",
+            "expression": "1.0.0",
+            "define": "FOUNDATION_ANDROIDJNI"
+        }
+    ],
+    "noEngineReferences": false
+}

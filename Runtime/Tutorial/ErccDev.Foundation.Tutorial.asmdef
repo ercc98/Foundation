@@ -2,7 +2,7 @@
     "name": "ErccDev.Foundation.Tutorial",
     "rootNamespace": "ErccDev.Foundation.Core.Tutorial",
     "references": [
-        "ErccDev.Foundation",
+        "ErccDev.Foundation.Shared",
         "ErccDev.Foundation.Save",
         "Unity.InputSystem"
     ],

@@ -3,7 +3,8 @@
     "rootNamespace": "ErccDev.Foundation.Input.UGUI",
     "references": [
         "ErccDev.Foundation.Input",
-        "UnityEngine.UI"
+        "UnityEngine.UI",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

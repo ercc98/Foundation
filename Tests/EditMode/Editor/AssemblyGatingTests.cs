@@ -34,6 +34,9 @@ public class AssemblyGatingTests
     [TestCase("ErccDev.Foundation.Bootstrap", "com.unity.addressables", "FOUNDATION_ADDRESSABLES")]
     [TestCase("ErccDev.Foundation.Save.Newtonsoft", "com.unity.nuget.newtonsoft-json", "FOUNDATION_NEWTONSOFT")]
     [TestCase("ErccDev.Foundation.Input.UGUI", "com.unity.ugui", "FOUNDATION_UGUI")]
+    [TestCase("ErccDev.Foundation.Input.Editor", "com.unity.ugui", "FOUNDATION_UGUI")]
+    [TestCase("ErccDev.Foundation.Tutorial.UGUI", "com.unity.ugui", "FOUNDATION_UGUI")]
+    [TestCase("ErccDev.Foundation.Tutorial.Editor", "com.unity.ugui", "FOUNDATION_UGUI")]
     public void Optional_Assembly_Is_Gated_By_Its_Package(string assembly, string package, string define)
     {
         var asmdef = Load(assembly);
@@ -79,6 +82,29 @@ public class AssemblyGatingTests
         => CollectionAssert.AreEqual(new[] { "ErccDev.Foundation.Input" }, FoundationReferences(Load("ErccDev.Foundation.Input.UGUI")));
 
     [Test]
+    public void Tutorial_UGUI_Assembly_References_Only_Tutorial_And_Shared_Among_Foundation_Assemblies()
+        => CollectionAssert.AreEquivalent(new[] { "ErccDev.Foundation.Shared", "ErccDev.Foundation.Tutorial" },
+                                          FoundationReferences(Load("ErccDev.Foundation.Tutorial.UGUI")));
+
+    [Test]
+    public void Save_Editor_Assembly_References_Only_Save_And_Is_Not_Gated()
+    {
+        var asmdef = Load("ErccDev.Foundation.Save.Editor");
+        CollectionAssert.AreEqual(new[] { "ErccDev.Foundation.Save" }, asmdef.references);
+        Assert.IsEmpty(asmdef.defineConstraints);
+    }
+
+    [TestCase("ErccDev.Foundation.UI")]
+    [TestCase("ErccDev.Foundation.Haptics")]
+    public void Assembly_References_No_Foundation_Assembly(string assembly)
+        => Assert.IsEmpty(FoundationReferences(Load(assembly)));
+
+    [Test]
+    public void Input_Haptics_References_Exactly_Input_And_Haptics()
+        => CollectionAssert.AreEquivalent(new[] { "ErccDev.Foundation.Input", "ErccDev.Foundation.Haptics" },
+                                          Load("ErccDev.Foundation.Input.Haptics").references);
+
+    [Test]
     public void Only_Input_Assemblies_Reference_Input()
     {
         var offenders = AssetDatabase.FindAssets("ErccDev.Foundation t:AssemblyDefinitionAsset")
@@ -89,5 +115,5 @@ public class AssemblyGatingTests
     }
 
     private static string[] FoundationReferences(Asmdef asmdef)
-        => asmdef.references.Where(r => r.StartsWith("ErccDev.Foundation")).ToArray();
+        => (asmdef.references ?? Array.Empty<string>()).Where(r => r.StartsWith("ErccDev.Foundation")).ToArray();
 }

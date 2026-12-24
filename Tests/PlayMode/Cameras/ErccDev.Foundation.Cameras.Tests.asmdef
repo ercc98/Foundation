@@ -5,6 +5,7 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "ErccDev.Foundation",
+        "ErccDev.Foundation.Haptics",
         "Unity.InputSystem",
         "ErccDev.Foundation.Cameras",
         "Unity.Cinemachine"

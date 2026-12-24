@@ -22,11 +22,26 @@ namespace ErccDev.Foundation.Core.Input
 
         protected float DpiScale { get; private set; } = 1f;
 
+        T _generated;   // the default config, ours to destroy
+
         protected virtual void Awake()
         {
             DpiScale = ScreenDpi.Scale;
+
+            if (config == null)
+                config = _generated = CreateDefaultConfig();
+
             ValidateOrWarn();
         }
+
+        protected virtual void OnDestroy()
+        {
+            if (_generated != null)
+                Destroy(_generated);
+        }
+
+        /// <summary>The config of a component left without one. Null (the base) leaves the module off.</summary>
+        protected virtual T CreateDefaultConfig() => null;
 
         protected virtual void OnEnable()  => EnableModule();
         protected virtual void OnDisable() => DisableModule();

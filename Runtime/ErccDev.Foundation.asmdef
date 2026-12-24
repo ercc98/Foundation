@@ -2,7 +2,9 @@
     "name": "ErccDev.Foundation",
     "rootNamespace": "ErccDev.Foundation",
     "references": [
-        "ErccDev.Foundation.Save"
+        "ErccDev.Foundation.Audio",
+        "ErccDev.Foundation.Save",
+        "ErccDev.Foundation.Shared"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

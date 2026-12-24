@@ -1,6 +1,6 @@
 # Architecture
 
-Foundation is one core assembly, a Save, an Input and a Tutorial assembly, and five optional ones. Games subclass its base classes, configure them with ScriptableObjects and reach the shared services through static facades.
+Foundation is one core assembly; Shared, Save, Audio, Input, Tutorial, Haptics, UI and Input.Haptics assemblies; and the optional ones. Games subclass its base classes, configure them with ScriptableObjects and reach the shared services through static facades.
 
 ## Assemblies
 
@@ -17,10 +17,17 @@ graph TD
     Editor["ErccDev.Foundation.Editor<br/>(Editor only)"] --> Core
     Splash --> InputSystem
     Core["ErccDev.Foundation<br/>(core)"] --> Save["ErccDev.Foundation.Save"]
+    Core --> Audio["ErccDev.Foundation.Audio"]
+    AudioEditor["ErccDev.Foundation.Audio.Editor<br/>(Editor only)"] --> Audio
+    Core --> Shared["ErccDev.Foundation.Shared"]
     Game --> Tutorial
-    Tutorial["ErccDev.Foundation.Tutorial"] --> Core
+    Tutorial["ErccDev.Foundation.Tutorial"] --> Shared
     Tutorial --> Save
     Tutorial --> InputSystem
+    Game -.-> TutorialUGUI["ErccDev.Foundation.Tutorial.UGUI"]
+    TutorialUGUI --> Tutorial
+    TutorialUGUI --> Shared
+    TutorialUGUI --> UGUI
     Game --> Input["ErccDev.Foundation.Input"]
     Input --> InputSystem[Input System]
     Game -.-> InputUGUI
@@ -28,16 +35,31 @@ graph TD
     InputUGUI --> UGUI[Unity UI]
     SaveNewtonsoft["ErccDev.Foundation.Save.Newtonsoft"] --> Save
     SaveNewtonsoft --> Newtonsoft[Newtonsoft Json]
+    SaveEditor["ErccDev.Foundation.Save.Editor<br/>(Editor only)"] --> Save
     Game -.-> SaveNewtonsoft
     Loader --> Addressables
     Cameras --> Cinemachine
+    Cameras --> Haptics["ErccDev.Foundation.Haptics"]
+    Game --> Haptics
+    Game -.-> UI["ErccDev.Foundation.UI"]
+    InputHaptics["ErccDev.Foundation.Input.Haptics"] --> Input
+    InputHaptics --> Haptics
+    Game -.-> InputHaptics
 ```
 
 - The core never references an optional assembly, nor Tutorial.
+- Shared holds Events and Services (their namespaces stay under `.Core`). It depends on nothing, and the core and Tutorial reference it.
 - Save is its own assembly and depends on nothing else in Foundation. The reasons are in its [design notes](saving.md#design-notes).
-- Input is its own assembly too. It depends only on the Input System, and no other Foundation assembly references it.
-- Tutorial is its own assembly too, always compiled. It depends on the core (Events, Services), on Save and on the Input System, but not on the Input assembly.
-- Loader and Bootstrap compile only with Addressables installed, Cameras only with Cinemachine, Save.Newtonsoft only with Newtonsoft Json and Input.UGUI only with Unity UI (`versionDefines` and `defineConstraints`).
+- Save.Editor (Editor only) holds the Save Data window. It references only Save.
+- Audio is its own assembly too, and depends only on Unity. The core references it for one reason: `FoundationRoot` starts the audio manager.
+- Audio.Editor (Editor only) holds the sound group inspector, the sound id list and the audio menus. It references only Audio.
+- Input is its own assembly too. It depends only on the Input System. Only other Input assemblies reference it.
+- Haptics depends on nothing else in Foundation. Cameras uses it, and Input.Haptics is the one bridge between it and Input.
+- UI holds the safe area component and depends on nothing. No runtime or editor asmdef references it (tests aside); prefabs use it.
+- Input.Editor (Editor only) adds the touch control menu, and compiles only with Unity UI.
+- Tutorial is its own assembly too, always compiled. It depends on Shared, on Save and on the Input System, but not on the core nor the Input assembly.
+- Tutorial.UGUI holds the ready overlay and prefab, and Tutorial.Editor (Editor only) its menu. Both compile only with Unity UI. The prefab uses the UI assembly's safe area component.
+- Loader and Bootstrap compile only with Addressables installed, Cameras only with Cinemachine, Save.Newtonsoft only with Newtonsoft Json, and Input.UGUI and Tutorial.UGUI only with Unity UI (`versionDefines` and `defineConstraints`).
 - Each optional assembly has its own gated test assembly.
 
 ## Layers in the core
@@ -50,7 +72,7 @@ Dependencies point down, and there are no cycles.
 | Bridges | `AchievementNotificationSource`, `CollectionNotificationSource`, `CollectionRewardGranter`, `CollectionCompletionCondition`, `UnlockCollectionEntryReward` | The modules they connect |
 | Progression | Achievements, Collection, Notifications | Events and, depending on the module, Save, Services, Rewards and Validation |
 | Shared contracts | Rewards | Services |
-| Infrastructure | Events, Save, Services, Pooling, Factories, Haptics, Validation | Nothing, except Factories on Pooling |
+| Infrastructure | Events, Save, Services, Pooling, Factories, Validation | Nothing, except Factories on Pooling |
 | Standalone | Audio, Pause, Gameplay, Animations, Rendering | No other module |
 
 `FoundationRoot` takes the loader as a plain GameObject, so the core needs no reference to the Loader assembly.
@@ -96,6 +118,7 @@ Static state resets at `SubsystemRegistration`, so the services also work with d
 
 ## Where it departs from the patterns
 
-- Audio has no static facade. [Audio](modules/audio.md) shows a small subclass that adds global access.
+- Audio has no static facade. `DefaultAudioManager.Instance` gives access to the manager in the scene.
+- `DefaultAudioManager` is a ready concrete manager next to its abstract base, so a game without special needs writes no subclass.
 - `GameContext` is a plain class and cannot be assigned in the inspector. [Getting started](getting-started.md#4-connect-your-game-to-conditions-and-rewards) has the adapter.
 - `FoundationRoot` is concrete on purpose: you override its `Boot*` steps.

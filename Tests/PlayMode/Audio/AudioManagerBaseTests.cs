@@ -186,7 +186,7 @@ public class AudioManagerBaseTests
         _mgr.PlayLoop("talk", SoundCategory.Voice);
         var current = GetCurrentLoopDict(_mgr);
         Assert.AreSame(talk, current[SoundCategory.Voice]);
-        /*
+
         // Wrong id: should not remove current loop
         _mgr.StopLoop("shout", SoundCategory.Voice);
         Assert.AreSame(talk, current[SoundCategory.Voice]);
@@ -194,7 +194,6 @@ public class AudioManagerBaseTests
         // Correct id: should remove
         _mgr.StopLoop("talk", SoundCategory.Voice);
         Assert.IsFalse(current.ContainsKey(SoundCategory.Voice));
-        */
     }
 
     [Test]

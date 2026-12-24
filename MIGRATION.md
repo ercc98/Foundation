@@ -1,5 +1,69 @@
 # Migration guide
 
+Versions 2.4 to 2.7 were not released on their own: 2.8.0 includes them. Coming from 2.3, read every section from 2.3 → 2.4 to 2.7 → 2.8.
+
+## 2.7 → 2.8: audio comes back after an interruption
+
+Most games have nothing to do. Your `AudioManagerBase` subclass keeps its sources, calls and saved volumes.
+
+- **Your subclass declares its own `OnEnable`**: you get the warning `CS0114`. Add `override` and call `base.OnEnable()`. Without it, only the recovery after a device change is lost.
+- If your subclass already declares `OnAudioRecovered`, or your `SoundGroup` subclass declares `OnValidate` or `FindDuplicateIds`, you get the warning `CS0108` or `CS0114`: rename yours, or add `override` and call the base method.
+
+Also check these, if your game depends on them:
+
+- Loops and controlled sounds now come back after a device change or an interruption. If your game already restarts its music in `AudioSettings.OnAudioConfigurationChanged`, delete that code. An instant `PlayLoop` only starts the loop once more, but one with a fade crossfades the loop with itself.
+- A `SoundGroup` edited in Play Mode is now heard. `StopLoop` by id compares ids, so it still finds a loop after its group was edited.
+
+## 2.6 → 2.7: Events and Services have their own assembly
+
+`EventBus`, `FoundationEvents`, `IServiceContext`, `ServiceContext` and `GameContext` moved from `ErccDev.Foundation` to the new assembly `ErccDev.Foundation.Shared`. Tutorial no longer references the core.
+
+- **Your own asmdef references `ErccDev.Foundation` and uses one of those types**, directly or through achievement, reward or tutorial signatures (`SetContext`, `TutorialCondition.Initialize`, `Reward.Grant`): add `ErccDev.Foundation.Shared` to its references. Otherwise it fails with `CS0012` or `CS0246`.
+- **Your asmdef only used the tutorial and referenced `ErccDev.Foundation` for those types**: `ErccDev.Foundation.Shared` replaces it.
+- **Your scripts are in `Assembly-CSharp`** (no asmdef): nothing to do.
+
+Scripts keep their GUIDs and the namespaces are unchanged.
+
+Also check this, if your game depends on it:
+
+- `TutorialStep` has the new serialized fields `targetId`, `handMotion` and `textKey`. If a subclass already serializes a field with one of these names, rename yours: Unity does not serialize it twice.
+
+## 2.5 → 2.6: save slots and background saves
+
+Nothing to do. Existing saves load as they are, and every existing call stays synchronous.
+
+- To use slots in a released game, copy the old save into one. The [saving guide](Documentation~/saving.md#save-slots) shows how.
+- If you subclass `JsonFileSaveService` and replace its save methods, replace `SaveObjectAsync`, `SaveSOAsync` and `SaveAllSOAsync` too. Otherwise the async calls skip your code. If you already declare members with those names, you get the warning `CS0108`: rename yours or add `new`.
+
+## 2.4 → 2.5: Haptics has its own assembly, input works without a config
+
+The Haptics module (`ErccDev.Foundation.Core.Haptics`) moved from `ErccDev.Foundation` to the new assembly `ErccDev.Foundation.Haptics`.
+
+- **Your own asmdef references `ErccDev.Foundation` and uses `HapticsService` or `IHapticsService`**: add `ErccDev.Foundation.Haptics` to its references. Otherwise it fails with `CS0012` or `CS0246`.
+- **Your scripts are in `Assembly-CSharp`** (no asmdef): nothing to do.
+
+Scripts keep their GUIDs and the namespace is unchanged.
+
+Also check these, if your game depends on them:
+
+- An input component or a `VirtualJoystick` left without a config used to do nothing. It now creates default settings and works. If you meant it to be off, disable or remove it. An assigned config behaves as before.
+- If you subclass an input component and replace `Awake` without calling the base method, it gets no defaults.
+- If you subclass `InputModule<T>`, `VirtualJoystick` or `PanInputSystem` and already declare `CreateDefaultConfig`, `OnDestroy`, `StartTouch`, `EndTouch`, `IsTouching`, `PointerPosition` or `StartPosition`, you get the warning `CS0108` or `CS0114`: rename yours, or add `new` or `override` and call the base method.
+
+## 2.3 → 2.4: Audio has its own assembly
+
+The Audio module (`ErccDev.Foundation.Audio`) moved from `ErccDev.Foundation` to the new assembly `ErccDev.Foundation.Audio`.
+
+- **Your own asmdef references `ErccDev.Foundation` and uses any Audio type** (`AudioManagerBase`, `IAudioService`, `SoundGroup`...): add `ErccDev.Foundation.Audio` to its references. Otherwise it fails with `CS0012` or `CS0246`.
+- **Your scripts are in `Assembly-CSharp`** (no asmdef): nothing to do.
+
+Scripts keep their GUIDs and the namespace is unchanged, so scenes, prefabs, sound groups and saved volumes need nothing.
+
+Also check these, if your game depends on them:
+
+- Without an Audio Mixer, volumes and mute now scale the sources. A saved volume below 1 that had no effect becomes audible.
+- If you subclass `AudioManagerBase` and declare your own `Start`, `OnDisable`, `OnApplicationPause` or `OnApplicationQuit`, you get the warning `CS0114`: add `override` and call the base method.
+
 ## 2.2 → 2.3: Tutorial has its own assembly
 
 The Tutorial module (`ErccDev.Foundation.Core.Tutorial`) moved from `ErccDev.Foundation` to the new assembly `ErccDev.Foundation.Tutorial`.

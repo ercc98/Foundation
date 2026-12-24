@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 
 namespace ErccDev.Foundation.Core.Save
@@ -8,12 +9,14 @@ namespace ErccDev.Foundation.Core.Save
     /// ISaveStore over one file of a SaveFileStorage. Values are kept serialized: Set takes a snapshot and Get returns a new copy.
     /// The file is read on first access; one that cannot be read gives an empty store. Main thread only.
     /// </summary>
-    public sealed class FileSaveStore : ISaveStore
+    public sealed class FileSaveStore : ISaveStore, IAsyncSaveStore
     {
         private readonly SaveFileStorage _storage;
         private readonly ISaveSerializer _serializer;
 
         private Dictionary<string, string> _values;   // key -> serialized value; null until the first access
+        private bool _dirty;
+        private Task _writing;                        // the last FlushAsync; a failed one makes the store dirty again
 
         /// <param name="storage">Where and how the file is written.</param>
         /// <param name="fileName">File name inside the storage folder.</param>
@@ -27,7 +30,7 @@ namespace ErccDev.Foundation.Core.Save
         }
 
         public string FileName { get; }
-        public bool   IsDirty  { get; private set; }
+        public bool   IsDirty  => _dirty || (_writing?.IsFaulted ?? false);
 
         public IReadOnlyCollection<string> Keys => Values.Keys;
 
@@ -69,13 +72,13 @@ namespace ErccDev.Foundation.Core.Save
             if (Values.TryGetValue(Checked(key), out var current) && current == text) return;
 
             Values[key] = text;
-            IsDirty     = true;
+            _dirty      = true;
         }
 
         public bool DeleteKey(string key)
         {
             if (!Values.Remove(Checked(key))) return false;
-            IsDirty = true;
+            _dirty = true;
             return true;
         }
 
@@ -83,36 +86,58 @@ namespace ErccDev.Foundation.Core.Save
         {
             if (Values.Count == 0) return;
             Values.Clear();
-            IsDirty = true;
+            _dirty = true;
         }
 
         // ---------- Disk ----------
 
         public void Flush()
         {
+            // Clean can also mean "still in the queue": finish that write, and write again here if it failed.
+            if (!_dirty && _writing != null) _storage.Settle(FileName);
             if (!IsDirty) return;
 
-            var file = new StoreFile { entries = new List<Entry>(_values.Count) };
-            foreach (var pair in _values)
-                file.entries.Add(new Entry { key = pair.Key, value = pair.Value });
+            _storage.Write(FileName, ToJson());
+            MarkClean();   // stays dirty when the write throws
+        }
 
-            _storage.Write(FileName, JsonUtility.ToJson(file));
-            IsDirty = false;   // stays dirty when the write throws
+        public Task FlushAsync()
+        {
+            if (!IsDirty) return _writing ?? Task.CompletedTask;
+
+            _writing = _storage.WriteAsync(FileName, ToJson());
+            _dirty   = false;
+            return _writing;
         }
 
         public void Reload() => Load();
 
         // ---------- Helpers ----------
 
+        private void MarkClean()
+        {
+            _dirty   = false;
+            _writing = null;
+        }
+
+        private string ToJson()
+        {
+            var file = new StoreFile { entries = new List<Entry>(_values.Count) };
+            foreach (var pair in _values)
+                file.entries.Add(new Entry { key = pair.Key, value = pair.Value });
+
+            return JsonUtility.ToJson(file);
+        }
+
         private void Load()
         {
             // Filled inside the parse, before the storage raises its events, so a handler that uses this store sees its data.
             _values = new Dictionary<string, string>(StringComparer.Ordinal);
-            IsDirty = false;
+            MarkClean();
             _storage.TryRead(FileName, json => _values = Parse(json), out _);
         }
 
-        private static Dictionary<string, string> Parse(string json)
+        internal static Dictionary<string, string> Parse(string json)
         {
             var file   = JsonUtility.FromJson<StoreFile>(json) ?? throw new FormatException("the file is empty");
             var values = new Dictionary<string, string>(StringComparer.Ordinal);

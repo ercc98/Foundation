@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 
 namespace ErccDev.Foundation.Core.Save
@@ -12,7 +13,7 @@ namespace ErccDev.Foundation.Core.Save
     {
         public const string DefaultFileName = "savestore.json";
 
-        private static readonly Dictionary<string, ISaveStore> _stores = new(StringComparer.Ordinal);
+        private static readonly Dictionary<string, FileSaveStore> _stores = new(StringComparer.Ordinal);
 
         private static SaveFileStorage _storage;
         private static ISaveSerializer _serializer;
@@ -27,6 +28,8 @@ namespace ErccDev.Foundation.Core.Save
             _serializer        = null;
             _defaultFileName   = DefaultFileName;
             _autoFlushInterval = 0f;
+
+            AutoFlushInBackground = false;
         }
 
         /// <summary>
@@ -37,12 +40,17 @@ namespace ErccDev.Foundation.Core.Save
         public static void Configure(SaveFileStorage storage, ISaveSerializer serializer = null, string defaultFileName = DefaultFileName)
         {
             FlushAll();
+            SaveWriteQueue.SettleAll();
             _stores.Clear();
 
             _storage         = storage;
             _serializer      = serializer;
             _defaultFileName = string.IsNullOrWhiteSpace(defaultFileName) ? DefaultFileName : defaultFileName;
         }
+
+        /// <summary>What Configure needs to come back to the current state.</summary>
+        internal static (SaveFileStorage storage, ISaveSerializer serializer, string defaultFileName) Configuration
+            => (_storage, _serializer, _defaultFileName);
 
         public static ISaveStore Default => Open(_defaultFileName);
 
@@ -57,13 +65,13 @@ namespace ErccDev.Foundation.Core.Save
             return store;
         }
 
-        /// <summary>Writes every dirty store. A store that fails is logged and stays dirty; the others are still written.</summary>
+        /// <summary>Writes every dirty store. A store that fails is logged, raises SaveService.WriteFailed and stays dirty; the others are still written.</summary>
         public static void FlushAll()
         {
             foreach (var store in _stores.Values)
             {
                 try { store.Flush(); }
-                catch (Exception e) { Debug.LogException(e); }
+                catch (Exception e) { SaveWriteQueue.Report(store.FileName, e); }
             }
         }
 
@@ -72,6 +80,24 @@ namespace ErccDev.Foundation.Core.Save
         {
             get => _autoFlushInterval;
             set => _autoFlushInterval = Mathf.Max(0f, value);
+        }
+
+        /// <summary>Makes the automatic flushes use FlushAsync, so they cause no frame hitch. Off by default. Pause and quit always write synchronously.</summary>
+        public static bool AutoFlushInBackground { get; set; }
+
+        internal static void AutoFlush()
+        {
+            if (!AutoFlushInBackground)
+            {
+                FlushAll();
+                return;
+            }
+
+            foreach (var store in _stores.Values)
+            {
+                try { store.FlushAsync(); }
+                catch (Exception e) { SaveWriteQueue.Report(store.FileName, e); }
+            }
         }
 
         // ---------- Default store shortcuts ----------
@@ -83,5 +109,8 @@ namespace ErccDev.Foundation.Core.Save
 
         /// <summary>Writes the default store now. Unlike FlushAll, a write error throws.</summary>
         public static void Flush() => Default.Flush();
+
+        /// <summary>Writes the default store in the background. The values are taken now; later changes wait for the next flush.</summary>
+        public static Task FlushAsync() => ((IAsyncSaveStore)Default).FlushAsync();
     }
 }

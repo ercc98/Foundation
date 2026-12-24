@@ -1,6 +1,6 @@
 # Events
 
-A global event channel identified by name. Namespace: `ErccDev.Foundation.Core.Events`.
+A global event channel identified by name. Namespace: `ErccDev.Foundation.Core.Events`. Assembly: `ErccDev.Foundation.Shared`, which your asmdef must reference.
 
 ```csharp
 using System.Collections.Generic;
