@@ -7,7 +7,7 @@ scene loading, tutorials, cameras, etc.) so each new project starts from a teste
 designs over game-specific logic.
 
 Package: `com.erccdev.foundation` · Unity `6000.2` · depends on InputSystem (declared in `package.json`);
-Addressables, Cinemachine and Newtonsoft (`com.unity.nuget.newtonsoft-json`) are optional (the Loader/Bootstrap, Cameras and Save.Newtonsoft assemblies compile only when the game installs them), and so is uGUI (`com.unity.ugui`, for Input.UGUI). Assembly: `ErccDev.Foundation`, root namespace `ErccDev.Foundation`.
+Addressables, Cinemachine and Newtonsoft (`com.unity.nuget.newtonsoft-json`) are optional (the Loader/Bootstrap, Cameras and Save.Newtonsoft assemblies compile only when the game installs them), and so are uGUI and its TextMeshPro (`com.unity.ugui`, for Input.UGUI and Tutorial.UGUI). Assembly: `ErccDev.Foundation`, root namespace `ErccDev.Foundation`.
 Distributed via UPM git URL: `https://github.com/ercc98/Foundation.git`.
 
 ## Layout
