@@ -38,8 +38,9 @@ namespace ErccDev.Foundation.Core.Tutorial.UGUI
 
         internal float missingTargetWarningDelay = 5f;
 
-        TutorialStep _step;
-        Canvas       _canvas;
+        TutorialStep  _step;
+        RectTransform _space;    // used without a dimmer
+        Canvas        _canvas;
         float        _missingSince;
         bool         _warned;
         bool         _hasText;
@@ -140,10 +141,12 @@ namespace ErccDev.Foundation.Core.Tutorial.UGUI
         /// <summary>Follows the target: it may move, scroll, appear late or be destroyed.</summary>
         internal void Layout()
         {
-            if (!_step || !dimmer) return;
+            if (!_step) return;
 
-            var  space  = dimmer.rectTransform;
-            var  camera = EventCamera();
+            var space = LayoutSpace();
+            if (!space) return;
+
+            var  camera = EventCamera(space);
             bool wanted = !string.IsNullOrEmpty(_step.targetId);
             var  target = wanted ? TutorialTarget.Find(_step.targetId) : null;
 
@@ -156,9 +159,12 @@ namespace ErccDev.Foundation.Core.Tutorial.UGUI
             }
             else if (wanted) WarnWhenMissing();
 
-            dimmer.raycastTarget = blockOutsideTaps;
-            dimmer.enabled       = hole.HasValue;
-            dimmer.SetHole(hole);
+            if (dimmer)
+            {
+                dimmer.raycastTarget = blockOutsideTaps;
+                dimmer.enabled       = hole.HasValue;
+                dimmer.SetHole(hole);
+            }
 
             var safe = ToLocal(space, Screen.safeArea, camera);
             PlaceFrame(space, hole);
@@ -202,9 +208,20 @@ namespace ErccDev.Foundation.Core.Tutorial.UGUI
 
         // ---------- Helpers ----------
 
-        Camera EventCamera()
+        /// <summary>The space the layout is computed in: the dimmer's, or without one the canvas of another part.</summary>
+        RectTransform LayoutSpace()
         {
-            if (!_canvas) _canvas = dimmer.canvas;
+            if (dimmer) return dimmer.rectTransform;
+            if (_space) return _space;
+
+            Component part   = frame ? frame : bubble ? bubble : hand;
+            var       canvas = part ? part.GetComponentInParent<Canvas>(true) : null;
+            return _space = canvas ? (RectTransform)canvas.rootCanvas.transform : null;
+        }
+
+        Camera EventCamera(RectTransform space)
+        {
+            if (!_canvas) _canvas = space.GetComponentInParent<Canvas>(true);
             var root = _canvas ? _canvas.rootCanvas : null;
             return root && root.renderMode != RenderMode.ScreenSpaceOverlay ? root.worldCamera : null;
         }

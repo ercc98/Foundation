@@ -198,6 +198,23 @@ public class TutorialOverlayTests
     }
 
     [Test]
+    public void Without_A_Dimmer_The_Other_Parts_Still_Follow_The_Target()
+    {
+        Build();
+        Bind(_overlay, "dimmer", null);
+        var target = Target("a");
+        var step   = _scene.Step("a");
+        step.handMotion = TutorialHandMotion.Tap;
+        Run(step);
+
+        Assert.IsTrue(_hand.gameObject.activeSelf);
+        Assert.IsTrue(_frame.gameObject.activeSelf);
+        Assert.AreEqual(CenterOf(target).x, _frame.position.x, 0.5f);
+        Assert.AreEqual(CenterOf(target).x, _bubble.position.x, Screen.width * 0.5f);
+        Assert.AreNotEqual(Vector3.zero, _bubble.position);
+    }
+
+    [Test]
     public void The_Hole_Follows_A_Moving_Target()
     {
         Build();
