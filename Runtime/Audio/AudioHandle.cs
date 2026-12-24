@@ -11,24 +11,31 @@ namespace ErccDev.Foundation.Audio
         private float _volume = 1f, _pitch = 1f;
         private float _fadeTotal, _fadeLeft;
         private bool  _paused, _categoryPaused;
+        private Transform _target;                        // followed while it is alive and active
+        private Vector3   _position;
         private AudioEndReason _reason;
         private Action<AudioEndReason> _ended;
 
         internal readonly AudioSource   Source;
         internal readonly SoundCategory Category;
+        internal readonly bool          Positioned;       // has a place in the world
 
         /// <summary>A handle for a sound that never started.</summary>
         internal static AudioHandle NotPlayed() => new();
 
         private AudioHandle() { IsEnded = true; _reason = AudioEndReason.NotPlayed; }
 
-        internal AudioHandle(AudioSource source, SoundCategory category, float volume, float pitch, Func<float> gain, bool categoryPaused)
+        internal AudioHandle(AudioSource source, SoundCategory category, float volume, float pitch, Func<float> gain, bool categoryPaused,
+                             Vector3? position = null, Transform target = null)
         {
             Source      = source;
             Category    = category;
             _baseVolume = volume;
             _basePitch  = pitch;
             _gain       = gain;
+            Positioned  = position.HasValue;
+            _position   = position.GetValueOrDefault();
+            _target     = target;
 
             Apply();
             Source.Play();
@@ -67,6 +74,7 @@ namespace ErccDev.Foundation.Audio
         {
             if (IsEnded) return;
             if (Source == null) { End(AudioEndReason.Stopped); return; }
+            if (Positioned && !Follow()) { End(AudioEndReason.Stopped); return; }
 
             if (!IsPaused)
             {
@@ -78,6 +86,22 @@ namespace ErccDev.Foundation.Audio
         }
 
         // ---------- Helpers ----------
+        // False when a loop lost its target: nobody would be left to stop it.
+        private bool Follow()
+        {
+            if (IsAlive(_target)) _position = _target.position;
+            else if (_target is not null)
+            {
+                if (Source.loop) return false;
+                _target = null;    // a pooled target may come back somewhere else
+            }
+
+            Source.transform.position = _position;    // also when fixed: the voice's parent may move
+            return true;
+        }
+
+        internal static bool IsAlive(Transform target) => target != null && target.gameObject.activeInHierarchy;
+
         private void SetPaused(bool own, bool category)
         {
             bool was = IsPaused;

@@ -20,6 +20,12 @@ namespace ErccDev.Foundation.Audio
         [Tooltip("Seconds before this id can play again (0 = no limit). Stops a burst of hits from stacking.")]
         [Min(0f)] public float minInterval = 0f;
 
+        [Header("Optional 3D range (PlayAt, PlayAttached)")]
+        [Tooltip("Distance up to which the sound keeps its full volume (0 = the category source's Min Distance).")]
+        [Min(0f)] public float minDistance = 0f;
+        [Tooltip("Distance at which the sound stops getting quieter (0 = the category source's Max Distance).")]
+        [Min(0f)] public float maxDistance = 0f;
+
         [NonSerialized] private AudioClip _lastPick;
 
         /// <summary>
