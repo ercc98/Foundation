@@ -19,42 +19,18 @@ using TouchPhase = UnityEngine.InputSystem.TouchPhase;
 using DefaultInputActions = ErccDev.Foundation.Input.Shared.DefaultInputActions;
 
 /// <summary>Every system works when it is added with nothing assigned.</summary>
-public class DefaultConfigTests : InputTestFixture
+public class DefaultConfigTests : GestureFixture
 {
-    private readonly List<Object> _owned = new();
-    private Touchscreen _screen;
-
     public override void Setup()
     {
         base.Setup();
         DefaultInputActions.ResetForTests();
-        _screen = InputSystem.AddDevice<Touchscreen>();
     }
 
     public override void TearDown()
     {
-        for (int i = _owned.Count - 1; i >= 0; i--)
-            if (_owned[i] != null) Object.DestroyImmediate(_owned[i]);
-        _owned.Clear();
-
-        DefaultInputActions.ResetForTests();
         base.TearDown();
-    }
-
-    private T Add<T>() where T : Component
-    {
-        var go = new GameObject(typeof(T).Name + "_Default");
-        _owned.Add(go);
-        var system = go.AddComponent<T>();
-        PointerActionsFixture.PinDpiScale(system);
-        return system;
-    }
-
-    private void Drag(Vector2 from, Vector2 to)
-    {
-        BeginTouch(1, from);
-        MoveTouch(1, to);
-        EndTouch(1, to);
+        DefaultInputActions.ResetForTests();
     }
 
     [Test]
@@ -165,9 +141,9 @@ public class DefaultConfigTests : InputTestFixture
     public void Assigned_Config_Is_Not_Replaced()
     {
         var config = ScriptableObject.CreateInstance<TapInputConfig>();
-        _owned.Add(config);
+        Own(config);
         var go = new GameObject("Assigned");
-        _owned.Add(go);
+        Own(go);
         go.SetActive(false);
         var system = go.AddComponent<TapInputSystem>();
         system.Config = config;
@@ -182,9 +158,9 @@ public class DefaultConfigTests : InputTestFixture
     public void Assigned_Config_Without_Actions_Stays_Inert()
     {
         var config = ScriptableObject.CreateInstance<TapInputConfig>();
-        _owned.Add(config);
+        Own(config);
         var go = new GameObject("Inert");
-        _owned.Add(go);
+        Own(go);
         go.SetActive(false);
         var system = go.AddComponent<TapInputSystem>();
         system.Config = config;
