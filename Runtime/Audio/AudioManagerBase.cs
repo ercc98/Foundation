@@ -41,6 +41,7 @@ namespace ErccDev.Foundation.Audio
         private readonly Dictionary<SoundCategory, AudioClip> _currentLoop = new();
         private readonly Dictionary<SoundCategory, SoundEntry> _loopEntry  = new();
         private readonly Dictionary<SoundCategory, float>      _loopVolume = new();   // entry volume, before the category volume
+        private readonly Dictionary<SoundCategory, float>      _loopLevel  = new();   // fade-in progress, 0..1
         private readonly Dictionary<SoundEntry, float>         _lastPlayed = new();   // unscaled time, for minInterval
 
         // Fades: the outgoing loop moves to one fade voice per category, so the main source is free for the next loop.
@@ -133,7 +134,7 @@ namespace ErccDev.Foundation.Audio
                 ApplyJitter(voice, entry, gain);
                 voice.PlayOneShot(clip, 1f);    // volume already set by ApplyJitter
             }
-            else if (source.loop && source.isPlaying)
+            else if (LoopRunning(category, source))
             {
                 // A loop runs on this source: keep its volume and pitch, scale the one-shot against it (no pitch jitter).
                 float v = JitteredVolume(entry) * gain;
@@ -160,7 +161,7 @@ namespace ErccDev.Foundation.Audio
             }
 
             CancelFades(category);
-            StartLoop(category, source, entry, clip, Mathf.Clamp01(entry.volume) * CategoryGain(category));
+            StartLoop(category, source, entry, clip, 1f);
         }
 
         public void PlayLoop(Enum id, SoundCategory category) => PlayLoop(id.ToString(), category);
@@ -247,7 +248,7 @@ namespace ErccDev.Foundation.Audio
             }
 
             CancelFades(category);
-            if (source.isPlaying && source.loop) FadeOutOnVoice(category, source, fadeSeconds);
+            if (LoopRunning(category, source)) FadeOutOnVoice(category, source, fadeSeconds);
 
             StartLoop(category, source, entry, clip, 0f);
             _fadeIn[category] = StartCoroutine(FadeIn(category, source, fadeSeconds));
@@ -260,8 +261,14 @@ namespace ErccDev.Foundation.Audio
             if (fadeSeconds <= 0f || !isActiveAndEnabled) { StopLoop(category); return; }
 
             var src = GetSource(category);
+            if (!LoopRunning(category, src))
+            {
+                if (!_fadeOut.ContainsKey(category)) StopLoop(category);   // already fading out: let it finish
+                return;
+            }
+
             CancelFades(category);
-            if (src != null && src.isPlaying && src.loop) FadeOutOnVoice(category, src, fadeSeconds);
+            FadeOutOnVoice(category, src, fadeSeconds);
             ForgetLoop(category);
         }
 
@@ -291,25 +298,31 @@ namespace ErccDev.Foundation.Audio
         protected float CategoryGain(SoundCategory c)
             => audioMixer != null ? 1f : (SettingsStore.GetEnabled(c) ? SettingsStore.GetVolume(c) : 0f);
 
-        void StartLoop(SoundCategory category, AudioSource source, SoundEntry entry, AudioClip clip, float volume)
+        void StartLoop(SoundCategory category, AudioSource source, SoundEntry entry, AudioClip clip, float level)
         {
-            source.Stop();
-            source.clip   = clip;
-            source.volume = volume;
-            source.pitch  = 1f;     // a one-shot's pitch jitter must not carry into the loop
-            source.loop   = true;
-            source.Play();
-
             _currentLoop[category] = clip;
             _loopEntry[category]   = entry;
             _loopVolume[category]  = Mathf.Clamp01(entry.volume);
+            _loopLevel[category]   = level;
+
+            source.Stop();
+            source.clip   = clip;
+            source.volume = LoopTarget(category) * level;
+            source.pitch  = 1f;     // a one-shot's pitch jitter must not carry into the loop
+            source.loop   = true;
+            source.Play();
         }
+
+        // source.loop alone is not enough: it stays set after StopLoop, while one-shots keep the source playing.
+        bool LoopRunning(SoundCategory category, AudioSource source)
+            => source != null && source.isPlaying && _currentLoop.ContainsKey(category);
 
         void ForgetLoop(SoundCategory category)
         {
             _currentLoop.Remove(category);
             _loopEntry.Remove(category);
             _loopVolume.Remove(category);
+            _loopLevel.Remove(category);
         }
 
         bool PassesInterval(SoundEntry entry)
@@ -409,8 +422,9 @@ namespace ErccDev.Foundation.Audio
         // Moves the running loop to the category's fade voice (same clip, same position) and fades it out there.
         void FadeOutOnVoice(SoundCategory category, AudioSource main, float seconds)
         {
-            var voice = FadeVoice(category, main);
-            int pos   = main.timeSamples;
+            var   voice = FadeVoice(category, main);
+            int   pos   = main.timeSamples;
+            float from  = _loopVolume[category] * _loopLevel[category];   // without the category volume: it can change mid-fade
 
             voice.Stop();
             voice.clip   = main.clip;
@@ -421,7 +435,7 @@ namespace ErccDev.Foundation.Audio
             voice.timeSamples = pos;
             main.Stop();
 
-            _fadeOut[category] = StartCoroutine(FadeOut(category, voice, seconds));
+            _fadeOut[category] = StartCoroutine(FadeOut(category, voice, from, seconds));
         }
 
         AudioSource FadeVoice(SoundCategory category, AudioSource main)
@@ -438,19 +452,20 @@ namespace ErccDev.Foundation.Audio
         {
             for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime)
             {
-                src.volume = LoopTarget(category) * (t / seconds);
+                _loopLevel[category] = t / seconds;
+                src.volume = LoopTarget(category) * _loopLevel[category];
                 yield return null;
             }
+            _loopLevel[category] = 1f;
             src.volume = LoopTarget(category);
             _fadeIn.Remove(category);
         }
 
-        IEnumerator FadeOut(SoundCategory category, AudioSource voice, float seconds)
+        IEnumerator FadeOut(SoundCategory category, AudioSource voice, float from, float seconds)
         {
-            float from = voice.volume;
             for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime)
             {
-                voice.volume = from * (1f - t / seconds);
+                voice.volume = from * CategoryGain(category) * (1f - t / seconds);
                 yield return null;
             }
             voice.Stop();
@@ -471,7 +486,9 @@ namespace ErccDev.Foundation.Audio
             bool fadingIn = _fadeIn.ContainsKey(category);
             CancelFades(category);
             var src = GetSource(category);
-            if (fadingIn && src != null) src.volume = LoopTarget(category);
+            if (!fadingIn || src == null) return;
+            _loopLevel[category] = 1f;
+            src.volume = LoopTarget(category);
         }
     }
 }

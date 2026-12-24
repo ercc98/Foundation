@@ -42,6 +42,20 @@ public class AudioPlaybackTests : AudioFixtureBase
     }
 
     [Test]
+    public void OneShot_After_StopLoop_Is_Not_Treated_As_Playing_Over_A_Loop()
+    {
+        _mgr.uiGroup = MakeGroup(Entry("ambience", 0.3f), Entry("soft", 0.2f), Entry("loud", 0.9f));
+        _mgr.PlayLoop("ambience", SoundCategory.UI);
+        _mgr.StopLoop(SoundCategory.UI);
+
+        _mgr.Play("soft", SoundCategory.UI);
+        Assume.That(_uiSrc.isPlaying, "Audio output is needed for this test.");
+        _mgr.Play("loud", SoundCategory.UI);
+
+        Assert.AreEqual(0.9f, _uiSrc.volume, 1e-4, "No loop is running: the one-shot sets its own volume.");
+    }
+
+    [Test]
     public void Variations_Never_Repeat_The_Same_Clip_Twice_In_A_Row()
     {
         var entry = _sfxGrp.entries[0];
