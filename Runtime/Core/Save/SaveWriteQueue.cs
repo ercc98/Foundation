@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading;
@@ -47,6 +48,8 @@ namespace ErccDev.Foundation.Core.Save
         private static readonly HashSet<string> _wanted  = new(PathComparer);  // paths a caller waits for: the worker leaves them alone
         private static bool                     _working;
 
+        private static readonly ConcurrentQueue<(string fileName, Exception error)> _failures = new();   // for the main thread
+
         /// <summary>True while paused and from the start of quit: the app may be killed, so nothing is left for later.</summary>
         internal static bool Inline { get; set; }
 
@@ -55,6 +58,7 @@ namespace ErccDev.Foundation.Core.Save
         {
             SettleAll();
             Inline = false;
+            while (_failures.TryDequeue(out _)) { }
         }
 
         // ---------- API ----------
@@ -121,6 +125,21 @@ namespace ErccDev.Foundation.Core.Save
             lock (_disk) change();
         }
 
+        // ---------- Errors ----------
+
+        /// <summary>Logs the error now and keeps it for RaiseFailures. Any thread.</summary>
+        public static void Report(string fileName, Exception error)
+        {
+            Debug.LogException(error);
+            _failures.Enqueue((fileName, error));
+        }
+
+        /// <summary>Raises SaveService.WriteFailed for the errors since the last call. Main thread.</summary>
+        public static void RaiseFailures()
+        {
+            while (_failures.TryDequeue(out var failure)) SaveService.RaiseWriteFailed(failure.fileName, failure.error);
+        }
+
         // ---------- Jobs ----------
 
         private static void Work()
@@ -160,7 +179,7 @@ namespace ErccDev.Foundation.Core.Save
         {
             Exception error = null;
             try                 { job.Storage.WriteText(job.Path, job.Text); }
-            catch (Exception e) { error = e; Debug.LogException(e); }
+            catch (Exception e) { error = e; Report(job.FileName, e); }
             finally             { Release(job.Path, job, error); }
         }
 

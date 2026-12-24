@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 
 namespace ErccDev.Foundation.Core.Save
@@ -13,7 +14,7 @@ namespace ErccDev.Foundation.Core.Save
     /// The serializer applies to the plain object API only. ScriptableObjects always use JsonUtility: they are loaded by
     /// overwriting an existing asset, which other serializers cannot do correctly.
     /// </remarks>
-    public class JsonFileSaveService : ISaveService, ISaveFileOps
+    public class JsonFileSaveService : ISaveService, ISaveFileOps, IAsyncSaveService
     {
         private readonly ISaveSerializer _serializer;
 
@@ -59,7 +60,11 @@ namespace ErccDev.Foundation.Core.Save
         public void SaveAllSO(List<ScriptableObject> dataObjects, string fileName, bool pretty = true)
         {
             if (dataObjects == null || dataObjects.Count == 0) return;
+            Storage.Write(fileName, ListToJson(dataObjects, pretty));
+        }
 
+        private static string ListToJson(List<ScriptableObject> dataObjects, bool pretty)
+        {
             var keys    = BuildKeys(dataObjects);
             var payload = new JsonDataList
             {
@@ -81,7 +86,7 @@ namespace ErccDev.Foundation.Core.Save
                 payload.entries.Add(new JsonEntry { key = keys[i], json = soJson });
             }
 
-            Storage.Write(fileName, JsonUtility.ToJson(payload, pretty));
+            return JsonUtility.ToJson(payload, pretty);
         }
 
         /// <summary>Loads by key when the file has entries; a legacy index-only file falls back to list order.</summary>
@@ -127,6 +132,20 @@ namespace ErccDev.Foundation.Core.Save
 
         public bool TryLoadObject<T>(string fileName, out T data)
             => Storage.TryRead(fileName, _serializer.Deserialize<T>, out data);
+
+        // ---------- Async API ----------
+
+        /// <summary>Serializes now and writes on a worker. See SaveFileStorage.WriteAsync.</summary>
+        public Task SaveObjectAsync<T>(T data, string fileName, bool pretty = true)
+            => Storage.WriteAsync(fileName, _serializer.Serialize(data, pretty));
+
+        public Task SaveSOAsync<T>(T data, string fileName, bool pretty = true) where T : ScriptableObject
+            => data ? Storage.WriteAsync(fileName, JsonUtility.ToJson(data, pretty)) : Task.CompletedTask;
+
+        public Task SaveAllSOAsync(List<ScriptableObject> dataObjects, string fileName, bool pretty = true)
+            => dataObjects == null || dataObjects.Count == 0
+                ? Task.CompletedTask
+                : Storage.WriteAsync(fileName, ListToJson(dataObjects, pretty));
 
         // ---------- File API ----------
 

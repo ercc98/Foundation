@@ -34,12 +34,18 @@ namespace ErccDev.Foundation.Core.Save
 
         private void Update()
         {
+            SaveWriteQueue.RaiseFailures();
+            AutoFlush();
+        }
+
+        private void AutoFlush()
+        {
             float interval = SaveStore.AutoFlushInterval;
             _elapsed = interval > 0f ? _elapsed + Time.unscaledDeltaTime : 0f;
             if (interval <= 0f || _elapsed < interval) return;
 
             _elapsed = 0f;
-            SaveStore.FlushAll();
+            SaveStore.AutoFlush();
         }
 
         // The system may kill the app after either message: when they return, everything is on disk.
@@ -61,6 +67,7 @@ namespace ErccDev.Foundation.Core.Save
         {
             SaveStore.FlushAll();
             SaveWriteQueue.SettleAll();
+            SaveWriteQueue.RaiseFailures();
         }
     }
 }

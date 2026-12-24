@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 
 namespace ErccDev.Foundation.Core.Save
@@ -18,6 +19,7 @@ namespace ErccDev.Foundation.Core.Save
             _default      = null;   // back to the lazy default
             FileRecovered = null;
             FileCorrupt   = null;
+            WriteFailed   = null;
         }
 
         /// <summary>An unreadable or missing file was loaded from its .bak. Argument: file name.</summary>
@@ -25,6 +27,12 @@ namespace ErccDev.Foundation.Core.Save
 
         /// <summary>A file could not be read and no backup could replace it. Argument: file name.</summary>
         public static event Action<string> FileCorrupt;
+
+        /// <summary>
+        /// A background write failed; the previous file is intact. Raised on the main thread, also when nobody looks at the task.
+        /// Synchronous calls throw instead. Arguments: file name and error.
+        /// </summary>
+        public static event Action<string, Exception> WriteFailed;
 
         /// <summary>
         /// Current default save service (a JsonFileSaveService, created on first use).
@@ -62,6 +70,27 @@ namespace ErccDev.Foundation.Core.Save
         public static bool TryLoadObject<T>(string fileName, out T data)
             => Default.TryLoadObject(fileName, out data);
 
+        // ---------- Async API ----------
+
+        /// <summary>
+        /// Saves without a frame hitch: serializes now, then compresses, encrypts and writes on a worker.
+        /// Saves synchronously when the service has no IAsyncSaveService. Never wait for the task with Wait().
+        /// </summary>
+        public static Task SaveObjectAsync<T>(T data, string fileName, bool pretty = true)
+            => Default is IAsyncSaveService service
+                ? service.SaveObjectAsync(data, fileName, pretty)
+                : RunNow(fileName, () => Default.SaveObject(data, fileName, pretty));
+
+        public static Task SaveSOAsync<T>(T data, string fileName, bool pretty = true) where T : ScriptableObject
+            => Default is IAsyncSaveService service
+                ? service.SaveSOAsync(data, fileName, pretty)
+                : RunNow(fileName, () => Default.SaveSO(data, fileName, pretty));
+
+        public static Task SaveAllSOAsync(List<ScriptableObject> dataObjects, string fileName, bool pretty = true)
+            => Default is IAsyncSaveService service
+                ? service.SaveAllSOAsync(dataObjects, fileName, pretty)
+                : RunNow(fileName, () => Default.SaveAllSO(dataObjects, fileName, pretty));
+
         // ---------- File API ----------
 
         /// <summary>True when there is something to load. False, with a warning, when the service has no ISaveFileOps.</summary>
@@ -79,7 +108,24 @@ namespace ErccDev.Foundation.Core.Save
             return null;
         }
 
+        /// <summary>The synchronous call as a task, with errors reported like those of a background write.</summary>
+        private static Task RunNow(string fileName, Action save)
+        {
+            try
+            {
+                save();
+                return Task.CompletedTask;
+            }
+            catch (Exception e)
+            {
+                SaveStoreFlusher.Ensure();   // it raises WriteFailed
+                SaveWriteQueue.Report(fileName, e);
+                return Task.FromException(e);
+            }
+        }
+
         internal static void RaiseRecovered(string fileName) => FileRecovered?.Invoke(fileName);
         internal static void RaiseCorrupt(string fileName)   => FileCorrupt?.Invoke(fileName);
+        internal static void RaiseWriteFailed(string fileName, Exception error) => WriteFailed?.Invoke(fileName, error);
     }
 }

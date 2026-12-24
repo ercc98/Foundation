@@ -257,6 +257,9 @@ namespace ErccDev.Foundation.Core.Save
             return reader.ReadToEnd();
         }
 
+        /// <summary>Finishes the pending write of the file, if there is one.</summary>
+        internal void Settle(string fileName) => SaveWriteQueue.Settle(PathOf(fileName));
+
         /// <summary>One queued write, on whatever thread runs it. Nothing here may use the Unity API.</summary>
         internal void WriteText(string path, string text)
         {
