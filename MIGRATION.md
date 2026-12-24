@@ -1,5 +1,19 @@
 # Migration guide
 
+## 2.6 → 2.7: Events and Services have their own assembly
+
+`EventBus`, `FoundationEvents`, `IServiceContext`, `ServiceContext` and `GameContext` moved from `ErccDev.Foundation` to the new assembly `ErccDev.Foundation.Shared`. Tutorial no longer references the core.
+
+- **Your own asmdef references `ErccDev.Foundation` and uses one of those types**, directly or through achievement, reward or tutorial signatures (`SetContext`, `TutorialCondition.Initialize`, `Reward.Grant`): add `ErccDev.Foundation.Shared` to its references. Otherwise it fails with `CS0012` or `CS0246`.
+- **Your asmdef only used the tutorial and referenced `ErccDev.Foundation` for those types**: `ErccDev.Foundation.Shared` replaces it.
+- **Your scripts are in `Assembly-CSharp`** (no asmdef): nothing to do.
+
+Scripts keep their GUIDs and the namespaces are unchanged.
+
+Also check this, if your game depends on it:
+
+- `TutorialStep` has the new serialized fields `targetId`, `handMotion` and `textKey`. If a subclass already serializes a field with one of these names, rename yours: Unity does not serialize it twice.
+
 ## 2.5 → 2.6: save slots and background saves
 
 Nothing to do. Existing saves load as they are, and every existing call stays synchronous.

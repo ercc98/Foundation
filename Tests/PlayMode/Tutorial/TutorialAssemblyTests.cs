@@ -15,6 +15,14 @@ public class TutorialAssemblyTests
         => Assert.AreEqual("ErccDev.Foundation.Core.Tutorial", typeof(TutorialRunnerBase).Namespace);
 
     [Test]
+    public void Tutorial_Does_Not_Reference_The_Core()
+    {
+        var refs = typeof(TutorialRunnerBase).Assembly.GetReferencedAssemblies().Select(a => a.Name).ToArray();
+        CollectionAssert.DoesNotContain(refs, "ErccDev.Foundation");
+        CollectionAssert.Contains(refs, "ErccDev.Foundation.Shared");
+    }
+
+    [Test]
     public void Tutorial_Does_Not_Reference_The_Input_Assemblies()
     {
         var refs = typeof(TutorialRunnerBase).Assembly.GetReferencedAssemblies().Select(a => a.Name).ToArray();

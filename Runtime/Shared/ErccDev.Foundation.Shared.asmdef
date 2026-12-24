@@ -1,0 +1,14 @@
+{
+    "name": "ErccDev.Foundation.Shared",
+    "rootNamespace": "ErccDev.Foundation.Core",
+    "references": [],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

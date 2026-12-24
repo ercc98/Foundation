@@ -35,6 +35,8 @@ public class AssemblyGatingTests
     [TestCase("ErccDev.Foundation.Save.Newtonsoft", "com.unity.nuget.newtonsoft-json", "FOUNDATION_NEWTONSOFT")]
     [TestCase("ErccDev.Foundation.Input.UGUI", "com.unity.ugui", "FOUNDATION_UGUI")]
     [TestCase("ErccDev.Foundation.Input.Editor", "com.unity.ugui", "FOUNDATION_UGUI")]
+    [TestCase("ErccDev.Foundation.Tutorial.UGUI", "com.unity.ugui", "FOUNDATION_UGUI")]
+    [TestCase("ErccDev.Foundation.Tutorial.Editor", "com.unity.ugui", "FOUNDATION_UGUI")]
     public void Optional_Assembly_Is_Gated_By_Its_Package(string assembly, string package, string define)
     {
         var asmdef = Load(assembly);
@@ -78,6 +80,11 @@ public class AssemblyGatingTests
     [Test]
     public void Input_UGUI_Assembly_References_Only_Input_Among_Foundation_Assemblies()
         => CollectionAssert.AreEqual(new[] { "ErccDev.Foundation.Input" }, FoundationReferences(Load("ErccDev.Foundation.Input.UGUI")));
+
+    [Test]
+    public void Tutorial_UGUI_Assembly_References_Only_Tutorial_And_Shared_Among_Foundation_Assemblies()
+        => CollectionAssert.AreEquivalent(new[] { "ErccDev.Foundation.Shared", "ErccDev.Foundation.Tutorial" },
+                                          FoundationReferences(Load("ErccDev.Foundation.Tutorial.UGUI")));
 
     [Test]
     public void Save_Editor_Assembly_References_Only_Save_And_Is_Not_Gated()

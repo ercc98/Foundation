@@ -14,6 +14,12 @@ namespace ErccDev.Foundation.Core.Tutorial
         [TextArea]
         public string instructionText;
         public string arrowAnimationName;
+        [Tooltip("Id of the TutorialTarget this step points at. Empty = no highlight and nothing blocked.")]
+        public string targetId;
+        [Tooltip("Gesture the hand acts out.")]
+        public TutorialHandMotion handMotion;
+        [Tooltip("Key for ITutorialTextProvider. Empty = instructionText as it is.")]
+        public string textKey;
 
         [Header("Behavior")]
         public TutorialCondition condition;

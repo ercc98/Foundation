@@ -26,6 +26,11 @@
       "path": "Samples~/SaveSlots"
     },
     {
+      "displayName": "Guided Tutorial",
+      "description": "A portrait scene with the tutorial prefab and three steps: tap a button, swipe, tap a world object. Needs TMP Essential Resources (Window > TextMeshPro > Import TMP Essential Resources).",
+      "path": "Samples~/GuidedTutorial"
+    },
+    {
       "displayName": "Deprecation Templates",
       "description": "Copies of the types removed in 2.0 (ICollectible, SettingsData, PlayerProfileData) under their own namespace, to copy into your game.",
       "path": "Samples~/DeprecationTemplates"

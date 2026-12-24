@@ -2,7 +2,9 @@
 
 Plays a sequence of steps, each with a text, an optional animation name and a condition that completes it. Namespace: `ErccDev.Foundation.Core.Tutorial`.
 
-It is its own assembly, `ErccDev.Foundation.Tutorial`. If your scripts have their own asmdef, add it to the references.
+It is its own assembly, `ErccDev.Foundation.Tutorial`. If your scripts have their own asmdef, add it to the references, and `ErccDev.Foundation.Shared` if they use `IServiceContext`, `GameContext` or `EventBus`. The ready UI is in `ErccDev.Foundation.Tutorial.UGUI`, which compiles only with Unity UI.
+
+For a working guided step with no code, see the [tutorial quick start](../tutorial-quick-start.md).
 
 ## Set up
 
@@ -31,7 +33,7 @@ public class JumpCondition : TutorialCondition
 ```
 
 2. Create one **ErccDev > Tutorial > Tutorial Step** per step and assign its condition.
-3. Write the UI as a component that implements `ITutorialStepUI`:
+3. Use the [ready overlay](#ready-overlay), or write the UI as a component that implements `ITutorialStepUI`:
 
 ```csharp
 using UnityEngine;
@@ -57,6 +59,26 @@ tutorial.StartTutorial();
 ```
 
 With `autoStart` on, call `SetContext` from an `Awake`, because the tutorial starts in `Start`.
+
+## Ready overlay
+
+`Tutorial.UGUI` ships the overlay and a prefab with a runner already wired (**GameObject > ErccDev > Tutorial > Tutorial**). Namespace: `ErccDev.Foundation.Core.Tutorial.UGUI`.
+
+| Type | Role |
+|---|---|
+| `TutorialOverlay` | The `ITutorialStepUI`: dims around the target, with a pulsing frame, a hand and a text bubble |
+| `TutorialTarget` | Marks a UI element or a world object with an id. `Tapped`, `Find(id)`, `Changed`, `TryGetScreenRect` |
+| `TargetTappedCondition` | Completes when the target is tapped |
+
+A step has three fields for it, all off by default: `targetId`, `handMotion` and `textKey`.
+
+- Taps pass through the hole and are blocked elsewhere (`blockOutsideTaps`).
+- A step without a target dims and blocks nothing. So does one whose target is not there yet, is off screen or was destroyed; a warning is logged after 5 seconds. A target clipped by a mask but still on screen is highlighted where it is, so scroll to it first.
+- With a `Button` on the target, a tap is its `onClick`: keyboard and gamepad submit count, a disabled button does not. Otherwise it is a press that starts and ends inside the target's screen rect.
+- The skip button shows on a `skippable` step and calls `NextStep()`. It is hidden with `stepsWaitForNextStep`, where `NextStep()` does not skip. Assign `skipAllButton` for one that calls `SkipTutorial()`.
+- The newest enabled target with an id wins.
+
+`TutorialText.Get(step)` returns the text to show: `textKey` through the provider set with `TutorialText.SetProvider`, else `instructionText`. Your own UI can use it too, and listen to `TutorialText.Changed`.
 
 ## Options
 
