@@ -6,16 +6,16 @@ using ErccDev.Foundation.Core.Tutorial;
 namespace ErccDev.Foundation.Samples.GuidedTutorialSample
 {
     /// <summary>
-    /// The only game code of the sample: it raises an event when the player swipes (the second step waits for it) and shows
+    /// The only game code of the sample: it raises an event when the player swipes left (the second step waits for it) and shows
     /// a message when the tutorial ends. The two tap steps need no code.
     /// </summary>
     public class GuidedTutorialDemo : MonoBehaviour
     {
-        private const string Swiped = "swiped";
+        private const string Swiped = "swiped";   // what the step's condition listens to
 
         [SerializeField] private TutorialRunnerBase tutorial;
         [SerializeField] private GameObject         doneMessage;
-        [Tooltip("Pixels the finger must travel to count as a swipe.")]
+        [Tooltip("Pixels the finger must travel to the left to count as a swipe.")]
         [SerializeField] private float swipeDistance = 100f;
 
         private Vector2 _start;
@@ -37,7 +37,8 @@ namespace ErccDev.Foundation.Samples.GuidedTutorialSample
             if (!pointer.press.wasReleasedThisFrame || !_pressed) return;
 
             _pressed = false;
-            if (Vector2.Distance(_start, pointer.position.ReadValue()) >= swipeDistance) EventBus.Trigger(Swiped);
+            var delta = pointer.position.ReadValue() - _start;
+            if (-delta.x >= swipeDistance && -delta.x > Mathf.Abs(delta.y)) EventBus.Trigger(Swiped);
         }
 
         private void OnEnded(TutorialEndReason reason) => doneMessage.SetActive(true);
