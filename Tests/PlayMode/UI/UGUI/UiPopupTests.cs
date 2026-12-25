@@ -105,7 +105,7 @@ public class UiPopupTests
 
         Tap(_popup.left);
         Assert.AreSame(_popup, _navigator.Current);
-        yield return new WaitForSecondsRealtime(.5f);
+        yield return UiTestScene.Wait(.5f);
         Assert.IsTrue(_popup.gameObject.activeSelf, "the exit of the first one was cancelled");
 
         Tap(_popup.right);

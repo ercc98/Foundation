@@ -48,7 +48,7 @@ public class ScreenNavigatorTests : InputTestFixture
     }
 
     private static CanvasGroup Group(UiScreen screen) => screen.GetComponent<CanvasGroup>();
-    private static WaitForSecondsRealtime Settle() => new(.5f);
+    private static IEnumerator Settle() => UiTestScene.Wait(.5f);
 
     [Test]
     public void Push_Twice_In_A_Frame_Adds_One_Screen()
@@ -129,7 +129,7 @@ public class ScreenNavigatorTests : InputTestFixture
 
         Assert.IsFalse(home.gameObject.activeSelf);
         Assert.AreEqual(1f, Group(home).alpha);
-        Assert.AreEqual(Vector3.one, home.transform.localScale);
+        UiTestScene.AssertClose(Vector3.one, home.transform.localScale);
     }
 
     [Test]

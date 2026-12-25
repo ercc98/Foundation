@@ -7,6 +7,7 @@
 	- Added the widgets UiSwitch, UiCounter, UiStars, UiProgressBar and UiIdleNudge
 	- Added UiScreen, IScreenNavigator and ScreenNavigator: a stack of screens with overlays, entrances, exits and Back (Escape, Android Back and the gamepad east button)
 	- Added UiPopup: a question with two choices over the current screen, answered exactly once
+	- Added swappable art by key (UiArtSet, UiArtKeys, ThemedArt, with inspectors in the new editor assembly ErccDev.Foundation.UI.Editor); a UiThemeProvider with no theme uses Resources/UiTheme
 ## [2.8.1] - 24 December 2026
 	- Fixed TouchGamepadInput.IsConnected: the virtual gamepad of the Input System on-screen controls no longer counts as a real one
 ## [2.8.0] - 24 December 2026

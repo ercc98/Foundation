@@ -11,6 +11,7 @@ namespace ErccDev.Foundation.UI.UGUI
         public UiPalette     palette;
         public UiStyle       style;
         public TMP_FontAsset displayFont, bodyFont;
+        public UiArtSet      art;
         public UiMotion      motion = new();
         public UiCueEntry[]  cues =
         {

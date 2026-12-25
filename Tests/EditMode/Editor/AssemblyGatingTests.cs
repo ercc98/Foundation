@@ -38,6 +38,7 @@ public class AssemblyGatingTests
     [TestCase("ErccDev.Foundation.Tutorial.UGUI", "com.unity.ugui", "FOUNDATION_UGUI")]
     [TestCase("ErccDev.Foundation.Tutorial.Editor", "com.unity.ugui", "FOUNDATION_UGUI")]
     [TestCase("ErccDev.Foundation.UI.UGUI", "com.unity.ugui", "FOUNDATION_UGUI")]
+    [TestCase("ErccDev.Foundation.UI.Editor", "com.unity.ugui", "FOUNDATION_UGUI")]
     public void Optional_Assembly_Is_Gated_By_Its_Package(string assembly, string package, string define)
     {
         var asmdef = Load(assembly);

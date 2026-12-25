@@ -288,7 +288,7 @@ namespace ErccDev.Foundation.UI.UGUI
         // A part with its own themed component gets the token, so the two never fight over the colour.
         private static void Paint(Graphic part, UiColorToken token, UiPalette palette)
         {
-            if (!part) return;
+            if (!part || part.TryGetComponent<ThemedArt>(out var art) && art.KeepsColours) return;
 
             if (part.TryGetComponent<ThemedGraphic>(out var graphic))   { if (graphic.Token != token) graphic.Token = token; }
             else if (part.TryGetComponent<ThemedText>(out var text))    { if (text.Token != token) text.Token = token; }

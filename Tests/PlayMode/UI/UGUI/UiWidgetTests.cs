@@ -39,7 +39,7 @@ public class UiWidgetTests : InputTestFixture
     {
         var counter = Counter();
         counter.Play(1234.5f, "{0:0.0}");
-        yield return new WaitForSecondsRealtime(1.3f);
+        yield return UiTestScene.Wait(1.3f);
 
         Assert.AreEqual(string.Format(System.Globalization.CultureInfo.CurrentCulture, "{0:0.0}", 1234.5f), counter.GetComponent<TMP_Text>().text);
     }
@@ -51,7 +51,7 @@ public class UiWidgetTests : InputTestFixture
         counter.Play(1000f);
         yield return null;
         counter.Play(7f);
-        yield return new WaitForSecondsRealtime(1.3f);
+        yield return UiTestScene.Wait(1.3f);
 
         Assert.AreEqual("7", counter.GetComponent<TMP_Text>().text);
     }
@@ -86,10 +86,10 @@ public class UiWidgetTests : InputTestFixture
                               _scene.Node("b", stars.transform, typeof(Image)).GetComponent<Image>() };
 
         stars.Play(2);
-        yield return new WaitForSecondsRealtime(.15f);
+        yield return UiTestScene.Wait(.15f);
         Assert.AreEqual(0f, stars.marks[1].rectTransform.localScale.x, "the second one waits");
 
-        yield return new WaitForSecondsRealtime(.6f);
+        yield return UiTestScene.Wait(.6f);
         Assert.AreEqual(Vector3.one, stars.marks[1].rectTransform.localScale);
     }
 
@@ -129,11 +129,11 @@ public class UiWidgetTests : InputTestFixture
         Assert.AreEqual(0f, knob.anchorMin.x);
 
         toggle.SetIsOnWithoutNotify(true);
-        yield return new WaitForSecondsRealtime(.5f);
+        yield return UiTestScene.Wait(.5f);
 
-        Assert.AreEqual(1f, knob.anchorMin.x);
-        Assert.AreEqual(1f, knob.anchorMax.x);
-        Assert.AreEqual(1f, knob.pivot.x);
+        Assert.AreEqual(1f, knob.anchorMin.x, .001f);
+        Assert.AreEqual(1f, knob.anchorMax.x, .001f);
+        Assert.AreEqual(1f, knob.pivot.x, .001f);
         Assert.AreEqual(0, events);
     }
 
@@ -166,7 +166,7 @@ public class UiWidgetTests : InputTestFixture
         var nudge = Nudge(UiNudgeKind.Grow);
         for (int i = 0; i < 3; i++)
         {
-            yield return new WaitForSecondsRealtime(.15f);
+            yield return UiTestScene.Wait(.15f);
             Press(keyboard.aKey, queueEventOnly: true);
             yield return null;
             Release(keyboard.aKey, queueEventOnly: true);
@@ -183,7 +183,7 @@ public class UiWidgetTests : InputTestFixture
         Assert.Greater(largest, 1.02f);
 
         nudge.enabled = false;
-        Assert.AreEqual(Vector3.one, nudge.transform.localScale);
+        UiTestScene.AssertClose(Vector3.one, nudge.transform.localScale);
     }
 
     [UnityTest]
@@ -197,7 +197,7 @@ public class UiWidgetTests : InputTestFixture
         for (float end = Time.realtimeSinceStartup + .9f; Time.realtimeSinceStartup < end;)
         {
             yield return null;
-            Assert.AreEqual(rest, rect.anchoredPosition);
+            UiTestScene.AssertClose(rest, rect.anchoredPosition);
         }
     }
 }

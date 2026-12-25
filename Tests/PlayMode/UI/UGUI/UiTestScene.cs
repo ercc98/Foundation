@@ -1,4 +1,6 @@
+using System.Collections;
 using System.Collections.Generic;
+using NUnit.Framework;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -11,6 +13,20 @@ internal class UiTestScene
 
     public T Make<T>() where T : ScriptableObject { var o = ScriptableObject.CreateInstance<T>(); _spawned.Add(o); return o; }
     public T Track<T>(T o) where T : Object { _spawned.Add(o); return o; }
+
+    /// <summary>Unity ignores a change to a transform too small to matter, so a tween may end a hair short.</summary>
+    public static void AssertClose(Vector3 expected, Vector3 actual)
+        => Assert.Less(Vector3.Distance(expected, actual), .001f, $"expected {expected}, was {actual}");
+
+    /// <summary>Waits on the clock of the tweens: after a slow frame a wall clock wait ends before they do.</summary>
+    public static IEnumerator Wait(float seconds)
+    {
+        for (float time = 0f; time < seconds;)
+        {
+            yield return null;
+            time += Mathf.Min(Time.unscaledDeltaTime, .05f);
+        }
+    }
 
     public void Clear()
     {

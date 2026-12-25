@@ -160,14 +160,14 @@ public class UiButtonTests
         var rest = face.anchoredPosition;
 
         button.OnPointerDown(Pointer());
-        yield return new WaitForSecondsRealtime(.3f);
+        yield return UiTestScene.Wait(.3f);
         Assert.AreEqual(rest.y - 6.5f, face.anchoredPosition.y, .01f);
         Assert.AreEqual(.96f, face.localScale.x, .001f);
 
         button.gameObject.SetActive(false);
 
-        Assert.AreEqual(rest, face.anchoredPosition);
-        Assert.AreEqual(Vector3.one, face.localScale);
+        UiTestScene.AssertClose(rest, face.anchoredPosition);
+        UiTestScene.AssertClose(Vector3.one, face.localScale);
     }
 
     [UnityTest]
@@ -181,19 +181,19 @@ public class UiButtonTests
         var rest = face.anchoredPosition;
 
         button.OnPointerDown(Pointer());
-        yield return new WaitForSecondsRealtime(.2f);
+        yield return UiTestScene.Wait(.2f);
         Assert.AreEqual(270f, button.icon.rectTransform.localEulerAngles.z, .1f);
         button.OnPointerUp(Pointer());
-        yield return new WaitForSecondsRealtime(.5f);
+        yield return UiTestScene.Wait(.5f);
 
-        Assert.AreEqual(rest, face.anchoredPosition);
-        Assert.AreEqual(Vector3.one, face.localScale);
+        UiTestScene.AssertClose(rest, face.anchoredPosition);
+        UiTestScene.AssertClose(Vector3.one, face.localScale);
         Assert.AreEqual(Quaternion.identity, button.icon.rectTransform.localRotation);
 
         button.Locked = true;
         button.OnPointerClick(Pointer());
-        yield return new WaitForSecondsRealtime(.6f);
-        Assert.AreEqual(rest, face.anchoredPosition);
+        yield return UiTestScene.Wait(.6f);
+        UiTestScene.AssertClose(rest, face.anchoredPosition);
     }
 
     [UnityTest]

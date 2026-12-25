@@ -27,7 +27,8 @@ namespace ErccDev.Foundation.UI.UGUI
             if (!theme) return;
             if (!_graphic) _graphic = GetComponent<Graphic>();
 
-            if (theme.palette)
+            var art = GetComponent<ThemedArt>();
+            if (theme.palette && !(art && art.KeepsColours))
             {
                 var color = theme.palette.Get(token);
                 if (_graphic.color != color) _graphic.color = color;

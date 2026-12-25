@@ -43,8 +43,8 @@ public class UiTweenTests
     private static void AssertAuthored(UiEntrance piece)
     {
         var rect = (RectTransform)piece.transform;
-        Assert.AreEqual(new Vector2(7f, 9f), rect.anchoredPosition);
-        Assert.AreEqual(new Vector3(1.2f, 1.2f, 1f), rect.localScale);
+        UiTestScene.AssertClose(new Vector2(7f, 9f), rect.anchoredPosition);
+        UiTestScene.AssertClose(new Vector3(1.2f, 1.2f, 1f), rect.localScale);
         if (piece.TryGetComponent<CanvasGroup>(out var group)) Assert.AreEqual(1f, group.alpha);
     }
 
@@ -65,7 +65,7 @@ public class UiTweenTests
 
         UiTween.Run(NewHost(), .1f, t => value = t, () => done = true);
         Assert.AreEqual(0f, value);
-        yield return new WaitForSecondsRealtime(.4f);
+        yield return UiTestScene.Wait(.4f);
 
         Assert.IsTrue(done);
         Assert.AreEqual(1f, value);
@@ -127,7 +127,7 @@ public class UiTweenTests
             piece.Play(motion);
             Assert.IsTrue(Differs(piece), kind + " is hidden from the first frame");
 
-            yield return new WaitForSecondsRealtime(.4f);
+            yield return UiTestScene.Wait(.4f);
             AssertAuthored(piece);
         }
     }
@@ -140,10 +140,10 @@ public class UiTweenTests
         piece.delay = .1f;
 
         piece.Play(new UiMotion { enter = .05f, step = .3f });
-        yield return new WaitForSecondsRealtime(.3f);
+        yield return UiTestScene.Wait(.3f);
         Assert.AreEqual(0f, piece.GetComponent<CanvasGroup>().alpha, "still waiting");
 
-        yield return new WaitForSecondsRealtime(.8f);
+        yield return UiTestScene.Wait(.8f);
         AssertAuthored(piece);
     }
 
