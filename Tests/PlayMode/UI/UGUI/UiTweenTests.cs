@@ -148,6 +148,20 @@ public class UiTweenTests
     }
 
     [UnityTest]
+    public IEnumerator A_Zero_Length_Entrance_Waits_And_Then_Snaps()
+    {
+        var piece = Piece(UiEntranceKind.Fade);
+        piece.delay = .4f;
+
+        piece.Play(new UiMotion { enter = 0f });
+        yield return UiTestScene.Wait(.2f);
+        Assert.AreEqual(0f, piece.GetComponent<CanvasGroup>().alpha);
+
+        yield return UiTestScene.Wait(.5f);
+        AssertAuthored(piece);
+    }
+
+    [UnityTest]
     public IEnumerator Disabling_During_An_Entrance_Restores_The_Piece()
     {
         var piece = Piece(UiEntranceKind.Slam);

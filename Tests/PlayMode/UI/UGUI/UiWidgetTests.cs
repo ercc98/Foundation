@@ -93,6 +93,22 @@ public class UiWidgetTests : InputTestFixture
         Assert.AreEqual(Vector3.one, stars.marks[1].rectTransform.localScale);
     }
 
+    [UnityTest]
+    public IEnumerator A_Zero_Length_Star_Waits_And_Then_Snaps()
+    {
+        var stars = _scene.Node("stars", _scene.Canvas()).AddComponent<UiStars>();
+        stars.reveal = UiStarReveal.Wipe;
+        stars.delay = .4f; stars.each = 0f;
+        stars.marks = new[] { _scene.Node("a", stars.transform, typeof(Image)).GetComponent<Image>() };
+
+        stars.Play(1);
+        yield return UiTestScene.Wait(.2f);
+        Assert.AreEqual(0f, stars.marks[0].fillAmount);
+
+        yield return UiTestScene.Wait(.5f);
+        Assert.AreEqual(1f, stars.marks[0].fillAmount);
+    }
+
     private UiSwitch Switch(out RectTransform knob, out TextMeshProUGUI label)
     {
         var go = _scene.Node("switch", _scene.Canvas());

@@ -35,7 +35,7 @@ namespace ErccDev.Foundation.UI.UGUI
 
             Apply(0f, motion);
             _playing = true;
-            _tween = UiTween.Run(this, total, t => Apply(time > 0f ? Mathf.Clamp01((t * total - wait) / time) : t, motion), Restore);
+            _tween = UiTween.Run(this, total, t => Apply(time > 0f ? Mathf.Clamp01((t * total - wait) / time) : t < 1f ? 0f : 1f, motion), Restore);
         }
 
         private void OnDisable() => Restore();

@@ -76,9 +76,11 @@ public class UiPopupTests
         public void Push(UiScreen screen)  { _stack.Add(screen); screen.gameObject.SetActive(true); Changed?.Invoke(Current); }
         public void Reset(UiScreen root)   { _stack.Clear(); _stack.Add(root); Changed?.Invoke(Current); }
 
+        public bool Refuses;
+
         public bool Back()
         {
-            if (_stack.Count == 0) return false;
+            if (Refuses || _stack.Count == 0) return false;
             Current.gameObject.SetActive(false);
             _stack.RemoveAt(_stack.Count - 1);
             Changed?.Invoke(Current);
@@ -105,6 +107,21 @@ public class UiPopupTests
         Assert.AreEqual(2, _answers.Count, "covered is not closed");
         navigator.Reset(_home);
         Assert.AreEqual(3, _answers.Count);
+    }
+
+    [Test]
+    public void A_Refused_Choice_Is_Not_Reported_Later()
+    {
+        var navigator = new OwnNavigator();
+        navigator.Push(_home);
+        _popup.Ask(navigator, new UiPopupContent { right = "Yes" }, _answers.Add);
+
+        navigator.Refuses = true;
+        Tap(_popup.right);
+        CollectionAssert.IsEmpty(_answers);
+
+        navigator.Reset(_home);
+        CollectionAssert.AreEqual(new[] { UiPopupResult.Dismissed }, _answers);
     }
 
     private UiButton Button(Transform parent)

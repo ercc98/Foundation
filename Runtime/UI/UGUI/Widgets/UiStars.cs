@@ -60,7 +60,7 @@ namespace ErccDev.Foundation.UI.UGUI
 
             _tweens[index] = UiTween.Run(this, total, t =>
             {
-                float local = each > 0f ? Mathf.Clamp01((t * total - wait) / each) : t;
+                float local = each > 0f ? Mathf.Clamp01((t * total - wait) / each) : t < 1f ? 0f : 1f;
                 if (how == UiStarReveal.Wipe) mark.fillAmount = local;
                 else mark.rectTransform.localScale = local <= 0f ? Vector3.zero
                     : scale * Mathf.LerpUnclamped(PopFrom, 1f, UiTween.Back(local, overshoot));

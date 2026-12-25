@@ -84,6 +84,9 @@ namespace ErccDev.Foundation.UI.UGUI
             // Its buttons close it even if a subclass refuses Back.
             if (_navigator is ScreenNavigator navigator) navigator.Close(this);
             else _navigator.Back();
+
+            // Still on top: that navigator refused to close, so nothing was chosen.
+            if (_asking && _navigator.Current == this) _result = UiPopupResult.Dismissed;
         }
 
         private void Wire()
