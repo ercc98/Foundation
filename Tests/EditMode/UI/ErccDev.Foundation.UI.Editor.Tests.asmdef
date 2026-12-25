@@ -5,7 +5,9 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "ErccDev.Foundation.UI.UGUI",
-        "ErccDev.Foundation.UI.Editor"
+        "ErccDev.Foundation.UI.Editor",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [
         "Editor"

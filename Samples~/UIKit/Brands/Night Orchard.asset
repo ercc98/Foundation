@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c2cdea40002db174f8591ef8a3672f8b, type: 3}
+  m_Name: Night Orchard
+  m_EditorClassIdentifier: ErccDev.Foundation.UI.UGUI::ErccDev.Foundation.UI.UGUI.UiArtSet
+  fallback: {fileID: 11400000, guid: ac63b0aa0dba8834abd108f571bf07a5, type: 2}
+  entries:
+  - key: logo
+    sprite: {fileID: 0}
+    prefab: {fileID: 1038112384156350012, guid: 61e3c67d864705a47a52cfcb6761886b, type: 3}
+    tint: 0
+  - key: emblem
+    sprite: {fileID: 21300000, guid: 093b1283d353aa34ca667c983c134adc, type: 3}
+    prefab: {fileID: 0}
+    tint: 0
+  - key: icon/play
+    sprite: {fileID: 21300000, guid: 150e7ff6459807c4998b2c1df7f7811e, type: 3}
+    prefab: {fileID: 0}
+    tint: 1
+  - key: icon/gear
+    sprite: {fileID: 21300000, guid: 0ea72335e659f074a9b61d01c2dc49e2, type: 3}
+    prefab: {fileID: 0}
+    tint: 1

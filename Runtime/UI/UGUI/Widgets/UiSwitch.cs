@@ -105,6 +105,9 @@ namespace ErccDev.Foundation.UI.UGUI
         {
             var text = isOn ? onText : offText;
             if (label && label.text != text) label.text = text;
+            // The words sit on the side the knob leaves free.
+            var side = isOn ? HorizontalAlignmentOptions.Left : HorizontalAlignmentOptions.Right;
+            if (label && label.horizontalAlignment != side) label.horizontalAlignment = side;
 
             var theme = _link.Theme;
             if (!theme || !theme.palette) return;
