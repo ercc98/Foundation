@@ -6,6 +6,7 @@
 	- Added UiButton (advance, secondary and leave kinds, locked state, press, release, refusal and icon motion), UiHitArea, UiFeedback and the sound and haptic cues of a theme
 	- Added the widgets UiSwitch, UiCounter, UiStars, UiProgressBar and UiIdleNudge
 	- Added UiScreen, IScreenNavigator and ScreenNavigator: a stack of screens with overlays, entrances, exits and Back (Escape, Android Back and the gamepad east button)
+	- Added UiPopup: a question with two choices over the current screen, answered exactly once
 ## [2.8.1] - 24 December 2026
 	- Fixed TouchGamepadInput.IsConnected: the virtual gamepad of the Input System on-screen controls no longer counts as a real one
 ## [2.8.0] - 24 December 2026
