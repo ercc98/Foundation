@@ -210,7 +210,8 @@ namespace ErccDev.Foundation.UI.UGUI
             rect.localScale       = _faceScale * scale;
         }
 
-        private void PoseIcon(float amount)
+        /// <summary>Moves the icon as its <see cref="UiIconMotion"/> says: 0 is at rest, 1 the furthest.</summary>
+        protected void PoseIcon(float amount)
         {
             if (!_iconPosed || !icon) return;
             var rect = icon.rectTransform;
