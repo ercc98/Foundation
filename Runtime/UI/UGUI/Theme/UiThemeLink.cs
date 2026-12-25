@@ -11,6 +11,13 @@ namespace ErccDev.Foundation.UI.UGUI
 
         public UiTheme Theme => _provider ? _provider.Theme : null;
 
+        /// <summary>The theme above a component right now.</summary>
+        public static UiTheme ThemeOf(Component component)
+        {
+            var provider = component.GetComponentInParent<UiThemeProvider>(true);
+            return provider ? provider.Theme : null;
+        }
+
         /// <summary>Finds the provider, applies now and again on every change.</summary>
         public void Bind(Component owner, Action apply)
         {
