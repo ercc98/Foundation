@@ -1,14 +1,22 @@
 {
     "name": "ErccDev.Foundation.UI.Editor",
     "rootNamespace": "ErccDev.Foundation.UI.Editor",
-    "references": ["ErccDev.Foundation.UI.UGUI"],
-    "includePlatforms": ["Editor"],
+    "references": [
+        "ErccDev.Foundation.UI.UGUI",
+        "UnityEngine.UI",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
     "overrideReferences": false,
     "precompiledReferences": [],
     "autoReferenced": false,
-    "defineConstraints": ["FOUNDATION_UGUI"],
+    "defineConstraints": [
+        "FOUNDATION_UGUI"
+    ],
     "versionDefines": [
         {
             "name": "com.unity.ugui",
