@@ -26,6 +26,7 @@ namespace ErccDev.Foundation.UI.UGUI
         private Action<UiPopupResult> _answer;
         private UiPopupResult _result;
         private bool _asking, _wired;
+        private int _depth;
 
         internal override bool Overlay => true;
 
@@ -51,12 +52,24 @@ namespace ErccDev.Foundation.UI.UGUI
             _result    = UiPopupResult.Dismissed;
             _asking    = true;
             navigator.Push(this);
+
+            // A navigator of the game cannot call OnRemoved: its stack is watched instead.
+            if (navigator is ScreenNavigator) return;
+            _depth = navigator.Depth;
+            navigator.Changed += Watch;
+        }
+
+        // Off the top and no deeper than it was: closed or replaced, not covered.
+        private void Watch(UiScreen current)
+        {
+            if (current != this && _navigator.Depth <= _depth) OnRemoved();
         }
 
         internal override void OnRemoved()
         {
             if (!_asking) return;
             _asking = false;
+            _navigator.Changed -= Watch;
 
             var answer = _answer;
             _answer = null;

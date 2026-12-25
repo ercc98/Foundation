@@ -64,6 +64,49 @@ public class UiPopupTests
         Assert.AreSame(_home, _navigator.Current);
     }
 
+    /// <summary>A game's own navigator: it only has the public interface to work with.</summary>
+    private class OwnNavigator : IScreenNavigator
+    {
+        private readonly List<UiScreen> _stack = new();
+
+        public UiScreen Current => _stack.Count > 0 ? _stack[^1] : null;
+        public int Depth => _stack.Count;
+        public event System.Action<UiScreen> Changed;
+
+        public void Push(UiScreen screen)  { _stack.Add(screen); screen.gameObject.SetActive(true); Changed?.Invoke(Current); }
+        public void Reset(UiScreen root)   { _stack.Clear(); _stack.Add(root); Changed?.Invoke(Current); }
+
+        public bool Back()
+        {
+            if (_stack.Count == 0) return false;
+            Current.gameObject.SetActive(false);
+            _stack.RemoveAt(_stack.Count - 1);
+            Changed?.Invoke(Current);
+            return true;
+        }
+    }
+
+    [Test]
+    public void A_Custom_Navigator_Gets_The_Answer()
+    {
+        var navigator = new OwnNavigator();
+        navigator.Push(_home);
+        var content = new UiPopupContent { left = "No", right = "Yes" };
+
+        _popup.Ask(navigator, content, _answers.Add);
+        Tap(_popup.right);
+        _popup.Ask(navigator, content, _answers.Add);
+        navigator.Back();
+
+        CollectionAssert.AreEqual(new[] { UiPopupResult.Right, UiPopupResult.Dismissed }, _answers);
+
+        _popup.Ask(navigator, content, _answers.Add);
+        navigator.Push(_home);
+        Assert.AreEqual(2, _answers.Count, "covered is not closed");
+        navigator.Reset(_home);
+        Assert.AreEqual(3, _answers.Count);
+    }
+
     private UiButton Button(Transform parent)
     {
         var button = _scene.Node("button", parent).AddComponent<UiButton>();

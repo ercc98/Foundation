@@ -7,6 +7,7 @@ namespace ErccDev.Foundation.UI.UGUI
     {
         UiScreen Current { get; }
         int Depth { get; }
+        /// <summary>Raised after the stack changes, with the new top. A popup of your own navigator answers on it.</summary>
         event Action<UiScreen> Changed;
 
         /// <summary>Opens a screen. One that is already in the stack closes everything above it.</summary>
