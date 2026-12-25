@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using ErccDev.Foundation.Core.Haptics;
 
 namespace ErccDev.Foundation.UI.UGUI
 {
@@ -11,5 +12,12 @@ namespace ErccDev.Foundation.UI.UGUI
         public UiStyle       style;
         public TMP_FontAsset displayFont, bodyFont;
         public UiMotion      motion = new();
+        public UiCueEntry[]  cues =
+        {
+            Cue(UiCue.Tap, HapticPreset.Light),     Cue(UiCue.Back, HapticPreset.Light), Cue(UiCue.Locked, HapticPreset.Error),
+            Cue(UiCue.Place, HapticPreset.Medium),  Cue(UiCue.Win, HapticPreset.Success)
+        };
+
+        private static UiCueEntry Cue(UiCue cue, HapticPreset haptic) => new() { cue = cue, vibrate = true, haptic = haptic };
     }
 }

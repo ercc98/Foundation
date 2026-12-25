@@ -2,6 +2,8 @@
 	- Added the assembly ErccDev.Foundation.UI.UGUI (needs Unity UI): UiTheme, UiPalette, UiStyle, UiThemeProvider, ThemedGraphic and ThemedText, with the Create > ErccDev > UI menus
 	- Added UiCanvasScaler (one canvas unit is one density-independent unit) and UiPoseLayout with portrait, compact and landscape poses
 	- Added UiMotion (times and sizes of a theme), UiEntrance with eight kinds, and UiMotionSettings.Reduced
+	- Changed: AudioManagerBase.Current is now public, so a UI can find the running manager. Subclass note (CS0108): a subclass that already declares Current now hides it
+	- Added UiButton (advance, secondary and leave kinds, locked state, press, release, refusal and icon motion), UiHitArea, UiFeedback and the sound and haptic cues of a theme
 ## [2.8.1] - 24 December 2026
 	- Fixed TouchGamepadInput.IsConnected: the virtual gamepad of the Input System on-screen controls no longer counts as a real one
 ## [2.8.0] - 24 December 2026
