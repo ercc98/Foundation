@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 4289697838549243368}
   - component: {fileID: 4312391495425536182}
   - component: {fileID: 7654307765813709473}
+  - component: {fileID: 7134102868734376000}
   m_Layer: 5
   m_Name: Icon
   m_TagString: Untagged
@@ -113,6 +114,20 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
+--- !u!114 &7134102868734376000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1669741064560818206}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00e7eea00474cf044bc3dfb34b060c6d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ErccDev.Foundation.UI.UGUI::ErccDev.Foundation.UI.UGUI.ThemedGraphic
+  token: 9
+  slot: 0
 --- !u!1 &2368610634883620410
 GameObject:
   m_ObjectHideFlags: 0

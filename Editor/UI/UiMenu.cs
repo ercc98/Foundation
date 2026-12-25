@@ -1,5 +1,6 @@
 using System.Linq;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
@@ -50,7 +51,7 @@ namespace ErccDev.Foundation.UI.Editor
                 return null;
             }
 
-            EnsureEventSystem();
+            if (!PrefabStageUtility.GetCurrentPrefabStage()) EnsureEventSystem();   // never into a prefab
             if (canvas) parent = Spawn(canvas, null).transform;
 
             var instance = Spawn(prefab, parent);
@@ -77,6 +78,7 @@ namespace ErccDev.Foundation.UI.Editor
         private static GameObject Spawn(GameObject prefab, Transform parent)
         {
             var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
+            if (!parent) StageUtility.PlaceGameObjectInCurrentStage(instance);   // Prefab Mode has its own scene
             Undo.RegisterCreatedObjectUndo(instance, UndoName);
             return instance;
         }
@@ -87,7 +89,10 @@ namespace ErccDev.Foundation.UI.Editor
         {
             if (context && context.GetComponentInParent<UnityEngine.Canvas>()) return context.transform;
 
-            var canvas = Object.FindAnyObjectByType<UnityEngine.Canvas>();
+            // In Prefab Mode only the open prefab is on screen.
+            var stage = PrefabStageUtility.GetCurrentPrefabStage();
+            var canvas = stage ? stage.prefabContentsRoot.GetComponentInChildren<UnityEngine.Canvas>()
+                               : Object.FindAnyObjectByType<UnityEngine.Canvas>();
             return canvas ? canvas.transform : null;
         }
 

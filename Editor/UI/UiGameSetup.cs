@@ -28,7 +28,7 @@ namespace ErccDev.Foundation.UI.Editor
             var looks = Looks().ToArray();
             _look = EditorGUILayout.Popup("Starting look", _look, looks.Select(t => t.name).ToArray());
 
-            using var scope = new EditorGUI.DisabledScope(looks.Length == 0 || !_folder.StartsWith("Assets"));
+            using var scope = new EditorGUI.DisabledScope(looks.Length == 0 || _folder != "Assets" && !_folder.StartsWith("Assets/"));
             if (!GUILayout.Button("Set up")) return;
 
             Run(_folder, looks[Mathf.Clamp(_look, 0, looks.Length - 1)]);

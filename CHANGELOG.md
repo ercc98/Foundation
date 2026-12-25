@@ -8,6 +8,11 @@
 	- Added UiScreen, IScreenNavigator and ScreenNavigator: a stack of screens with overlays, entrances, exits and Back (Escape, Android Back and the gamepad east button)
 	- Added UiPopup: a question with two choices over the current screen, answered exactly once
 	- Added swappable art by key (UiArtSet, UiArtKeys, ThemedArt, with inspectors in the new editor assembly ErccDev.Foundation.UI.Editor); a UiThemeProvider with no theme uses Resources/UiTheme
+	- Added ThemedShape (UiShapeRule), which applies a style's tilts, lip and panel measures, and UiStyle.sheetBorder and titleOverlap
+	- Changed: UiSwitch puts its On/Off word on the side the knob leaves free
+	- Added the Raised prefabs (UiCanvas, Screen, buttons, Panel, Chip, Stat, Stars, Reward, SettingRow, ProgressBar, Popup), their sprites and generic icons, and the Toy and Flat looks
+	- Added the GameObject > ErccDev > UI menu, ErccDev > UI > Set Up Game Theme, the capture buttons of UiPoseLayout and the palette inspector with contrast and colour warnings
+	- Added the UI Kit sample, the UI page and quick start, and tests for the above
 ## [2.8.1] - 24 December 2026
 	- Fixed TouchGamepadInput.IsConnected: the virtual gamepad of the Input System on-screen controls no longer counts as a real one
 ## [2.8.0] - 24 December 2026

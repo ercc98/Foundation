@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 4547801523247247412}
   - component: {fileID: 1707374387979636661}
   - component: {fileID: 6998908294954807875}
+  - component: {fileID: 1169868628632104130}
   m_Layer: 5
   m_Name: Lit
   m_TagString: Untagged
@@ -92,6 +93,20 @@ MonoBehaviour:
   placeholder: {fileID: 0}
   _authored: {r: 0, g: 0, b: 0, a: 0}
   _whitened: 0
+--- !u!114 &1169868628632104130
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2098942388474317575}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00e7eea00474cf044bc3dfb34b060c6d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ErccDev.Foundation.UI.UGUI::ErccDev.Foundation.UI.UGUI.ThemedGraphic
+  token: 15
+  slot: 0
 --- !u!1 &2396301685768206474
 GameObject:
   m_ObjectHideFlags: 0
@@ -320,6 +335,7 @@ GameObject:
   - component: {fileID: 8661596134747190426}
   - component: {fileID: 1773683365713519957}
   - component: {fileID: 8425295122875475749}
+  - component: {fileID: 4895123002748840726}
   m_Layer: 5
   m_Name: Lit
   m_TagString: Untagged
@@ -400,6 +416,20 @@ MonoBehaviour:
   placeholder: {fileID: 0}
   _authored: {r: 0, g: 0, b: 0, a: 0}
   _whitened: 0
+--- !u!114 &4895123002748840726
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4706650825786385172}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00e7eea00474cf044bc3dfb34b060c6d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ErccDev.Foundation.UI.UGUI::ErccDev.Foundation.UI.UGUI.ThemedGraphic
+  token: 15
+  slot: 0
 --- !u!1 &5340480584722806817
 GameObject:
   m_ObjectHideFlags: 0
@@ -492,6 +522,7 @@ GameObject:
   - component: {fileID: 2728610993994255875}
   - component: {fileID: 6250521306982816149}
   - component: {fileID: 6478013364962552636}
+  - component: {fileID: 2448237883988928853}
   m_Layer: 5
   m_Name: Lit
   m_TagString: Untagged
@@ -572,6 +603,20 @@ MonoBehaviour:
   placeholder: {fileID: 0}
   _authored: {r: 0, g: 0, b: 0, a: 0}
   _whitened: 0
+--- !u!114 &2448237883988928853
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5419220715746355358}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00e7eea00474cf044bc3dfb34b060c6d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ErccDev.Foundation.UI.UGUI::ErccDev.Foundation.UI.UGUI.ThemedGraphic
+  token: 15
+  slot: 0
 --- !u!1 &7178161749168141405
 GameObject:
   m_ObjectHideFlags: 0

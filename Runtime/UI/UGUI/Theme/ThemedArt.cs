@@ -69,10 +69,14 @@ namespace ErccDev.Foundation.UI.UGUI
                 _whitened    = true;
                 _image.color = Color.white;
             }
-            else if (_whitened)
+            else
             {
-                _whitened = false;
-                if (_image.color == Color.white) _image.color = _authored;   // unless someone coloured it since
+                if (_whitened)
+                {
+                    _whitened = false;
+                    if (_image.color == Color.white) _image.color = _authored;   // unless someone coloured it since
+                }
+                if (TryGetComponent<ThemedGraphic>(out var graphic)) graphic.Token = graphic.Token;   // the token wins again
             }
         }
 

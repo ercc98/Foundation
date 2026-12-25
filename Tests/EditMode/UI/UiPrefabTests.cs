@@ -3,6 +3,7 @@ using System.Linq;
 using NUnit.Framework;
 using TMPro;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.UI;
 using ErccDev.Foundation.UI.Editor;
@@ -116,6 +117,20 @@ public class UiPrefabTests
         }
     }
 
+    // Untinted art counts too: a game may give its key a tinted icon.
+    [TestCaseSource(nameof(Prefabs))]
+    public void Pictures_Are_Coloured_By_A_Token(string path)
+    {
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        var buttonIcons = prefab.GetComponentsInChildren<UiButton>(true)
+                                .Select(b => new SerializedObject(b).FindProperty("icon").objectReferenceValue)
+                                .ToArray();
+
+        foreach (var art in prefab.GetComponentsInChildren<ThemedArt>(true))
+            Assert.IsTrue(art.GetComponent<ThemedGraphic>() || buttonIcons.Contains(art.GetComponent<Image>()),
+                          $"{art.transform.parent.name}/{art.name} keeps its authored colour");
+    }
+
     [Test]
     public void Generic_Art_Has_Every_Known_Icon()
     {
@@ -147,6 +162,31 @@ public class UiPrefabTests
 
         Undo.PerformUndo();
         Assert.IsTrue(made == null);
+    }
+
+    [Test]
+    public void Menu_Creates_Inside_The_Open_Prefab()
+    {
+        const string Folder = "Assets/FoundationUiMenuTemp";
+        AssetDatabase.CreateFolder("Assets", "FoundationUiMenuTemp");
+        try
+        {
+            var root = new GameObject("root", typeof(RectTransform));
+            PrefabUtility.SaveAsPrefabAsset(root, Folder + "/Root.prefab");
+            Object.DestroyImmediate(root);
+            var stage = PrefabStageUtility.OpenPrefab(Folder + "/Root.prefab");
+
+            var made = UiMenu.Create("Button", null);
+
+            Assert.AreEqual(stage.scene, made.scene);
+            Assert.IsTrue(made.transform.IsChildOf(stage.prefabContentsRoot.transform));
+            stage.ClearDirtiness();
+        }
+        finally
+        {
+            StageUtility.GoToMainStage();
+            AssetDatabase.DeleteAsset(Folder);
+        }
     }
 
     [Test]

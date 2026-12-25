@@ -9,6 +9,9 @@ public class UiGameSetupTests
 {
     private const string Folder = "Assets/FoundationUiSetupTemp";
 
+    // The setup never replaces a project theme, so these cannot run over one.
+    private static void AssumeNoProjectTheme() => Assume.That(!Resources.Load<UiTheme>("UiTheme"), "the project has its own theme");
+
     [TearDown]
     public void TearDown() => AssetDatabase.DeleteAsset(Folder);
 
@@ -24,6 +27,7 @@ public class UiGameSetupTests
     [TestCaseSource(nameof(LookPaths))]
     public void Setup_Creates_A_Complete_Theme(string path)
     {
+        AssumeNoProjectTheme();
         var look = AssetDatabase.LoadAssetAtPath<UiTheme>(path);
         var theme = UiGameSetup.Run(Folder, look);
 
@@ -41,6 +45,7 @@ public class UiGameSetupTests
     [Test]
     public void Setup_Twice_Changes_Nothing()
     {
+        AssumeNoProjectTheme();
         var looks = Looks();
         var first = UiGameSetup.Run(Folder, looks[0]);
         var before = AssetDatabase.FindAssets("", new[] { Folder }).Length;

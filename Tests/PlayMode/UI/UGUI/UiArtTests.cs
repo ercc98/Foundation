@@ -167,6 +167,23 @@ public class UiArtTests
         Assert.AreEqual(Color.red, Image(logo).color);
     }
 
+    // A chip authored with a coin and later given an icon: the icon takes the token, not the colour the prefab had.
+    [Test]
+    public void Art_That_Becomes_Tinted_Takes_Its_Token()
+    {
+        var sprite = _scene.Sprite();
+        var theme = ThemeWith(Set(null, Entry("currency", sprite), Entry("icon/flag", sprite, tint: true)));
+        theme.palette.Set(UiColorToken.ChipInk, Color.red);
+
+        var art = Art(_scene.Provider(theme, _scene.Canvas()).transform, UiArtKeys.Currency);
+        art.gameObject.AddComponent<ThemedGraphic>().Token = UiColorToken.ChipInk;
+        Assert.AreEqual(Color.white, Image(art).color);
+
+        art.Key = "icon/flag";
+
+        Assert.AreEqual(Color.red, Image(art).color);
+    }
+
     [Test]
     public void A_Button_Does_Not_Colour_Art_That_Keeps_Its_Colours()
     {
