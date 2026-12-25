@@ -1,6 +1,7 @@
 ## [Unreleased]
 	- Added the assembly ErccDev.Foundation.UI.UGUI (needs Unity UI): UiTheme, UiPalette, UiStyle, UiThemeProvider, ThemedGraphic and ThemedText, with the Create > ErccDev > UI menus
 	- Added UiCanvasScaler (one canvas unit is one density-independent unit) and UiPoseLayout with portrait, compact and landscape poses
+	- Added UiMotion (times and sizes of a theme), UiEntrance with eight kinds, and UiMotionSettings.Reduced
 ## [2.8.1] - 24 December 2026
 	- Fixed TouchGamepadInput.IsConnected: the virtual gamepad of the Input System on-screen controls no longer counts as a real one
 ## [2.8.0] - 24 December 2026

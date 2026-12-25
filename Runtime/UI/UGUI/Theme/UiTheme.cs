@@ -10,5 +10,6 @@ namespace ErccDev.Foundation.UI.UGUI
         public UiPalette     palette;
         public UiStyle       style;
         public TMP_FontAsset displayFont, bodyFont;
+        public UiMotion      motion = new();
     }
 }
