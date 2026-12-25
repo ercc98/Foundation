@@ -29,7 +29,10 @@ namespace ErccDev.Foundation.UI.UGUI
 
         internal override bool Overlay => true;
 
-        /// <summary>Opens the popup. <paramref name="answer"/> is called exactly once; Back answers Dismissed.</summary>
+        /// <summary>
+        /// Opens the popup. <paramref name="answer"/> is called exactly once; Back answers Dismissed. A popup destroyed
+        /// while open does not answer.
+        /// </summary>
         public void Ask(IScreenNavigator navigator, UiPopupContent content, Action<UiPopupResult> answer)
         {
             if (_asking)
@@ -38,6 +41,8 @@ namespace ErccDev.Foundation.UI.UGUI
                 answer?.Invoke(UiPopupResult.Dismissed);
                 return;
             }
+
+            if (navigator == null) throw new ArgumentNullException(nameof(navigator));
 
             Wire();
             Fill(content);
@@ -63,7 +68,9 @@ namespace ErccDev.Foundation.UI.UGUI
             if (!_asking || _navigator.Current != this) return;
 
             _result = result;
-            _navigator.Back();
+            // Its buttons close it even if a subclass refuses Back.
+            if (_navigator is ScreenNavigator navigator) navigator.Close(this);
+            else _navigator.Back();
         }
 
         private void Wire()

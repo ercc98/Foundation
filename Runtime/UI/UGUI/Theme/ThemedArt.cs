@@ -18,8 +18,9 @@ namespace ErccDev.Foundation.UI.UGUI
         private GameObject _instance, _source;
         private Vector2 _size;
         private Vector3 _scale;
-        private Color _authored;
-        private bool _whitened;
+        // Saved: a reload must not forget the colour the Image had before this whitened it.
+        [SerializeField, HideInInspector] private Color _authored;
+        [SerializeField, HideInInspector] private bool _whitened;
 
         public string Key { get => key; set { key = value; if (isActiveAndEnabled) Apply(); } }
 

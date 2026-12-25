@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -19,7 +20,7 @@ namespace ErccDev.Foundation.UI.UGUI
 
         private CanvasGroup _group;
         private Coroutine _exit;
-        private bool _leaving;
+        private bool _leaving, _cut;
         private Vector2 _position;
         private Vector3 _scale;
         private float _alpha;
@@ -89,7 +90,28 @@ namespace ErccDev.Foundation.UI.UGUI
             Group.interactable   = !blocked;
         }
 
-        protected virtual void OnDisable() => Restore();
+        // A parent disabled during the exit stops it before it deactivates the screen.
+        protected virtual void OnEnable()
+        {
+            if (_cut && !Visible) StartCoroutine(Vanish());
+            _cut = false;
+        }
+
+        protected virtual void OnDisable()
+        {
+            _cut = _exit != null;
+            Restore();
+        }
+
+        // A frame later: nothing may be deactivated while its parent is being activated.
+        private IEnumerator Vanish()
+        {
+            float alpha = Group.alpha;
+            Group.alpha = 0f;
+            yield return null;
+            Group.alpha = alpha;
+            if (!Visible) gameObject.SetActive(false);
+        }
 
         private void Restore()
         {

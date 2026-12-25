@@ -40,6 +40,30 @@ public class UiPopupTests
 
     [TearDown] public void TearDown() => _scene.Clear();
 
+    private class StubbornPopup : UiPopup
+    {
+        protected internal override bool OnBack() => true;
+    }
+
+    [Test]
+    public void Buttons_Close_A_Popup_That_Refuses_Back()
+    {
+        var go = _scene.Node("stubborn", _canvas);
+        go.SetActive(false);
+        var popup = go.AddComponent<StubbornPopup>();
+        popup.right      = Button(go.transform);
+        popup.backTarget = _popup;
+        popup.Ask(_navigator, new UiPopupContent { right = "Ok" }, _answers.Add);
+
+        _navigator.Back();
+        Assert.AreSame(popup, _navigator.Current, "Back is refused");
+
+        Tap(popup.right);
+
+        CollectionAssert.AreEqual(new[] { UiPopupResult.Right }, _answers);
+        Assert.AreSame(_home, _navigator.Current);
+    }
+
     private UiButton Button(Transform parent)
     {
         var button = _scene.Node("button", parent).AddComponent<UiButton>();

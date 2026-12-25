@@ -272,6 +272,57 @@ public class ScreenNavigatorTests : InputTestFixture
         Assert.IsTrue(Group(home).blocksRaycasts);
     }
 
+    [UnityTest]
+    public IEnumerator An_Exit_Cut_By_A_Disabled_Parent_Does_Not_Come_Back()
+    {
+        var home = New("home");
+        var next = New("next");
+        _navigator.Push(home);
+        _navigator.Push(next);
+
+        _canvas.gameObject.SetActive(false);
+        _canvas.gameObject.SetActive(true);
+        yield return Settle();
+
+        Assert.IsFalse(home.gameObject.activeSelf);
+        Assert.AreEqual(1f, Group(home).alpha);
+        Assert.IsTrue(next.gameObject.activeSelf);
+    }
+
+    [Test]
+    public void Navigating_To_The_Screen_Under_A_Destroyed_One_Shows_It()
+    {
+        UiMotionSettings.Reduced = true;
+        var home = New("home");
+        var a = New("a");
+        _navigator.Push(home);
+        _navigator.Push(a);
+        Object.DestroyImmediate(a.gameObject);
+
+        _navigator.Push(home);
+
+        Assert.IsTrue(home.gameObject.activeSelf);
+        Assert.IsTrue(Group(home).blocksRaycasts);
+    }
+
+    [UnityTest]
+    public IEnumerator The_First_Screen_Goes_Under_An_Overlay_Opened_Before_Start()
+    {
+        var home = New("home");
+        var popup = New("popup", overlay: true);
+        var go = _scene.Node("late");
+        go.SetActive(false);
+        var navigator = go.AddComponent<ScreenNavigator>();
+        navigator.first = home;
+        go.SetActive(true);
+        navigator.Push(popup);
+        yield return null;
+
+        Assert.AreEqual(2, navigator.Depth);
+        Assert.AreSame(popup, navigator.Current);
+        Assert.IsTrue(home.gameObject.activeSelf);
+    }
+
     [Test]
     public void Reset_Leaves_Only_The_Root()
     {

@@ -52,7 +52,7 @@ namespace ErccDev.Foundation.UI.UGUI
 
         public void Push(UiScreen screen)
         {
-            Prune();
+            Sweep();
             if (!screen || screen == Current) return;
 
             int at = _stack.IndexOf(screen);
@@ -63,7 +63,7 @@ namespace ErccDev.Foundation.UI.UGUI
 
         public bool Back()
         {
-            Prune();
+            Sweep();
             var top = Current;
             if (!top) return false;
             if (top.OnBack()) return true;
@@ -74,20 +74,26 @@ namespace ErccDev.Foundation.UI.UGUI
                 return true;
             }
 
-            if (_stack.Count > 1 || top.IsOverlay)
-            {
-                Remove(_stack.Count - 1);
-                Apply();
-                return true;
-            }
+            if (Close(top)) return true;
 
             onBackAtRoot.Invoke();
             return false;
         }
 
+        /// <summary>Closes the top screen without asking it, as long as something stays or it is an overlay.</summary>
+        internal bool Close(UiScreen screen)
+        {
+            Sweep();
+            if (!screen || screen != Current || _stack.Count == 1 && !screen.IsOverlay) return false;
+
+            Remove(_stack.Count - 1);
+            Apply();
+            return true;
+        }
+
         public void Reset(UiScreen root)
         {
-            Prune();
+            Sweep();
             if (_stack.Count == 1 && _stack[0] == root) return;
 
             Remove(0);
@@ -118,12 +124,15 @@ namespace ErccDev.Foundation.UI.UGUI
 
         private void Start()
         {
-            if (first && _stack.Count == 0) Reset(first);
+            // Something may have opened a popup before this ran: the first screen still goes under it.
+            if (!first || _stack.Exists(screen => screen && !screen.IsOverlay)) return;
+            _stack.Insert(0, first);
+            Apply();
         }
 
         private void Update()
         {
-            if (Prune()) Apply();
+            Sweep();
 
             if (_keyPressed)
             {
@@ -150,7 +159,11 @@ namespace ErccDev.Foundation.UI.UGUI
 
         // ---------- State ----------
 
-        private bool Prune() => _stack.RemoveAll(screen => !screen) > 0;
+        // Drops destroyed screens and shows what they were covering.
+        private void Sweep()
+        {
+            if (_stack.RemoveAll(screen => !screen) > 0) Apply();
+        }
 
         private void Remove(int from)
         {
@@ -180,8 +193,8 @@ namespace ErccDev.Foundation.UI.UGUI
             finally { _applying = false; }
 
             Focus();
-            Changed?.Invoke(Current);
-            NotifyRemoved();
+            try { Changed?.Invoke(Current); }
+            finally { NotifyRemoved(); }   // a popup is answered even when a listener throws
         }
 
         // Visible: from the top down to the first screen that is not an overlay.

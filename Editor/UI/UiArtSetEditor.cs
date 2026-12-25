@@ -56,8 +56,14 @@ namespace ErccDev.Foundation.UI.Editor
                 entry.sprite = (Sprite)EditorGUILayout.ObjectField("Sprite", entry.sprite, typeof(Sprite), false,
                                                                    GUILayout.Height(EditorGUIUtility.singleLineHeight));
                 entry.prefab = (GameObject)EditorGUILayout.ObjectField("Prefab", entry.prefab, typeof(GameObject), false);
-                entry.tint   = EditorGUILayout.Toggle("Tint", own ? entry.tint : generic.tint);
-                if (EditorGUI.EndChangeCheck()) Set(set, entry);
+                // Not on its own: an entry without art would hide the generic one.
+                using (new EditorGUI.DisabledScope(!own))
+                    entry.tint = EditorGUILayout.Toggle("Tint", own ? entry.tint : generic.tint);
+                if (EditorGUI.EndChangeCheck())
+                {
+                    if (!own) entry.tint = generic.tint;
+                    Set(set, entry);
+                }
             }
 
             // An entry with no art shows nothing; removing it brings the generic art back.
