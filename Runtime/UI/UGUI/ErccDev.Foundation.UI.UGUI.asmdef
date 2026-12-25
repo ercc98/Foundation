@@ -1,0 +1,28 @@
+{
+    "name": "ErccDev.Foundation.UI.UGUI",
+    "rootNamespace": "ErccDev.Foundation.UI.UGUI",
+    "references": [
+        "ErccDev.Foundation.Audio",
+        "ErccDev.Foundation.Haptics",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "FOUNDATION_UGUI"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.ugui",
+            "expression": "[2.0.0,3.0.0)",
+            "define": "FOUNDATION_UGUI"
+        }
+    ],
+    "noEngineReferences": false
+}
