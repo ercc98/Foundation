@@ -1,0 +1,128 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c2cdea40002db174f8591ef8a3672f8b, type: 3}
+  m_Name: GenericArt
+  m_EditorClassIdentifier: ErccDev.Foundation.UI.UGUI::ErccDev.Foundation.UI.UGUI.UiArtSet
+  fallback: {fileID: 0}
+  entries:
+  - key: currency
+    sprite: {fileID: 21300000, guid: d6c4491fc684ce0448d4592a389dd4fc, type: 3}
+    prefab: {fileID: 0}
+    tint: 0
+  - key: star/on
+    sprite: {fileID: 21300000, guid: 0fb3fface6d564346aa770a60cddb9bb, type: 3}
+    prefab: {fileID: 0}
+    tint: 0
+  - key: star/off
+    sprite: {fileID: 21300000, guid: 0668db202a8b12a40a9fd16c91baa67e, type: 3}
+    prefab: {fileID: 0}
+    tint: 1
+  - key: curtain/pattern
+    sprite: {fileID: 21300000, guid: 5b31fca338ff3b147a557fef4844b983, type: 3}
+    prefab: {fileID: 0}
+    tint: 1
+  - key: icon/back
+    sprite: {fileID: 21300000, guid: 6c253b082581d48438ac09d375e414f4, type: 3}
+    prefab: {fileID: 0}
+    tint: 1
+  - key: icon/check
+    sprite: {fileID: 21300000, guid: 687ab337a5e0aaa4eb8088bd72210a75, type: 3}
+    prefab: {fileID: 0}
+    tint: 1
+  - key: icon/close
+    sprite: {fileID: 21300000, guid: 40997a73f30250e4c9bf7917ba4725c2, type: 3}
+    prefab: {fileID: 0}
+    tint: 1
+  - key: icon/den
+    sprite: {fileID: 21300000, guid: e32d360f538e30745b8dfedfcb7013b6, type: 3}
+    prefab: {fileID: 0}
+    tint: 1
+  - key: icon/down
+    sprite: {fileID: 21300000, guid: 95e86048fbdcec24786c16d8d56875bc, type: 3}
+    prefab: {fileID: 0}
+    tint: 1
+  - key: icon/flag
+    sprite: {fileID: 21300000, guid: c19ebb217acd61c49a322064490c15f0, type: 3}
+    prefab: {fileID: 0}
+    tint: 1
+  - key: icon/gear
+    sprite: {fileID: 21300000, guid: b991f6cee2e7f7b409794fcdf77d78f9, type: 3}
+    prefab: {fileID: 0}
+    tint: 1
+  - key: icon/globe
+    sprite: {fileID: 21300000, guid: b3a1aaa9c8e23a84fa0b675c947be075, type: 3}
+    prefab: {fileID: 0}
+    tint: 1
+  - key: icon/grid
+    sprite: {fileID: 21300000, guid: 5178d38e8da32e74b9c82a5dbb83d5e3, type: 3}
+    prefab: {fileID: 0}
+    tint: 1
+  - key: icon/help
+    sprite: {fileID: 21300000, guid: 45114cd646a14d6428c8bbfe1f6d9e50, type: 3}
+    prefab: {fileID: 0}
+    tint: 1
+  - key: icon/home
+    sprite: {fileID: 21300000, guid: a2b6f6cb7b4cb79409deaaef6ffc0d8d, type: 3}
+    prefab: {fileID: 0}
+    tint: 1
+  - key: icon/leave
+    sprite: {fileID: 21300000, guid: 725cc94ee45768d42a36cc97fd2f5549, type: 3}
+    prefab: {fileID: 0}
+    tint: 1
+  - key: icon/lock
+    sprite: {fileID: 21300000, guid: 27f4539a613f52949a4a52a9af13b790, type: 3}
+    prefab: {fileID: 0}
+    tint: 1
+  - key: icon/music
+    sprite: {fileID: 21300000, guid: ebee4ae1a92aa0743aacead886f5b527, type: 3}
+    prefab: {fileID: 0}
+    tint: 1
+  - key: icon/next
+    sprite: {fileID: 21300000, guid: c6390d7683c3b474792771abb6373588, type: 3}
+    prefab: {fileID: 0}
+    tint: 1
+  - key: icon/pause
+    sprite: {fileID: 21300000, guid: d5a420e224c3bd645a54174d65dc9793, type: 3}
+    prefab: {fileID: 0}
+    tint: 1
+  - key: icon/play
+    sprite: {fileID: 21300000, guid: d889090df83a741458484fecde4d0d42, type: 3}
+    prefab: {fileID: 0}
+    tint: 1
+  - key: icon/prev
+    sprite: {fileID: 21300000, guid: 1f2beb22d9cf3264e9a32a3562afaf89, type: 3}
+    prefab: {fileID: 0}
+    tint: 1
+  - key: icon/replay
+    sprite: {fileID: 21300000, guid: 74ec8652263429f4fb62f4befa13682f, type: 3}
+    prefab: {fileID: 0}
+    tint: 1
+  - key: icon/shield
+    sprite: {fileID: 21300000, guid: 4c2a0deaf58f751478b28a59e22c3d24, type: 3}
+    prefab: {fileID: 0}
+    tint: 1
+  - key: icon/sliders
+    sprite: {fileID: 21300000, guid: 7179f9f27763061489dc89b7ca017769, type: 3}
+    prefab: {fileID: 0}
+    tint: 1
+  - key: icon/sound
+    sprite: {fileID: 21300000, guid: 6156752d213e33747b3608d55008edb4, type: 3}
+    prefab: {fileID: 0}
+    tint: 1
+  - key: icon/unlock
+    sprite: {fileID: 21300000, guid: e8fc4944c265dd8498016099c771cf3f, type: 3}
+    prefab: {fileID: 0}
+    tint: 1
+  - key: icon/vibrate
+    sprite: {fileID: 21300000, guid: b994aa8b1b36807419046a94265c4bd5, type: 3}
+    prefab: {fileID: 0}
+    tint: 1

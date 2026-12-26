@@ -1,3 +1,30 @@
+## [2.9.0] - 26 December 2026
+	- Added the assembly ErccDev.Foundation.UI.UGUI (needs Unity UI): UiTheme, UiPalette, UiStyle, UiThemeProvider, ThemedGraphic and ThemedText, with the Create > ErccDev > UI menus
+	- Added UiCanvasScaler (one canvas unit is one density-independent unit) and UiPoseLayout with portrait, compact and landscape poses
+	- Added UiMotion (times and sizes of a theme), UiEntrance with eight kinds, and UiMotionSettings.Reduced
+	- Changed: AudioManagerBase.Current is now public, so a UI can find the running manager. Subclass note (CS0108): a subclass that already declares Current now hides it
+	- Added UiButton (advance, secondary and leave kinds, locked state, press, release, refusal and icon motion), UiHitArea, UiFeedback and the sound and haptic cues of a theme
+	- Added the widgets UiSwitch, UiCounter, UiStars, UiProgressBar and UiIdleNudge
+	- Added UiScreen, IScreenNavigator and ScreenNavigator: a stack of screens with overlays, entrances, exits and Back (Escape, Android Back and the gamepad east button)
+	- Added UiPopup: a question with two choices over the current screen, answered exactly once
+	- Added swappable art by key (UiArtSet, UiArtKeys, ThemedArt, with inspectors in the new editor assembly ErccDev.Foundation.UI.Editor); a UiThemeProvider with no theme uses Resources/UiTheme
+	- Added ThemedShape (UiShapeRule), which applies a style's tilts, lip and panel measures, and UiStyle.sheetBorder and titleOverlap
+	- Added the Raised prefabs (UiCanvas, Screen, buttons, Panel, Chip, Stat, Stars, Reward, SettingRow, ProgressBar, Popup), their sprites and generic icons, and the Toy and Flat looks
+	- Added the GameObject > ErccDev > UI menu, ErccDev > UI > Set Up Game Theme, the capture buttons of UiPoseLayout and the palette inspector with contrast and colour warnings
+	- Added UiShape (slanted, cut, rounded and elliptical shapes drawn as a mesh with a soft edge, with art inside and a blend between two), the shape set of a UiStyle (UiShapeSlot, UiShapeDef, TryGetShape) and UiCutButton
+	- Added the cut prefabs in two families, Slash and Arc (the raised ones but Panel and ButtonStack, plus Page, Score and StatColumn), their looks, and Page, Score and StatColumn in the GameObject > ErccDev > UI menu
+	- Added the UI Kit sample with the four looks, the UI page and quick start, and tests for the above
+	- Added the assembly ErccDev.Foundation.UI.Screens (needs Unity UI) with AudioSettingRow and DeviceSettingRow (vibration, reduced motion)
+	- Added PauseScreen: follows an IPauseService, resumes on Resume and Back, and asks with a UiPopup before Restart or Leave
+	- Added ResultScreen, ResultData and ResultStat: marks, up to three counted numbers with bests highlighted, coins, an optional reward and the replay, contextual and menu buttons
+	- Added CollectionScreen, CollectionCard and ICollectionCardProvider: one card per catalog entry, refreshed on discovery; by default a hidden entry stays a dark icon and "?" until discovered
+	- Added UiToastView, a notification view that never blocks touches and hides after the toast's duration (scaled time: a toast stays while the game is paused)
+	- Added UiCurtain with GrowCurtain, SweepCurtain and BandsCurtain, their prefabs (and RollAwayCurtain), UiTheme.curtain and the shapes UiDisc and UiSlant
+	- Added the assembly ErccDev.Foundation.Loader.UGUI (needs Unity UI and Addressables) with CurtainSceneLoader
+	- Added UiCarousel, UiPageDots, ModeInfo, ModeState, ModeCard and ModeScreen (with ModeScreen.Bind and its public texts)
+	- Added UiColumnGrid, a grid layout that fits its columns to the width
+	- Added the ready screens as prefabs in the three families, Raised, Slash and Arc (Home, Settings, Pause, Results, Collection, CollectionCard, Toast, Carousel, Modes and ModeCard), their menu entries and the UIScreens scene of the UI Kit sample, which shows them in the four looks
+	- Added two optional parts: the Rule Root of ResultScreen, hidden with an empty rule, and the Lock Mark of CollectionCard, shown while the entry is not owned
 ## [2.8.1] - 24 December 2026
 	- Fixed TouchGamepadInput.IsConnected: the virtual gamepad of the Input System on-screen controls no longer counts as a real one
 ## [2.8.0] - 24 December 2026

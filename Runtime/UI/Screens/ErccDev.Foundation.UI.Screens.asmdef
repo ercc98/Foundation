@@ -1,0 +1,30 @@
+{
+    "name": "ErccDev.Foundation.UI.Screens",
+    "rootNamespace": "ErccDev.Foundation.UI.Screens",
+    "references": [
+        "ErccDev.Foundation",
+        "ErccDev.Foundation.Shared",
+        "ErccDev.Foundation.Audio",
+        "ErccDev.Foundation.Haptics",
+        "ErccDev.Foundation.UI.UGUI",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "FOUNDATION_UGUI"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.ugui",
+            "expression": "[2.0.0,3.0.0)",
+            "define": "FOUNDATION_UGUI"
+        }
+    ],
+    "noEngineReferences": false
+}

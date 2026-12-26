@@ -98,11 +98,35 @@ Haptics and UI are apart for the same kind of reason. Cameras needs haptics with
 
 ## Plain prefabs for touch input and tutorials
 
-**Choice:** the package ships neutral prefabs for touch controls and for the tutorial that work as they are. The other modules ship base classes and no UI yet.
+**Choice:** the package ships neutral prefabs for touch controls and for the tutorial that work as they are. The other modules ship no UI yet: the [UI kit](modules/ui.md) gives their views the parts, not the views themselves.
 
 **Why:** the look is the part that changes most between games, but a joystick that has to be built by hand is not drop-in.
 
 **Cost:** games restyle the prefabs, and each one still writes its own toast view. The tutorial prefab needs TextMeshPro's resources imported once; its overlay draws a rectangular hole with plain quads and moves the hand by code, so there is no shader, stencil or Animator to maintain.
+
+## The UI kit is a new assembly
+
+**Choice:** the kit is `ErccDev.Foundation.UI.UGUI`, and `ErccDev.Foundation.UI` keeps only `SafeAreaFitter`, with no references.
+
+**Why:** prefabs of any module can use the safe area because no asmdef depends on `UI`. Putting the kit there would give it references that every game with a safe area would carry.
+
+**Cost:** two UI assemblies with similar names.
+
+## Navigation lives with uGUI
+
+**Choice:** `ScreenNavigator` is in `UI.UGUI`, behind `IScreenNavigator`.
+
+**Why:** it shows and blocks `CanvasGroup`s. An assembly without the engine would hold one small class.
+
+**Reconsider if:** a second UI system needs the same stack.
+
+## The UI kit uses uGUI
+
+**Choice:** uGUI and TextMeshPro, not UI Toolkit.
+
+**Why:** the games that share the package, and its Input and Tutorial prefabs, already use them.
+
+**Reconsider if:** a game is built on UI Toolkit.
 
 ## The base audio manager does not create sources
 
@@ -135,3 +159,11 @@ Haptics and UI are apart for the same kind of reason. Cameras needs haptics with
 **Choice:** 2.0.0 removed the old API. From here on changes are additive, and removals wait for the next major version after being marked `[Obsolete]`.
 
 **Why:** several games share the package and update at different times.
+
+## The curtain loader has its own assembly
+
+**Choice:** `CurtainSceneLoader` is in `ErccDev.Foundation.Loader.UGUI`, a subclass of `SceneLoader`.
+
+**Why:** the loader must not need Unity UI, and the UI kit must not need Addressables. A game with both gets the curtain by swapping one component.
+
+**Cost:** one more assembly.

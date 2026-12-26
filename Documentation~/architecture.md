@@ -1,6 +1,6 @@
 # Architecture
 
-Foundation is one core assembly; Shared, Save, Audio, Input, Tutorial, Haptics, UI and Input.Haptics assemblies; and the optional ones. Games subclass its base classes, configure them with ScriptableObjects and reach the shared services through static facades.
+Foundation is one core assembly; Shared, Save, Audio, Input, Tutorial, Haptics, UI, UI.UGUI and Input.Haptics assemblies; and the optional ones. Games subclass its base classes, configure them with ScriptableObjects and reach the shared services through static facades.
 
 ## Assemblies
 
@@ -42,6 +42,16 @@ graph TD
     Cameras --> Haptics["ErccDev.Foundation.Haptics"]
     Game --> Haptics
     Game -.-> UI["ErccDev.Foundation.UI"]
+    Game -.-> UIUGUI["ErccDev.Foundation.UI.UGUI"]
+    UIUGUI --> Audio
+    UIUGUI --> Haptics
+    UIUGUI --> UGUI
+    UIUGUI --> InputSystem
+    UIEditor["ErccDev.Foundation.UI.Editor<br/>(Editor only)"] --> UIUGUI
+    Screens["ErccDev.Foundation.UI.Screens"] --> UIUGUI
+    Screens --> Core
+    LoaderUGUI["ErccDev.Foundation.Loader.UGUI"] --> Loader
+    LoaderUGUI --> UIUGUI
     InputHaptics["ErccDev.Foundation.Input.Haptics"] --> Input
     InputHaptics --> Haptics
     Game -.-> InputHaptics
@@ -56,10 +66,12 @@ graph TD
 - Input is its own assembly too. It depends only on the Input System. Only other Input assemblies reference it.
 - Haptics depends on nothing else in Foundation. Cameras uses it, and Input.Haptics is the one bridge between it and Input.
 - UI holds the safe area component and depends on nothing. No runtime or editor asmdef references it (tests aside); prefabs use it.
+- UI.UGUI is the themed UI kit. It references Audio and Haptics for its cues, never the core. UI.Editor (Editor only) holds its menus and inspectors. Both compile only with Unity UI.
+- UI.Screens holds the ready screens: it joins the kit and the core, so neither needs the other. Loader.UGUI joins Loader and the kit, and compiles only with Unity UI and Addressables.
 - Input.Editor (Editor only) adds the touch control menu, and compiles only with Unity UI.
 - Tutorial is its own assembly too, always compiled. It depends on Shared, on Save and on the Input System, but not on the core nor the Input assembly.
 - Tutorial.UGUI holds the ready overlay and prefab, and Tutorial.Editor (Editor only) its menu. Both compile only with Unity UI. The prefab uses the UI assembly's safe area component.
-- Loader and Bootstrap compile only with Addressables installed, Cameras only with Cinemachine, Save.Newtonsoft only with Newtonsoft Json, and Input.UGUI and Tutorial.UGUI only with Unity UI (`versionDefines` and `defineConstraints`).
+- Loader and Bootstrap compile only with Addressables installed, Cameras only with Cinemachine, Save.Newtonsoft only with Newtonsoft Json, and Input.UGUI, Tutorial.UGUI and UI.UGUI only with Unity UI (`versionDefines` and `defineConstraints`).
 - Each optional assembly has its own gated test assembly.
 
 ## Layers in the core

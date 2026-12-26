@@ -1,0 +1,42 @@
+{
+    "name": "ErccDev.Foundation.UI.Editor.Tests",
+    "rootNamespace": "",
+    "references": [
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner",
+        "ErccDev.Foundation.UI.UGUI",
+        "ErccDev.Foundation.UI.Editor",
+        "ErccDev.Foundation.UI.Screens",
+        "ErccDev.Foundation",
+        "ErccDev.Foundation.Shared",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS",
+        "FOUNDATION_UGUI"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.ugui",
+            "expression": "[2.0.0,3.0.0)",
+            "define": "FOUNDATION_UGUI"
+        },
+        {
+            "name": "com.unity.addressables",
+            "expression": "[2.7.4,3.0.0)",
+            "define": "FOUNDATION_ADDRESSABLES"
+        }
+    ],
+    "noEngineReferences": false
+}

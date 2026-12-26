@@ -37,6 +37,11 @@ public class AssemblyGatingTests
     [TestCase("ErccDev.Foundation.Input.Editor", "com.unity.ugui", "FOUNDATION_UGUI")]
     [TestCase("ErccDev.Foundation.Tutorial.UGUI", "com.unity.ugui", "FOUNDATION_UGUI")]
     [TestCase("ErccDev.Foundation.Tutorial.Editor", "com.unity.ugui", "FOUNDATION_UGUI")]
+    [TestCase("ErccDev.Foundation.UI.UGUI", "com.unity.ugui", "FOUNDATION_UGUI")]
+    [TestCase("ErccDev.Foundation.UI.Editor", "com.unity.ugui", "FOUNDATION_UGUI")]
+    [TestCase("ErccDev.Foundation.UI.Screens", "com.unity.ugui", "FOUNDATION_UGUI")]
+    [TestCase("ErccDev.Foundation.Loader.UGUI", "com.unity.ugui", "FOUNDATION_UGUI")]
+    [TestCase("ErccDev.Foundation.Loader.UGUI", "com.unity.addressables", "FOUNDATION_ADDRESSABLES")]
     public void Optional_Assembly_Is_Gated_By_Its_Package(string assembly, string package, string define)
     {
         var asmdef = Load(assembly);
@@ -111,6 +116,28 @@ public class AssemblyGatingTests
                                      .Select(g => System.IO.Path.GetFileNameWithoutExtension(AssetDatabase.GUIDToAssetPath(g)))
                                      .Where(n => n.StartsWith("ErccDev.Foundation") && !n.StartsWith("ErccDev.Foundation.Input"))
                                      .Where(n => FoundationReferences(Load(n)).Any(r => r.StartsWith("ErccDev.Foundation.Input")));
+        CollectionAssert.IsEmpty(offenders);
+    }
+
+    [Test]
+    public void UI_UGUI_References_Only_Audio_And_Haptics_Among_Foundation_Assemblies()
+        => CollectionAssert.AreEquivalent(new[] { "ErccDev.Foundation.Audio", "ErccDev.Foundation.Haptics" },
+                                          FoundationReferences(Load("ErccDev.Foundation.UI.UGUI")));
+
+    [Test]
+    public void UI_Screens_References_Core_Shared_Audio_Haptics_And_The_Kit_Among_Foundation_Assemblies()
+        => CollectionAssert.AreEquivalent(new[] { "ErccDev.Foundation", "ErccDev.Foundation.Shared", "ErccDev.Foundation.Audio",
+                                                  "ErccDev.Foundation.Haptics", "ErccDev.Foundation.UI.UGUI" },
+                                          FoundationReferences(Load("ErccDev.Foundation.UI.Screens")));
+
+    // UI holds only SafeAreaFitter, which prefabs of any module may use.
+    [Test]
+    public void No_Assembly_References_UI()
+    {
+        var offenders = AssetDatabase.FindAssets("ErccDev.Foundation t:AssemblyDefinitionAsset")
+                                     .Select(g => System.IO.Path.GetFileNameWithoutExtension(AssetDatabase.GUIDToAssetPath(g)))
+                                     .Where(n => n.StartsWith("ErccDev.Foundation") && !n.EndsWith(".Tests"))
+                                     .Where(n => FoundationReferences(Load(n)).Contains("ErccDev.Foundation.UI"));
         CollectionAssert.IsEmpty(offenders);
     }
 

@@ -7,7 +7,7 @@ scene loading, tutorials, cameras, etc.) so each new project starts from a teste
 designs over game-specific logic.
 
 Package: `com.erccdev.foundation` · Unity `6000.2` · depends on InputSystem (declared in `package.json`);
-Addressables, Cinemachine and Newtonsoft (`com.unity.nuget.newtonsoft-json`) are optional (the Loader/Bootstrap, Cameras and Save.Newtonsoft assemblies compile only when the game installs them), and so are uGUI and its TextMeshPro (`com.unity.ugui`, for Input.UGUI and Tutorial.UGUI). Assembly: `ErccDev.Foundation`, root namespace `ErccDev.Foundation`.
+Addressables, Cinemachine and Newtonsoft (`com.unity.nuget.newtonsoft-json`) are optional (the Loader/Bootstrap, Cameras and Save.Newtonsoft assemblies compile only when the game installs them), and so are uGUI and its TextMeshPro (`com.unity.ugui`, for Input.UGUI, Tutorial.UGUI and UI.UGUI). Assembly: `ErccDev.Foundation`, root namespace `ErccDev.Foundation`.
 Distributed via UPM git URL: `https://github.com/ercc98/Foundation.git`.
 
 ## Layout
@@ -41,6 +41,16 @@ Distributed via UPM git URL: `https://github.com/ercc98/Foundation.git`.
     references just Input and Haptics. The native code (`Haptics/Plugins/iOS`, `AndroidHaptics.cs`) is not covered by the tests.
   - `UI/` (`ErccDev.Foundation.UI`, `SafeAreaFitter`) has no references. Prefabs may use `SafeAreaFitter`, but no runtime or editor asmdef (tests aside) may reference
     `ErccDev.Foundation.UI`.
+  - `UI/UGUI/` (`ErccDev.Foundation.UI.UGUI`, the themed UI kit) is gated by uGUI like the optional modules. It references Audio and
+    Haptics, never core. Prefabs live in `Prefabs/<family>` (`Raised`, `Slash` and `Arc`; the `Arc` ones are variants of `Slash`, so change
+    the base first) and shipped looks in `Themes/`. `Editor/UI/`
+    (`ErccDev.Foundation.UI.Editor`, same gate) holds its menus, theme setup and inspectors; its EditMode tests live in
+    `Tests/EditMode/UI`, the PlayMode ones in `Tests/PlayMode/UI/UGUI`.
+  - `UI/Screens/` (`ErccDev.Foundation.UI.Screens`, the components of the ready screens) has the same gate. It joins the kit and core, so neither
+    references the other; its exact reference list is checked by a gating test. The screen prefabs live with the kit, in `UI/UGUI/Prefabs/<family>`.
+    Its tests live in `Tests/PlayMode/UI/Screens`.
+  - `Loader/UGUI/` (`ErccDev.Foundation.Loader.UGUI`, `CurtainSceneLoader` and its prefab) references Loader and `UI.UGUI` and is gated by both
+    uGUI and Addressables. The curtains themselves belong to the kit (`UI/UGUI/Motion`, `Prefabs/Shared`). Its tests live in `Tests/PlayMode/Loader/UGUI`.
   - `Editor/Input/` (`ErccDev.Foundation.Input.Editor`, gated by uGUI) holds the menu for the prefabs in `Runtime/Input/UGUI/Prefabs`.
   - `Shared/` (`ErccDev.Foundation.Shared`, Events and Services) has no Foundation references; core and Tutorial reference it. Its
     namespaces stay `ErccDev.Foundation.Core.Events` and `.Core.Services` (`SharedAssemblyTests`).

@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c6f3eec9f15e194ca5464283c454b31, type: 3}
+  m_Name: Flat
+  m_EditorClassIdentifier: ErccDev.Foundation.UI.UGUI::ErccDev.Foundation.UI.UGUI.UiTheme
+  palette: {fileID: 11400000, guid: a124927b035ea5d4593097a2487dc79b, type: 2}
+  style: {fileID: 11400000, guid: 5d1cafda36551e346a321bf8660e9511, type: 2}
+  displayFont: {fileID: 0}
+  bodyFont: {fileID: 0}
+  art: {fileID: 11400000, guid: ac63b0aa0dba8834abd108f571bf07a5, type: 2}
+  motion:
+    press: 0.09
+    release: 0.24
+    refuse: 0.32
+    enter: 0.26
+    exit: 0.14
+    cover: 0.28
+    open: 0.32
+    overshoot: 0
+    sharpness: 3
+    step: 0
+    exitScale: 0.93
+    exitSlide: 0
+  curtain: {fileID: 4518150305135385553, guid: 7c426338cfe9b06498c653a66563cc00, type: 3}
+  cues:
+  - cue: 1
+    soundId: 
+    vibrate: 1
+    haptic: 0
+  - cue: 2
+    soundId: 
+    vibrate: 1
+    haptic: 0
+  - cue: 3
+    soundId: 
+    vibrate: 1
+    haptic: 4
+  - cue: 4
+    soundId: 
+    vibrate: 1
+    haptic: 1
+  - cue: 5
+    soundId: 
+    vibrate: 1
+    haptic: 3
