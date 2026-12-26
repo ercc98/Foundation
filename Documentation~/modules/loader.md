@@ -62,7 +62,7 @@ The prefab is in `Runtime/Loader/UGUI/Prefabs`. Unity cannot leave it out of an 
 
 While a scene is loading, other load requests are ignored with a warning. Check `IsLoading` first.
 
-## Known issues in 2.8.1
+## Known issues in 2.9.0
 
 - **Reload after an additive load:** `ReloadActiveSceneAsync` reloads the last Addressable scene you loaded, even if it was additive. If you load scenes additively, load the one you want by name or reference instead.
 - **Reload of an Addressable scene:** the scene is unloaded first, which fails if it is the only one loaded. Load it again with `LoadSceneAsync`.

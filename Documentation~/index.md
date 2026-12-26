@@ -1,6 +1,6 @@
 # ErccDev Foundation documentation
 
-Reusable base systems for Unity 6000.2 and newer. This documentation describes version 2.8.1.
+Reusable base systems for Unity 6000.2 and newer. This documentation describes version 2.9.0.
 
 ## Guides
 
