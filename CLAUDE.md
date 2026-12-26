@@ -42,7 +42,8 @@ Distributed via UPM git URL: `https://github.com/ercc98/Foundation.git`.
   - `UI/` (`ErccDev.Foundation.UI`, `SafeAreaFitter`) has no references. Prefabs may use `SafeAreaFitter`, but no runtime or editor asmdef (tests aside) may reference
     `ErccDev.Foundation.UI`.
   - `UI/UGUI/` (`ErccDev.Foundation.UI.UGUI`, the themed UI kit) is gated by uGUI like the optional modules. It references Audio and
-    Haptics, never core. Prefabs live in `Prefabs/<family>` (only `Raised` so far) and shipped looks in `Themes/`. `Editor/UI/`
+    Haptics, never core. Prefabs live in `Prefabs/<family>` (`Raised`, `Slash` and `Arc`; the `Arc` ones are variants of `Slash`, so change
+    the base first) and shipped looks in `Themes/`. `Editor/UI/`
     (`ErccDev.Foundation.UI.Editor`, same gate) holds its menus, theme setup and inspectors; its EditMode tests live in
     `Tests/EditMode/UI`, the PlayMode ones in `Tests/PlayMode/UI/UGUI`.
   - `Editor/Input/` (`ErccDev.Foundation.Input.Editor`, gated by uGUI) holds the menu for the prefabs in `Runtime/Input/UGUI/Prefabs`.

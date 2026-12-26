@@ -15,6 +15,11 @@
 	- Added UiShape (slanted, cut, rounded and elliptical shapes drawn as a mesh with a soft edge, with art inside and a blend between two), the shape set of a UiStyle (UiShapeSlot, UiShapeDef, TryGetShape) and UiCutButton
 	- Added the cut prefabs in two families, Slash and Arc (the raised ones but Panel and ButtonStack, plus Page, Score and StatColumn), their looks, and Page, Score and StatColumn in the GameObject > ErccDev > UI menu
 	- Added the UI Kit sample with the four looks, the UI page and quick start, and tests for the above
+	- Added the assembly ErccDev.Foundation.UI.Screens (needs Unity UI) with AudioSettingRow and DeviceSettingRow (vibration, reduced motion)
+	- Added PauseScreen: follows an IPauseService, resumes on Resume and Back, and asks with a UiPopup before Restart or Leave
+	- Added ResultScreen, ResultData and ResultStat: marks, up to three counted numbers with bests highlighted, coins, an optional reward and the replay, contextual and menu buttons
+	- Added CollectionScreen, CollectionCard and ICollectionCardProvider: one card per catalog entry, refreshed on discovery; by default a hidden entry stays a dark icon and "?" until discovered
+	- Added UiToastView, a notification view that never blocks touches and hides after the toast's duration (scaled time: a toast stays while the game is paused)
 ## [2.8.1] - 24 December 2026
 	- Fixed TouchGamepadInput.IsConnected: the virtual gamepad of the Input System on-screen controls no longer counts as a real one
 ## [2.8.0] - 24 December 2026
