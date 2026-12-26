@@ -14,9 +14,11 @@ using ErccDev.Foundation.UI.UGUI;
 namespace ErccDev.Foundation.Samples.UiKitSample
 {
     /// <summary>
-    /// The ready screens of the raised family on one <see cref="ScreenNavigator"/>: home, modes with a pretend wallet,
+    /// The ready screens of one family on one <see cref="ScreenNavigator"/>: home, modes with a pretend wallet,
     /// results, pause, settings and a collection. A run is skipped: playing a mode goes straight to its results.
-    /// The Language button of Settings picks the curtain and More changes the look.
+    /// The Language button of Settings picks the curtain and More changes the look. A family has its own prefabs, so the
+    /// scene holds one of these per family: past its last look, More hands over to the next one. Coins, unlocked modes,
+    /// found entries and the curtain are kept per family.
     /// </summary>
     public class UiScreensDemo : MonoBehaviour
     {
@@ -25,6 +27,8 @@ namespace ErccDev.Foundation.Samples.UiKitSample
         [SerializeField] private UiCurtain[] curtains;
         [SerializeField] private ScreenNavigator navigator;
         [SerializeField] private UiPopup popup;
+        [Tooltip("The screens of the next family, shown after the last look of this one.")]
+        [SerializeField] private UiScreensDemo next;
 
         [Header("Screens")]
         [SerializeField] private UiScreen home;
@@ -179,6 +183,20 @@ namespace ErccDev.Foundation.Samples.UiKitSample
         {
             _look          = (_look + 1) % looks.Length;
             provider.Theme = looks[_look];
+            if (_look > 0 || !next) return;
+
+            _pause.Resume();
+            navigator.Reset(home);
+            next.Open();
+            gameObject.SetActive(false);
+        }
+
+        // Where the player was: the More button of Settings.
+        private void Open()
+        {
+            gameObject.SetActive(true);
+            navigator.Reset(home);
+            navigator.Push(settings);
         }
 
         private static void Caption(UiButton button, string text) => button.GetComponentInChildren<TMP_Text>(true).text = text;

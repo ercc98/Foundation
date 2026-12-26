@@ -686,3 +686,33 @@ MonoBehaviour:
       radius: {x: 0.5, y: 0.5}
       rotation: 0
       skew: 0
+  - slot: 23
+    shape:
+      kind: 1
+      min:
+        anchor: {x: 0, y: 0}
+        offset: {x: 0, y: 0}
+      max:
+        anchor: {x: 1, y: 1}
+        offset: {x: 0, y: 0}
+      points: []
+      radii: {x: 0, y: 0, z: 0, w: 0}
+      center: {x: 0.5, y: 0.5}
+      radius: {x: 0.5, y: 0.5}
+      rotation: 0
+      skew: 0
+    hasLandscape: 0
+    landscape:
+      kind: 1
+      min:
+        anchor: {x: 0, y: 0}
+        offset: {x: 0, y: 0}
+      max:
+        anchor: {x: 1, y: 1}
+        offset: {x: 0, y: 0}
+      points: []
+      radii: {x: 0, y: 0, z: 0, w: 0}
+      center: {x: 0.5, y: 0.5}
+      radius: {x: 0.5, y: 0.5}
+      rotation: 0
+      skew: 0

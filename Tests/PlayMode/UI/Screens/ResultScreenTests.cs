@@ -121,6 +121,20 @@ public class ResultScreenTests
     }
 
     [Test]
+    public void The_Rule_Hides_With_What_Is_Behind_It()
+    {
+        var back = _scene.Node("strip", _screen.transform);
+        _screen.rule.transform.SetParent(back.transform, false);
+        _screen.ruleRoot = back;
+
+        Open(new ResultData { title = "t" });
+        Assert.IsFalse(back.activeSelf);
+
+        _screen.Show(new ResultData { title = "t", rule = "One per record" });
+        Assert.IsTrue(back.activeSelf);
+    }
+
+    [Test]
     public void Hides_The_Reward_When_Empty()
     {
         Open(Data());

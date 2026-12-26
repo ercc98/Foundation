@@ -6,6 +6,9 @@
         "UnityEditor.TestRunner",
         "ErccDev.Foundation.UI.UGUI",
         "ErccDev.Foundation.UI.Editor",
+        "ErccDev.Foundation.UI.Screens",
+        "ErccDev.Foundation",
+        "ErccDev.Foundation.Shared",
         "UnityEngine.UI",
         "Unity.TextMeshPro"
     ],

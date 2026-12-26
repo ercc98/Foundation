@@ -37,7 +37,7 @@
     },
     {
       "displayName": "UI Kit",
-      "description": "A portrait scene with home, pause over a fake run, settings and a popup, and buttons that swap the look (Toy, Flat, Slash, Arc) and a made-up brand. UIScreens shows the ready screens (Toy, Flat) with three modes, a pretend wallet and a choice of curtain. Needs Unity UI and TMP Essential Resources (Window > TextMeshPro > Import TMP Essential Resources).",
+      "description": "A portrait scene with home, pause over a fake run, settings and a popup, and buttons that swap the look (Toy, Flat, Slash, Arc) and a made-up brand. UIScreens shows the ready screens in the four looks with three modes, a pretend wallet and a choice of curtain. Needs Unity UI and TMP Essential Resources (Window > TextMeshPro > Import TMP Essential Resources).",
       "path": "Samples~/UIKit"
     },
     {
