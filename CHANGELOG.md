@@ -1,4 +1,4 @@
-## [Unreleased]
+## [2.9.0] - 26 December 2026
 	- Added the assembly ErccDev.Foundation.UI.UGUI (needs Unity UI): UiTheme, UiPalette, UiStyle, UiThemeProvider, ThemedGraphic and ThemedText, with the Create > ErccDev > UI menus
 	- Added UiCanvasScaler (one canvas unit is one density-independent unit) and UiPoseLayout with portrait, compact and landscape poses
 	- Added UiMotion (times and sizes of a theme), UiEntrance with eight kinds, and UiMotionSettings.Reduced
@@ -9,7 +9,6 @@
 	- Added UiPopup: a question with two choices over the current screen, answered exactly once
 	- Added swappable art by key (UiArtSet, UiArtKeys, ThemedArt, with inspectors in the new editor assembly ErccDev.Foundation.UI.Editor); a UiThemeProvider with no theme uses Resources/UiTheme
 	- Added ThemedShape (UiShapeRule), which applies a style's tilts, lip and panel measures, and UiStyle.sheetBorder and titleOverlap
-	- Changed: UiSwitch puts its On/Off word on the side the knob leaves free, its colours are no longer overwritten by the themed components of its parts, and off uses Disabled and DisabledInk
 	- Added the Raised prefabs (UiCanvas, Screen, buttons, Panel, Chip, Stat, Stars, Reward, SettingRow, ProgressBar, Popup), their sprites and generic icons, and the Toy and Flat looks
 	- Added the GameObject > ErccDev > UI menu, ErccDev > UI > Set Up Game Theme, the capture buttons of UiPoseLayout and the palette inspector with contrast and colour warnings
 	- Added UiShape (slanted, cut, rounded and elliptical shapes drawn as a mesh with a soft edge, with art inside and a blend between two), the shape set of a UiStyle (UiShapeSlot, UiShapeDef, TryGetShape) and UiCutButton
@@ -22,11 +21,9 @@
 	- Added UiToastView, a notification view that never blocks touches and hides after the toast's duration (scaled time: a toast stays while the game is paused)
 	- Added UiCurtain with GrowCurtain, SweepCurtain and BandsCurtain, their prefabs (and RollAwayCurtain), UiTheme.curtain and the shapes UiDisc and UiSlant
 	- Added the assembly ErccDev.Foundation.Loader.UGUI (needs Unity UI and Addressables) with CurtainSceneLoader
-	- Changed: Checkers.png moved to Sprites/Patterns, out of the sprite atlas, so it can tile (same GUID)
 	- Added UiCarousel, UiPageDots, ModeInfo, ModeState, ModeCard and ModeScreen (with ModeScreen.Bind and its public texts)
 	- Added UiColumnGrid, a grid layout that fits its columns to the width
-	- Added the Raised prefabs Home, Settings, Pause, Results, Collection, CollectionCard, Toast, Carousel, Modes and ModeCard, their menu entries and the UIScreens scene of the UI Kit sample
-	- Added the ready screens (Home, Settings, Pause, Results, Collection, CollectionCard, Toast, Carousel, Modes and ModeCard) in the Slash and Arc families, their menu entries and the ModeInfo shape slot; the UIScreens scene now shows them in the four looks
+	- Added the ready screens as prefabs in the three families, Raised, Slash and Arc (Home, Settings, Pause, Results, Collection, CollectionCard, Toast, Carousel, Modes and ModeCard), their menu entries and the UIScreens scene of the UI Kit sample, which shows them in the four looks
 	- Added two optional parts: the Rule Root of ResultScreen, hidden with an empty rule, and the Lock Mark of CollectionCard, shown while the entry is not owned
 ## [2.8.1] - 24 December 2026
 	- Fixed TouchGamepadInput.IsConnected: the virtual gamepad of the Input System on-screen controls no longer counts as a real one

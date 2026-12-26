@@ -2,7 +2,7 @@
 
 ErccDev Foundation provides a set of reusable Unity utilities intended to speed up common gameplay, audio, and scene-management tasks across projects.
 
-**Version 2.8.1** · Unity 6000.2+ · requires the Input System. Upgrading from 1.x? Read [MIGRATION.md](MIGRATION.md) and the [CHANGELOG](CHANGELOG.md).
+**Version 2.9.0** · Unity 6000.2+ · requires the Input System. Upgrading from 1.x? Read [MIGRATION.md](MIGRATION.md) and the [CHANGELOG](CHANGELOG.md).
 
 **Documentation:** [start here](Documentation~/index.md) for the setup guide, architecture, saving guide and a page per module.
 
@@ -38,7 +38,7 @@ Import them from **Package Manager → ErccDev Foundation → Samples**:
 ## Installation (UPM via Git URL)
 1. Open Unity and navigate to **Window → Package Manager**.
 2. Click the **+** button and select **Add package from git URL...**.
-3. Enter the repository URL pinned to a release tag: `https://github.com/ercc98/Foundation.git#v2.8.1`. Without a revision Unity installs the default branch (`develop`), which can be unstable; `#main` follows the latest release.
+3. Enter the repository URL pinned to a release tag: `https://github.com/ercc98/Foundation.git#v2.9.0`. Without a revision Unity installs the default branch (`develop`), which can be unstable; `#main` follows the latest release.
 4. Click **Add** to install the package.
 
 ### Manifest snippet
@@ -46,7 +46,7 @@ If you prefer editing `Packages/manifest.json` directly, add the dependency:
 
 ```json
 "dependencies": {
-  "com.erccdev.foundation": "https://github.com/ercc98/Foundation.git#v2.8.1",
+  "com.erccdev.foundation": "https://github.com/ercc98/Foundation.git#v2.9.0",
   // ...other dependencies
 }
 ```
