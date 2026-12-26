@@ -2,11 +2,11 @@
 
 One page from an empty scene to a screen that opens another one. It needs Unity UI (`com.unity.ugui`) and TextMeshPro's resources (**Window > TextMeshPro > Import TMP Essential Resources**). The details are in the [UI page](modules/ui.md).
 
-The **UI Kit** sample (Package Manager > ErccDev Foundation > Samples) shows the result: home, a fake run with pause, settings and a popup.
+The **UI Kit** sample (Package Manager > ErccDev Foundation > Samples) shows the result: home, a fake run with pause, settings and a popup, in the four looks.
 
 ## Six steps
 
-1. **ErccDev > UI > Set Up Game Theme.** Pick a starting look, `Toy` or `Flat`. It copies the look to `Assets/UI`, with the theme in `Resources/UiTheme`, so every canvas of the game uses it.
+1. **ErccDev > UI > Set Up Game Theme.** Pick a starting look: `Toy` or `Flat` (raised), `Slash` or `Arc` (cut). The look decides which prefabs the menu creates, so choose the style before you build screens. It copies the look to `Assets/UI`, with the theme in `Resources/UiTheme`, so every canvas of the game uses it.
 2. **GameObject > ErccDev > UI > UiCanvas.** A canvas with the scaler, the theme provider and the screen navigator. An `EventSystem` is added if the scene has none.
 3. With the canvas selected, **GameObject > ErccDev > UI > Screen**, twice. Name them `Home` and `Settings`, put them under the canvas and deactivate `Settings`.
 4. Drag `Home` into the navigator's **First** field.

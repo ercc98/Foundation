@@ -8,7 +8,8 @@ namespace ErccDev.Foundation.Samples.UiKitSample
 {
     /// <summary>
     /// Home, a fake run, pause, settings and a popup on one <see cref="ScreenNavigator"/>. The two buttons of Home change
-    /// the look (Toy or Flat) and the brand: a brand is one <see cref="UiArtSet"/> asset.
+    /// the look and the brand: a brand is one <see cref="UiArtSet"/> asset. A look of another family needs other prefabs,
+    /// so each family has its own canvas with this script, and the look button goes on to the next one.
     /// </summary>
     public class UiKitDemo : MonoBehaviour
     {
@@ -19,6 +20,8 @@ namespace ErccDev.Foundation.Samples.UiKitSample
         [SerializeField] private UiTheme[] looks;
         [SerializeField] private UiArtSet[] brands;
         [SerializeField] private Button lookButton, brandButton;
+        [Tooltip("The canvas of the next family, opened after the last look of this one.")]
+        [SerializeField] private UiKitDemo next;
 
         [Header("Screens")]
         [SerializeField] private ScreenNavigator navigator;
@@ -47,11 +50,12 @@ namespace ErccDev.Foundation.Samples.UiKitSample
         private UiTheme _branded;
         private UiScreen _previous;
         private int _look, _brand;
+        private bool _started;
         private float _metres;
 
         private void Start()
         {
-            lookButton.onClick.AddListener(() => { _look = (_look + 1) % looks.Length; ApplyLook(); });
+            lookButton.onClick.AddListener(NextLook);
             brandButton.onClick.AddListener(() => { _brand = (_brand + 1) % brands.Length; ApplyLook(); });
 
             playButton.onClick.AddListener(() => { _metres = 0f; navigator.Push(run); });
@@ -64,12 +68,12 @@ namespace ErccDev.Foundation.Samples.UiKitSample
             leaveButton.onClick.AddListener(AskToLeave);
             backButton.onClick.AddListener(() => navigator.Back());
 
-            vibration.SetIsOnWithoutNotify(HapticsService.Enabled);
             vibration.onValueChanged.AddListener(on => HapticsService.Enabled = on);
-            lessMotion.SetIsOnWithoutNotify(UiMotionSettings.Reduced);
             lessMotion.onValueChanged.AddListener(on => UiMotionSettings.Reduced = on);
 
             navigator.Changed += OnScreenChanged;
+            _started = true;
+            ReadSettings();
             ApplyLook();
         }
 
@@ -96,7 +100,14 @@ namespace ErccDev.Foundation.Samples.UiKitSample
                 pausedDistance.Play(_metres, "{0:0} m");
                 pausedCoins.Play(_metres / 4f);
             }
+            if (top == settings) ReadSettings();   // another family may have changed them
             _previous = top;
+        }
+
+        private void ReadSettings()
+        {
+            vibration.SetIsOnWithoutNotify(HapticsService.Enabled);
+            lessMotion.SetIsOnWithoutNotify(UiMotionSettings.Reduced);
         }
 
         private void AskToLeave()
@@ -108,6 +119,28 @@ namespace ErccDev.Foundation.Samples.UiKitSample
                 leftKind = UiButtonKind.Leave,               rightKind = UiButtonKind.Advance
             };
             popup.Ask(navigator, content, answer => { if (answer == UiPopupResult.Left) navigator.Reset(home); });
+        }
+
+        // ---------- Looks ----------
+
+        // Within a family only the theme changes. The next family has its own prefabs: its canvas opens at its home.
+        private void NextLook()
+        {
+            if (++_look < looks.Length) { ApplyLook(); return; }
+
+            _look = 0;
+            if (!next) { ApplyLook(); return; }
+            provider.gameObject.SetActive(false);
+            next.Show(_brand);
+        }
+
+        private void Show(int brand)
+        {
+            _look = 0; _brand = brand;
+            provider.gameObject.SetActive(true);
+            if (!_started) return;   // Start does the rest
+            ApplyLook();
+            navigator.Reset(home);
         }
 
         // The package's themes are never changed: a brand is put on a copy.
@@ -122,6 +155,6 @@ namespace ErccDev.Foundation.Samples.UiKitSample
             Caption(brandButton, brands[_brand].name);
         }
 
-        private static void Caption(Button button, string text) => button.GetComponentInChildren<TMP_Text>().text = text;
+        private static void Caption(Button button, string text) => button.GetComponentInChildren<TMP_Text>(true).text = text;
     }
 }

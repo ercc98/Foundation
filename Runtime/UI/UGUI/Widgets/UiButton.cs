@@ -210,7 +210,8 @@ namespace ErccDev.Foundation.UI.UGUI
             rect.localScale       = _faceScale * scale;
         }
 
-        private void PoseIcon(float amount)
+        /// <summary>Moves the icon as its <see cref="UiIconMotion"/> says: 0 is at rest, 1 the furthest.</summary>
+        protected void PoseIcon(float amount)
         {
             if (!_iconPosed || !icon) return;
             var rect = icon.rectTransform;
@@ -279,22 +280,10 @@ namespace ErccDev.Foundation.UI.UGUI
                     _                      => (UiColorToken.Advance, UiColorToken.AdvanceEdge, UiColorToken.AdvanceInk)
                 };
 
-            Paint(face, body, theme.palette);
-            Paint(edge, lip, theme.palette);
-            Paint(label, ink, theme.palette);
-            Paint(icon, ink, theme.palette);
-        }
-
-        // A part with its own themed component gets the token, so the two never fight over the colour.
-        private static void Paint(Graphic part, UiColorToken token, UiPalette palette)
-        {
-            if (!part || part.TryGetComponent<ThemedArt>(out var art) && art.KeepsColours) return;
-
-            if (part.TryGetComponent<ThemedGraphic>(out var graphic))   { if (graphic.Token != token) graphic.Token = token; }
-            else if (part.TryGetComponent<ThemedText>(out var text))    { if (text.Token != token) text.Token = token; }
-
-            var color = palette.Get(token);
-            if (part.color != color) part.color = color;
+            ThemedGraphic.Paint(face, body, theme.palette);
+            ThemedGraphic.Paint(edge, lip, theme.palette);
+            ThemedGraphic.Paint(label, ink, theme.palette);
+            ThemedGraphic.Paint(icon, ink, theme.palette);
         }
     }
 }
