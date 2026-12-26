@@ -37,7 +37,7 @@
     },
     {
       "displayName": "UI Kit",
-      "description": "A portrait scene with home, pause over a fake run, settings and a popup, and buttons that swap the look (Toy, Flat) and a made-up brand. Needs Unity UI and TMP Essential Resources (Window > TextMeshPro > Import TMP Essential Resources).",
+      "description": "A portrait scene with home, pause over a fake run, settings and a popup, and buttons that swap the look (Toy, Flat, Slash, Arc) and a made-up brand. Needs Unity UI and TMP Essential Resources (Window > TextMeshPro > Import TMP Essential Resources).",
       "path": "Samples~/UIKit"
     },
     {
