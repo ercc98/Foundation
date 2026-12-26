@@ -28,6 +28,7 @@ namespace ErccDev.Foundation.UI.UGUI
         private readonly HashSet<Button> _tapped = new();
         private ScrollRect _scroll;
         private Coroutine  _snap;
+        private PointerEventData _drag;
         private float      _width, _last, _velocity;
         private int        _index, _target;
         private bool       _dragging, _wired, _built;
@@ -89,6 +90,12 @@ namespace ErccDev.Foundation.UI.UGUI
         public void OnBeginDrag(PointerEventData eventData)
         {
             if (eventData.button != PointerEventData.InputButton.Left) return;
+            if (ScreenNavigator.InputHolds > 0)
+            {
+                Scroll.OnEndDrag(eventData);   // it began first: now it ignores the rest of this drag
+                return;
+            }
+            _drag = eventData;
             StopSnap();
             _dragging = true;
             _velocity = 0f;
@@ -152,6 +159,8 @@ namespace ErccDev.Foundation.UI.UGUI
                 return;
             }
 
+            if (_dragging && ScreenNavigator.InputHolds > 0) Drop();
+
             if (_dragging)
             {
                 float dt = Time.unscaledDeltaTime;
@@ -159,6 +168,14 @@ namespace ErccDev.Foundation.UI.UGUI
                 _last = Offset;
             }
             Follow();
+        }
+
+        // A curtain came over a drag: the finger is still down, but it moves nothing from here.
+        private void Drop()
+        {
+            _dragging = false;
+            Scroll.OnEndDrag(_drag);
+            Go(Nearest(Offset));
         }
 
         // Not under a curtain, not while a popup blocks the screen, nor while the arrows belong to a slider or a text.

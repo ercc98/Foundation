@@ -171,6 +171,47 @@ public class UiCarouselTests : InputTestFixture
     }
 
     [UnityTest]
+    public IEnumerator A_Hold_Ends_The_Drag_In_Progress([Values] bool fromTheStart)
+    {
+        var mouse = InputSystem.AddDevice<Mouse>();
+        var events = _scene.Node("events", null, typeof(EventSystem), typeof(InputSystemUIInputModule));
+        events.GetComponent<InputSystemUIInputModule>().AssignDefaultActions();
+        Build();
+        yield return null;
+
+        var start = (Vector2)_cards[0].transform.position;
+        Set(mouse.position, start);
+        yield return null;
+        Press(mouse.leftButton);
+        yield return null;
+        if (!fromTheStart)
+        {
+            Set(mouse.position, start + Vector2.left * 30f);
+            yield return null;
+            Set(mouse.position, start + Vector2.left * 60f);
+            yield return null;
+            Assert.Less(FromMiddle(0), -10f, "the drag moved nothing");
+        }
+
+        ScreenNavigator.InputHolds++;
+        try
+        {
+            yield return null;
+            for (int i = 2; i <= 8; i++)
+            {
+                Set(mouse.position, start + Vector2.left * (60f * i));
+                yield return null;
+            }
+            Release(mouse.leftButton);
+            yield return Settle();
+
+            Assert.AreEqual(0, _carousel.Index);
+            Assert.AreEqual(0f, FromMiddle(0), .5f);
+        }
+        finally { ScreenNavigator.InputHolds--; }
+    }
+
+    [UnityTest]
     public IEnumerator Tapping_A_Side_Card_Centres_It()
     {
         Build();
