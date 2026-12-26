@@ -16,6 +16,7 @@
 	- Added the cut prefabs in two families, Slash and Arc (the raised ones but Panel and ButtonStack, plus Page, Score and StatColumn), their looks, and Page, Score and StatColumn in the GameObject > ErccDev > UI menu
 	- Added the UI Kit sample with the four looks, the UI page and quick start, and tests for the above
 	- Added the assembly ErccDev.Foundation.UI.Screens (needs Unity UI) with AudioSettingRow and DeviceSettingRow (vibration, reduced motion)
+	- Added PauseScreen: follows an IPauseService, resumes on Resume and Back, and asks with a UiPopup before Restart or Leave
 ## [2.8.1] - 24 December 2026
 	- Fixed TouchGamepadInput.IsConnected: the virtual gamepad of the Input System on-screen controls no longer counts as a real one
 ## [2.8.0] - 24 December 2026
