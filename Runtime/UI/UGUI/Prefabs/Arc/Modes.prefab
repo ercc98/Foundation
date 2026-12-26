@@ -164,6 +164,10 @@ PrefabInstance:
       propertyPath: m_LocalRotation.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8408874128115562311, guid: 8e0d098643a8d6b49a1465b4848b4419, type: 3}
+      propertyPath: dot
+      value: 
+      objectReference: {fileID: 207802518661071888}
     - target: {fileID: 8778673475677824738, guid: 8e0d098643a8d6b49a1465b4848b4419, type: 3}
       propertyPath: entries.Array.data[3].portrait.size.y
       value: 70
@@ -188,8 +192,59 @@ PrefabInstance:
       propertyPath: entries.Array.data[4].landscape.position.y
       value: -96
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 6322382416828692037, guid: 8e0d098643a8d6b49a1465b4848b4419, type: 3}
+    - {fileID: 4788754105227531999, guid: 8e0d098643a8d6b49a1465b4848b4419, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4337952306286634130, guid: 8e0d098643a8d6b49a1465b4848b4419, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 207802518661071888}
+    - targetCorrespondingSourceObject: {fileID: 4337952306286634130, guid: 8e0d098643a8d6b49a1465b4848b4419, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2045638581975450973}
   m_SourcePrefab: {fileID: 100100000, guid: 8e0d098643a8d6b49a1465b4848b4419, type: 3}
+--- !u!1 &8641717877416253322 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4337952306286634130, guid: 8e0d098643a8d6b49a1465b4848b4419, type: 3}
+  m_PrefabInstance: {fileID: 5466820450321756952}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &207802518661071888
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8641717877416253322}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb00ce17f827ea64cabc1100672b26f9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ErccDev.Foundation.UI.UGUI::ErccDev.Foundation.UI.UGUI.UiShape
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  slot: 8
+  morphTo: 0
+  morph: 0
+  art: {fileID: 0}
+--- !u!114 &2045638581975450973
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8641717877416253322}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00e7eea00474cf044bc3dfb34b060c6d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ErccDev.Foundation.UI.UGUI::ErccDev.Foundation.UI.UGUI.ThemedGraphic
+  token: 33
+  slot: 0

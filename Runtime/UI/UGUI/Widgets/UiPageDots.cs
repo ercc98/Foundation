@@ -10,10 +10,10 @@ namespace ErccDev.Foundation.UI.UGUI
     public class UiPageDots : MonoBehaviour
     {
         [Tooltip("An inactive child, copied once per card.")]
-        [SerializeField] internal Image dot;
+        [SerializeField] internal Graphic dot;
         [SerializeField] internal float width = 13f, current = 32f;
 
-        private readonly List<Image> _dots = new();
+        private readonly List<Graphic> _dots = new();
         private readonly UiThemeLink _link = new();
         private UiCarousel _carousel;
 

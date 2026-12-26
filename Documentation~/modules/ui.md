@@ -68,7 +68,7 @@ Make a TMP font asset of each one and assign it to your theme. The prefabs ask f
 
 In the three families, under **GameObject > ErccDev > UI**; the menu takes the one of the theme in use. Each one is a prefab with a component of `ErccDev.Foundation.UI.Screens`; `Home` has none, only art slots and buttons. Every part of a component is optional. The families share the components, so the same data and code fill any of them.
 
-The `Slash` and `Arc` screens are built over `Page` or over their own large shapes. The shapes reach the borders of the screen (`Art`), texts and buttons stay in the safe area (`Safe`), and `Home`'s main button draws past the right border while its touch area does not. Their `Arc` versions are variants of the `Slash` ones.
+The `Slash` and `Arc` screens are built over `Page` or over their own large shapes. The shapes reach the borders of the screen (`Art`), texts and buttons stay in the safe area (`Safe`), and in `Slash` `Home`'s main button draws past the right border while its touch area does not; in `Arc` it closes inside the margin. Their `Arc` versions are variants of the `Slash` ones.
 
 | Prefab | Component | What the game does |
 |---|---|---|

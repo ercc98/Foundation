@@ -70,6 +70,9 @@ public class UiCutScreensTests
             Assert.That(rect.xMin >= area.xMin - 1f && rect.xMax <= area.xMax + 1f && rect.yMin >= area.yMin - 1f && rect.yMax <= area.yMax + 1f,
                         $"{piece} {rect} leaves the safe area {area}");
 
+        // Only Slash bleeds: its main button on Home runs off the screen on purpose.
+        if (family == UiFamily.Arc) Assert_Buttons_Are_Drawn_Inside((RectTransform)shown.transform, safe);
+
         for (int i = 0; i < pieces.Length; i++)
             for (int j = i + 1; j < pieces.Length; j++)
             {
@@ -77,6 +80,17 @@ public class UiCutScreensTests
                 bool over = Mathf.Min(a.xMax, b.xMax) - Mathf.Max(a.xMin, b.xMin) > 1f && Mathf.Min(a.yMax, b.yMax) - Mathf.Max(a.yMin, b.yMin) > 1f;
                 Assert.IsFalse(over, $"{pieces[i].name} {a} is over {pieces[j].name} {b}");
             }
+    }
+
+    private static void Assert_Buttons_Are_Drawn_Inside(RectTransform screen, RectTransform safe)
+    {
+        var area = screen.rect;
+        foreach (var graphic in safe.GetComponentsInChildren<Selectable>().SelectMany(s => s.GetComponentsInChildren<Graphic>()))
+        {
+            if (graphic.GetComponentInParent<RectMask2D>()) continue;
+            var rect = In(screen, graphic.rectTransform);
+            Assert.That(rect.xMin >= area.xMin - 1f && rect.xMax <= area.xMax + 1f, $"{graphic.name} of a button {rect} leaves the screen {area}");
+        }
     }
 
     // A text of its own: a button's words go with the button, and a list scrolls what does not fit.
@@ -93,6 +107,14 @@ public class UiCutScreensTests
         var min  = space.InverseTransformPoint(node.parent.TransformPoint(node.localPosition + (Vector3)rect.min));
         var max  = space.InverseTransformPoint(node.parent.TransformPoint(node.localPosition + (Vector3)rect.max));
         return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+    }
+
+    [Test]
+    public void Arc_Page_Dots_Are_Round()
+    {
+        var dots = UiMenu.Load(UiFamily.Arc, "Modes").GetComponentInChildren<UiPageDots>(true);
+
+        Assert.AreEqual(UiShapeSlot.Track, (dots.dot as UiShape)?.Slot);
     }
 
     // ---------- Data ----------

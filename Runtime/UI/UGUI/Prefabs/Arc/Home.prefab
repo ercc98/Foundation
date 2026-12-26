@@ -160,6 +160,14 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 37
       objectReference: {fileID: 0}
+    - target: {fileID: 5514147087528108689, guid: d39b6447f9df108489a7e23624c087ed, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5514147087528108689, guid: d39b6447f9df108489a7e23624c087ed, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5528378187254813833, guid: d39b6447f9df108489a7e23624c087ed, type: 3}
       propertyPath: m_fontSize
       value: 18
@@ -399,6 +407,14 @@ PrefabInstance:
     - target: {fileID: 8601406950985545420, guid: d39b6447f9df108489a7e23624c087ed, type: 3}
       propertyPath: entries.Array.data[6].landscape.position.y
       value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 8737569554292739682, guid: d39b6447f9df108489a7e23624c087ed, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8737569554292739682, guid: d39b6447f9df108489a7e23624c087ed, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8797543938703496547, guid: d39b6447f9df108489a7e23624c087ed, type: 3}
       propertyPath: m_fontSize
