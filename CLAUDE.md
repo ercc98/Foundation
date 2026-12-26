@@ -46,6 +46,11 @@ Distributed via UPM git URL: `https://github.com/ercc98/Foundation.git`.
     the base first) and shipped looks in `Themes/`. `Editor/UI/`
     (`ErccDev.Foundation.UI.Editor`, same gate) holds its menus, theme setup and inspectors; its EditMode tests live in
     `Tests/EditMode/UI`, the PlayMode ones in `Tests/PlayMode/UI/UGUI`.
+  - `UI/Screens/` (`ErccDev.Foundation.UI.Screens`, the components of the ready screens) has the same gate. It joins the kit and core, so neither
+    references the other; its exact reference list is checked by a gating test. The screen prefabs live with the kit, in `UI/UGUI/Prefabs/<family>`.
+    Its tests live in `Tests/PlayMode/UI/Screens`.
+  - `Loader/UGUI/` (`ErccDev.Foundation.Loader.UGUI`, `CurtainSceneLoader` and its prefab) references Loader and `UI.UGUI` and is gated by both
+    uGUI and Addressables. The curtains themselves belong to the kit (`UI/UGUI/Motion`, `Prefabs/Shared`). Its tests live in `Tests/PlayMode/Loader/UGUI`.
   - `Editor/Input/` (`ErccDev.Foundation.Input.Editor`, gated by uGUI) holds the menu for the prefabs in `Runtime/Input/UGUI/Prefabs`.
   - `Shared/` (`ErccDev.Foundation.Shared`, Events and Services) has no Foundation references; core and Tutorial reference it. Its
     namespaces stay `ErccDev.Foundation.Core.Events` and `.Core.Services` (`SharedAssemblyTests`).
