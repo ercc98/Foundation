@@ -202,9 +202,9 @@ namespace ErccDev.Foundation.UI.Screens
             popup.Ask(_navigator, content, answer =>
             {
                 _asking = false;
-                // The game may have opened it while the question was up.
+                // The game may have opened or locked it while the question was up.
                 int at = Find(id);
-                if (answer == UiPopupResult.Right && at >= 0 && _modes[at].state != ModeState.Open) UnlockRequested?.Invoke(id);
+                if (answer == UiPopupResult.Right && at >= 0 && _modes[at].state == ModeState.Purchasable) UnlockRequested?.Invoke(id);
             });
         }
     }

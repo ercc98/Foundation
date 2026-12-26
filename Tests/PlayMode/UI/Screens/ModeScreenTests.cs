@@ -171,6 +171,21 @@ public class ModeScreenTests
     }
 
     [UnityTest]
+    public IEnumerator A_Mode_Locked_While_Asking_Is_Not_Requested()
+    {
+        _screen.Show(Modes(), "drift");
+        yield return null;
+        Main();
+
+        var drift = Modes()[1];
+        drift.state = ModeState.Locked;
+        _screen.Set(drift);
+        _screen.popup.right.onClick.Invoke();
+
+        Assert.IsEmpty(_requested);
+    }
+
+    [UnityTest]
     public IEnumerator Locked_Mode_Explains_And_Does_Not_Play()
     {
         _screen.Show(Modes(), "night");
