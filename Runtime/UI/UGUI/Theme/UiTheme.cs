@@ -13,6 +13,8 @@ namespace ErccDev.Foundation.UI.UGUI
         public TMP_FontAsset displayFont, bodyFont;
         public UiArtSet      art;
         public UiMotion      motion = new();
+        /// <summary>The prefab that hides a change of scene; empty is a growing circle.</summary>
+        public UiCurtain     curtain;
         public UiCueEntry[]  cues =
         {
             Cue(UiCue.Tap, HapticPreset.Light),     Cue(UiCue.Back, HapticPreset.Light), Cue(UiCue.Locked, HapticPreset.Error),

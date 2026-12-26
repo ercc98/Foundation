@@ -33,6 +33,32 @@ namespace ErccDev.Foundation.UI.Editor
         [MenuItem(Menu + "Score", false, 30)]         private static void Score(MenuCommand c)       => Run("Score", c);
         [MenuItem(Menu + "StatColumn", false, 30)]    private static void StatColumn(MenuCommand c)  => Run("StatColumn", c);
 
+        // Ready screens.
+        [MenuItem(Menu + "Home", false, 20)]             private static void Home(MenuCommand c)           => Run("Home", c);
+        [MenuItem(Menu + "Settings", false, 20)]         private static void Settings(MenuCommand c)       => Run("Settings", c);
+        [MenuItem(Menu + "Pause", false, 20)]            private static void Pause(MenuCommand c)          => Run("Pause", c);
+        [MenuItem(Menu + "Results", false, 20)]          private static void Results(MenuCommand c)        => Run("Results", c);
+        [MenuItem(Menu + "Collection", false, 20)]       private static void Collection(MenuCommand c)     => Run("Collection", c);
+        [MenuItem(Menu + "CollectionCard", false, 20)]   private static void CollectionCard(MenuCommand c) => Run("CollectionCard", c);
+        [MenuItem(Menu + "Toast", false, 20)]            private static void Toast(MenuCommand c)          => Run("Toast", c);
+        [MenuItem(Menu + "Carousel", false, 20)]         private static void Carousel(MenuCommand c)       => Run("Carousel", c);
+        [MenuItem(Menu + "Modes", false, 20)]            private static void Modes(MenuCommand c)          => Run("Modes", c);
+        [MenuItem(Menu + "ModeCard", false, 20)]         private static void ModeCard(MenuCommand c)       => Run("ModeCard", c);
+
+        // The same in every family, each with its own canvas or none.
+        [MenuItem(Menu + "GrowCurtain", false, 40)]        private static void Grow(MenuCommand c)     => Run("GrowCurtain", c);
+        [MenuItem(Menu + "RollAwayCurtain", false, 40)]    private static void Roll(MenuCommand c)     => Run("RollAwayCurtain", c);
+        [MenuItem(Menu + "SweepCurtain", false, 40)]       private static void Sweep(MenuCommand c)    => Run("SweepCurtain", c);
+        [MenuItem(Menu + "BandsCurtain", false, 40)]       private static void Bands(MenuCommand c)    => Run("BandsCurtain", c);
+#if FOUNDATION_ADDRESSABLES
+        // Without Addressables its script does not compile.
+        [MenuItem(Menu + "CurtainSceneLoader", false, 40)] private static void Loader(MenuCommand c)   => Run("CurtainSceneLoader", c);
+#endif
+
+        private const string SharedFolder = "Shared";
+        private const string LoaderName = "CurtainSceneLoader", LoaderFolder = "Runtime/Loader/UGUI/Prefabs/";
+        private static readonly string[] SharedNames = { "GrowCurtain", "RollAwayCurtain", "SweepCurtain", "BandsCurtain", "CurtainSceneLoader" };
+
         // A GameObject menu item runs once per selected object.
         private static void Run(string name, MenuCommand command)
         {
@@ -44,7 +70,7 @@ namespace ErccDev.Foundation.UI.Editor
         /// <summary>The prefab under the canvas of <paramref name="context"/>, or a new one; null when the family has none.</summary>
         internal static GameObject Create(string name, GameObject context)
         {
-            bool isCanvas = name == CanvasName;
+            bool isCanvas = name == CanvasName || SharedNames.Contains(name);   // these go to the root
             var parent = isCanvas ? null : CanvasOf(context);
             var family = FamilyFor(parent ? parent.gameObject : null);
 
@@ -73,7 +99,13 @@ namespace ErccDev.Foundation.UI.Editor
 
         internal static GameObject Load(UiFamily family, string name)
         {
-            var end = Folder + family + "/" + name + ".prefab";
+            var end = Folder + (SharedNames.Contains(name) ? SharedFolder : family.ToString()) + "/" + name + ".prefab";
+            if (name == LoaderName)
+#if FOUNDATION_ADDRESSABLES
+                end = LoaderFolder + name + ".prefab";   // next to its script
+#else
+                return null;
+#endif
             var path = AssetDatabase.FindAssets(name + " t:Prefab")
                                     .Select(AssetDatabase.GUIDToAssetPath)
                                     .FirstOrDefault(p => p.EndsWith(end));

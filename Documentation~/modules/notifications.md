@@ -42,6 +42,8 @@ public class ToastView : NotificationViewBase
 
 The view must stay active to receive toasts, so show and hide a child panel instead of the view's own object.
 
+With Unity UI there is a ready view: the `Toast` prefab (**GameObject > ErccDev > UI**), a `UiToastView` that never blocks touches. Put it on a canvas, with a `NotificationManagerBase` in the game.
+
 ## Push a toast
 
 ```csharp

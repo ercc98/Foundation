@@ -159,3 +159,11 @@ Haptics and UI are apart for the same kind of reason. Cameras needs haptics with
 **Choice:** 2.0.0 removed the old API. From here on changes are additive, and removals wait for the next major version after being marked `[Obsolete]`.
 
 **Why:** several games share the package and update at different times.
+
+## The curtain loader has its own assembly
+
+**Choice:** `CurtainSceneLoader` is in `ErccDev.Foundation.Loader.UGUI`, a subclass of `SceneLoader`.
+
+**Why:** the loader must not need Unity UI, and the UI kit must not need Addressables. A game with both gets the curtain by swapping one component.
+
+**Cost:** one more assembly.

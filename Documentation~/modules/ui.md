@@ -8,6 +8,8 @@ A themed uGUI kit: screens with Back, popups, buttons and a few widgets, ready p
 |---|---|---|
 | `ErccDev.Foundation.UI` | `SafeAreaFitter`. Namespace `ErccDev.Foundation.UI` | Nothing |
 | `ErccDev.Foundation.UI.UGUI` | The kit, its prefabs, sprites and looks. Namespace `ErccDev.Foundation.UI.UGUI` | Unity UI. References Audio and Haptics |
+| `ErccDev.Foundation.UI.Screens` | The ready screens. Namespace `ErccDev.Foundation.UI.Screens` | Unity UI. References the core |
+| `ErccDev.Foundation.Loader.UGUI` | `CurtainSceneLoader` | Unity UI and Addressables |
 | `ErccDev.Foundation.UI.Editor` | Menus, game theme setup and inspectors (Editor only) | Unity UI |
 
 The prefabs use TextMeshPro's default font, so import its resources once. If your scripts have their own asmdef, reference `ErccDev.Foundation.UI.UGUI`.
@@ -62,6 +64,29 @@ Make a TMP font asset of each one and assign it to your theme. The prefabs ask f
 - `IScreenNavigator` lets your code, or your own navigator, stand in for it.
 - `UiPopup` asks a question with two choices and answers exactly once: `Left`, `Right` or `Dismissed` (Back). `Right` is the safe or forward choice.
 
+## Ready screens
+
+Raised family only (`Toy`, `Flat`), under **GameObject > ErccDev > UI**. Each one is a prefab with a component of `ErccDev.Foundation.UI.Screens`; `Home` has none, only art slots and buttons. Every part of a component is optional.
+
+| Prefab | Component | What the game does |
+|---|---|---|
+| `Home` | none | Hooks its buttons |
+| `Settings` | `AudioSettingRow`, `DeviceSettingRow` on its rows | `Bind` the audio service, or nothing |
+| `Pause` | `PauseScreen` | `Bind(pauseService, navigator)`; listens to `onRestart` and `onLeave`; assigns a `UiPopup` to ask first |
+| `Results` | `ResultScreen` | `Show(ResultData)`; listens to `onReplay`, `onMenu`, `onContext` |
+| `Collection`, `CollectionCard` | `CollectionScreen`, `CollectionCard` | `Bind(catalog, service)`; see [Collection](collection.md) |
+| `Modes`, `ModeCard` | `ModeScreen`, `ModeCard` | `Show(modes)`; listens to `Played` and `UnlockRequested`, charges, then calls `Set` |
+| `Toast` | `UiToastView` | Has a `NotificationManagerBase`; see [Notifications](notifications.md) |
+| `Carousel` | `UiCarousel` | Puts its cards in the content |
+
+`ModeScreen.Bind(navigator)` names the navigator its unlock question uses; without it the one of the scene is found. It needs a `UiPopup` too. Its labels are public text fields (`playText`, `unlockText`, `lockedText`, `priceFormat`, `unlockTitle`, `unlockBody`, `unlockConfirm`, `unlockCancel`).
+
+`UiColumnGrid` is a `GridLayoutGroup` that fits as many columns as the width allows, up to a maximum, and shares the width among them. `Settings` and `Collection` use it.
+
+## Curtains
+
+A curtain hides a change of scene: `Cover(screenPoint, covered)` closes it and `Open(opened)` takes it away. They are in `Prefabs/Shared`, for every family, and each theme names one in `curtain`: `GrowCurtain` (`Toy`, `Flat`), `RollAwayCurtain` (`Arc`: a grow curtain that leaves to one side), `BandsCurtain` (`Slash`). `SweepCurtain` is the fourth, tiled with the `curtain/pattern` art. [`CurtainSceneLoader`](loader.md#curtain) uses them; a game with its own shape extends `UiCurtain`.
+
 ## Buttons and widgets
 
 | Component | What it does |
@@ -72,6 +97,8 @@ Make a TMP font asset of each one and assign it to your theme. The prefabs ask f
 | `UiStars` | Reveals the earned marks one by one |
 | `UiProgressBar` | A bar from 0 to 1 |
 | `UiIdleNudge` | Moves the main button after a while without input |
+| `UiCarousel` | Centres one card at a time: drag, buttons, arrows, d-pad or stick |
+| `UiPageDots` | One dot per card of a carousel; a dot with an `Outline` gets the `DotRing` colour |
 | `UiEntrance` | How one piece comes in when its screen opens |
 
 The cut families also use `UiCutButton`, the `UiButton` whose press aligns the strip behind with the face.

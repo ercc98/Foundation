@@ -34,6 +34,8 @@ pause.Pause("Menu");
 pause.Resume("Menu");
 ```
 
+With Unity UI there is a ready pause screen: the `Pause` prefab, whose `PauseScreen.Bind(pauseService, navigator)` follows the service both ways. See [UI](ui.md#ready-screens).
+
 ## Limits
 
 Pause is on or off, and the reason is only informative. If a menu and an ad both pause the game, the first `Resume` unpauses it. Count the requests yourself if they can overlap.

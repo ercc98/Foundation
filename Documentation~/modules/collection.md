@@ -17,6 +17,8 @@ bool isNew = collection.Discover("red_apple");   // false if already discovered 
 
 Read entries from the catalog (`Entries`, `Get`, `TryGet`) and state from `ICollectionService` (`IsDiscovered`, `DiscoveredCount`, `TotalCount`, `Completion01`, `OnDiscovered`).
 
+With Unity UI there is a ready screen: the `Collection` prefab (**GameObject > ErccDev > UI**). Call `CollectionScreen.Bind(catalog, service, provider)`. It makes one card per entry; an `ICollectionCardProvider` sets the texts, progress and owned state when the entry's own are not enough.
+
 ## Optional components
 
 | Component | What it adds |

@@ -30,6 +30,7 @@ MonoBehaviour:
     step: 0.035
     exitScale: 1
     exitSlide: 40
+  curtain: {fileID: 3384022734089311126, guid: ee102125df429b44b8dfdd1a0dadd6a9, type: 3}
   cues:
   - cue: 1
     soundId: 
