@@ -21,7 +21,13 @@ public class UiPrefabTests
     };
 
     // One prefab for every family.
-    private static readonly string[] ForAll = { "GrowCurtain", "RollAwayCurtain", "SweepCurtain", "BandsCurtain", "CurtainSceneLoader" };
+    private static readonly string[] ForAll =
+    {
+        "GrowCurtain", "RollAwayCurtain", "SweepCurtain", "BandsCurtain",
+#if FOUNDATION_ADDRESSABLES
+        "CurtainSceneLoader"
+#endif
+    };
 
     // What a screen may count on, whatever the family.
     private static readonly string[] Shared =
@@ -44,6 +50,9 @@ public class UiPrefabTests
         => AssetDatabase.FindAssets("t:Prefab")
                         .Select(AssetDatabase.GUIDToAssetPath)
                         .Where(p => p.Contains(Root + "Prefabs/"))
+#if !FOUNDATION_ADDRESSABLES
+                        .Where(p => !p.EndsWith("/CurtainSceneLoader.prefab"))   // its script needs Addressables
+#endif
                         .OrderBy(p => p)
                         .ToArray();
 
@@ -83,7 +92,7 @@ public class UiPrefabTests
     [Test]
     public void The_Menu_Puts_A_Shared_Prefab_At_The_Root()
     {
-        var made = UiMenu.Create("CurtainSceneLoader", null);
+        var made = UiMenu.Create("GrowCurtain", null);
         _spawned.Add(made);
 
         Assert.IsNull(made.transform.parent);

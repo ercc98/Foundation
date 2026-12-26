@@ -54,7 +54,7 @@ Keep the loading screen in an object that survives the load. `LoadCompleted` is 
 
 ## Curtain
 
-`CurtainSceneLoader` (assembly and namespace `ErccDev.Foundation.Loader.UGUI`, needs Unity UI too) is a `SceneLoader` that covers the screen before the load and uncovers it after. Use it in place of `SceneLoader`: put the `CurtainSceneLoader` prefab (**GameObject > ErccDev > UI**) in the first scene. It takes the curtain of the project's theme, or a growing circle without one; `curtainOverride` names another. While it covers, other requests are ignored with a warning; touches are blocked, and no `ScreenNavigator` reads Back or keys until the curtain starts to open. Additive loads have no curtain.
+`CurtainSceneLoader` (assembly and namespace `ErccDev.Foundation.Loader.UGUI`, needs Unity UI too) is a `SceneLoader` that covers the screen before the load and uncovers it after. Use it in place of `SceneLoader`: put the `CurtainSceneLoader` prefab (**GameObject > ErccDev > UI**) in the first scene. It takes the curtain of the project's theme, or a growing circle without one; `curtainOverride` names another. While it covers, other requests are ignored with a warning; touches are blocked, and no `ScreenNavigator` or `UiCarousel` reads keys until the curtain starts to open. Without Addressables the menu entry is hidden and the prefab does not work. Additive loads have no curtain.
 
 ## Limits
 

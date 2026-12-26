@@ -20,7 +20,7 @@ namespace ErccDev.Foundation.UI.UGUI
         [SerializeField] internal bool readsBack = true;
         public UnityEvent onBackAtRoot = new();
 
-        /// <summary>Above zero, no navigator reads keys: a curtain holds them, as it holds the touches.</summary>
+        /// <summary>Above zero, no navigator nor carousel reads keys: a curtain holds them, as it holds the touches.</summary>
         internal static int InputHolds;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

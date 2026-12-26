@@ -161,9 +161,11 @@ namespace ErccDev.Foundation.UI.UGUI
             Follow();
         }
 
-        // Not while a popup blocks the screen, nor while the arrows belong to a slider or a text.
+        // Not under a curtain, not while a popup blocks the screen, nor while the arrows belong to a slider or a text.
         private bool Answers()
         {
+            if (ScreenNavigator.InputHolds > 0) return false;
+
             for (var node = transform; node; node = node.parent)
             {
                 if (!node.TryGetComponent<CanvasGroup>(out var group)) continue;

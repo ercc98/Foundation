@@ -183,6 +183,26 @@ public class UiCarouselTests : InputTestFixture
     }
 
     [UnityTest]
+    public IEnumerator Keys_Wait_While_The_Input_Is_Held()
+    {
+        var keyboard = InputSystem.AddDevice<Keyboard>();
+        Build();
+        yield return null;
+
+        ScreenNavigator.InputHolds++;
+        try
+        {
+            Press(keyboard.rightArrowKey);
+            yield return null;
+            Release(keyboard.rightArrowKey);
+            yield return Settle();
+
+            Assert.AreEqual(0, _carousel.Index);
+        }
+        finally { ScreenNavigator.InputHolds--; }
+    }
+
+    [UnityTest]
     public IEnumerator Keys_Move_One_Card()
     {
         var keyboard = InputSystem.AddDevice<Keyboard>();
