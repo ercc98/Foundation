@@ -165,6 +165,20 @@ public class ResultScreenTests
     }
 
     [Test]
+    public void Uncovering_It_Does_Not_Play_Again()
+    {
+        Open(Data(Stat("A", 1, true)));
+        var next = _scene.Node("next", _screen.transform.parent).AddComponent<UiScreen>();
+
+        _navigator.Push(next);
+        _navigator.Back();
+        Assert.AreEqual(1, _haptics.Wins);
+
+        _screen.Show(Data(Stat("A", 2, true)));
+        Assert.AreEqual(2, _haptics.Wins);
+    }
+
+    [Test]
     public void Buttons_Work_While_Counters_Run()
     {
         int replays = 0, menus = 0, extras = 0;

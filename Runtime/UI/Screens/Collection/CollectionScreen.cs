@@ -51,7 +51,7 @@ namespace ErccDev.Foundation.UI.Screens
 
         protected internal override void OnShown() => Refresh();
 
-        private void OnDestroy() => Unbind();
+        protected virtual void OnDestroy() => Unbind();
 
         // ---------- Cards ----------
 

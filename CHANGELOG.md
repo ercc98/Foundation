@@ -18,7 +18,7 @@
 	- Added the assembly ErccDev.Foundation.UI.Screens (needs Unity UI) with AudioSettingRow and DeviceSettingRow (vibration, reduced motion)
 	- Added PauseScreen: follows an IPauseService, resumes on Resume and Back, and asks with a UiPopup before Restart or Leave
 	- Added ResultScreen, ResultData and ResultStat: marks, up to three counted numbers with bests highlighted, coins, an optional reward and the replay, contextual and menu buttons
-	- Added CollectionScreen, CollectionCard and ICollectionCardProvider: one card per catalog entry, refreshed on discovery; a hidden entry stays a dark icon and "?" until discovered
+	- Added CollectionScreen, CollectionCard and ICollectionCardProvider: one card per catalog entry, refreshed on discovery; by default a hidden entry stays a dark icon and "?" until discovered
 	- Added UiToastView, a notification view that never blocks touches and hides after the toast's duration (scaled time: a toast stays while the game is paused)
 ## [2.8.1] - 24 December 2026
 	- Fixed TouchGamepadInput.IsConnected: the virtual gamepad of the Input System on-screen controls no longer counts as a real one

@@ -9,7 +9,8 @@ namespace ErccDev.Foundation.UI.Screens
 {
     /// <summary>
     /// The end of a run: title, marks, up to three numbers, the coins earned and an optional reward. Call
-    /// <see cref="Show"/>, then open it on the navigator. Marks, counters and the Win cue play when it is shown.
+    /// <see cref="Show"/>, then open it on the navigator. Marks, counters and the Win cue play once it is shown, and
+    /// not again when another screen uncovers it.
     /// </summary>
     [AddComponentMenu("ErccDev/UI/Result Screen")]
     public class ResultScreen : UiScreen
@@ -30,13 +31,14 @@ namespace ErccDev.Foundation.UI.Screens
         [SerializeField] internal UiButton replay, context, menu;
 
         private ResultData _data;
-        private bool _wired;
+        private bool _wired, _played;
 
         /// <summary>Fills the screen. One that is already open plays again at once.</summary>
         public void Show(ResultData data)
         {
             Wire();
             _data = data;
+            _played = false;
             Fill();
             if (Visible) Play();
         }
@@ -44,8 +46,10 @@ namespace ErccDev.Foundation.UI.Screens
         protected internal override void OnShown()
         {
             Wire();
-            Play();
+            if (!_played) Play();
         }
+
+        internal override void OnRemoved() => _played = false;
 
         private void Fill()
         {
@@ -71,6 +75,7 @@ namespace ErccDev.Foundation.UI.Screens
 
         private void Play()
         {
+            _played = true;
             if (stars) stars.Play(_data.stars);
 
             bool best = false;

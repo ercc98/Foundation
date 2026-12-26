@@ -8,7 +8,8 @@ namespace ErccDev.Foundation.UI.Screens
     /// <summary>
     /// The screen of a paused game, as an overlay. It follows the <see cref="IPauseService"/> both ways: opening it
     /// pauses, Resume and Back resume, and a resume from code closes it with whatever is above. Restart and Leave ask
-    /// first, and resume before they are raised. Without a popup they are raised at once. Time.timeScale is the game's.
+    /// first, and resume before they are raised. Without a popup they are raised at once. Time.timeScale is the game's, and
+    /// so is resuming when it removes the screen by navigating elsewhere.
     /// </summary>
     [AddComponentMenu("ErccDev/UI/Pause Screen")]
     public class PauseScreen : UiScreen
@@ -67,7 +68,7 @@ namespace ErccDev.Foundation.UI.Screens
 
         internal override void OnRemoved() => _inStack = false;
 
-        private void OnDestroy() => Unbind();
+        protected virtual void OnDestroy() => Unbind();
 
         // ---------- State ----------
 
@@ -81,7 +82,7 @@ namespace ErccDev.Foundation.UI.Screens
         {
             // Never activated, then destroyed: Unity calls no OnDestroy.
             if (!this) Unbind();
-            else if (paused) Open();
+            else if (_pause.IsPaused) Open();   // an earlier listener may have changed it again
             else Close();
         }
 
@@ -94,17 +95,19 @@ namespace ErccDev.Foundation.UI.Screens
 
         private void Close()
         {
-            if (!_inStack || _closing) return;
+            if (_navigator == null || !_inStack || _closing) return;
 
             _closing = true;
-            _navigator.Push(this);   // drops whatever is above: the popup, settings
-            if (_navigator.Current == this)
+            try
             {
+                _navigator.Push(this);   // drops whatever is above: the popup, settings
+                _inStack = false;        // before closing: a pause raised meanwhile opens it again
+                if (_navigator.Current != this) return;
+
                 if (_navigator is ScreenNavigator navigator) navigator.Close(this);
                 else _navigator.Back();
             }
-            _closing = false;
-            _inStack = false;
+            finally { _closing = false; }
         }
 
         // ---------- Questions ----------

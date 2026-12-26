@@ -31,10 +31,10 @@ namespace ErccDev.Foundation.UI.Screens
             Show();
         }
 
-        private void OnEnable() => Show();
+        protected virtual void OnEnable() => Show();
 
         // A manager created after the row was enabled is found here.
-        private void Start() => Show();
+        protected virtual void Start() => Show();
 
         // ---------- State ----------
 

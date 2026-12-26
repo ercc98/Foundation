@@ -159,6 +159,68 @@ public class PauseScreenTests
     }
 
     [Test]
+    public void A_Pause_Raised_While_Closing_Can_Still_Be_Resumed()
+    {
+        _pause.Pause();
+        bool again = true;
+        _navigator.Changed += top =>
+        {
+            if (top != _run || !again) return;
+            again = false;
+            _pause.Pause();
+        };
+
+        _pause.Resume();
+        Assert.AreSame(_screen, _navigator.Current);
+
+        _pause.Resume();
+        Assert.AreSame(_run, _navigator.Current);
+    }
+
+    [Test]
+    public void A_Listener_That_Throws_While_Closing_Does_Not_Leave_It_Stuck()
+    {
+        _pause.Pause();
+        bool fail = true;
+        _navigator.Changed += _ =>
+        {
+            if (!fail) return;
+            fail = false;
+            throw new System.InvalidOperationException();
+        };
+        Assert.Throws<System.InvalidOperationException>(() => _pause.Resume());
+
+        _pause.Pause();
+        _pause.Resume();
+
+        Assert.AreSame(_run, _navigator.Current);
+    }
+
+    [Test]
+    public void A_Listener_That_Resumes_At_Once_Wins()
+    {
+        var service = new PauseService();
+        service.Changed += (paused, _) => { if (paused) service.Resume(); };
+        _screen.Bind(service, _navigator);
+
+        service.Pause();
+
+        Assert.IsFalse(service.IsPaused);
+        Assert.AreSame(_run, _navigator.Current);
+    }
+
+    [Test]
+    public void Resume_Without_A_Binding_Does_Not_Throw()
+    {
+        var go = _scene.Node("unbound", _run.transform.parent);
+        go.SetActive(false);
+        var screen = go.AddComponent<PauseScreen>();
+        _navigator.Push(screen);
+
+        Assert.DoesNotThrow(screen.Resume);
+    }
+
+    [Test]
     public void Back_From_Settings_Returns_To_The_Pause_Screen()
     {
         _pause.Pause();

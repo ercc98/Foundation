@@ -15,7 +15,7 @@ namespace ErccDev.Foundation.UI.Screens
 
         private bool _wired;
 
-        private void OnEnable()
+        protected virtual void OnEnable()
         {
             if (!toggle) return;
             if (!_wired)
