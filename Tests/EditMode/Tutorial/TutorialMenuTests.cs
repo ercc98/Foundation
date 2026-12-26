@@ -21,7 +21,14 @@ public class TutorialMenuTests
     public void TearDown()
     {
         foreach (var root in SceneManager.GetActiveScene().GetRootGameObjects())
-            if (!_before.Contains(root)) Object.DestroyImmediate(root);
+        {
+            if (_before.Contains(root)) continue;
+
+            // The test runner undoes what is left on the undo stack when it ends, which would bring the object back.
+            foreach (var component in root.GetComponentsInChildren<Component>(true)) Undo.ClearUndo(component);
+            Undo.ClearUndo(root);
+            Object.DestroyImmediate(root);
+        }
     }
 
     private static GameObject Prefab()
