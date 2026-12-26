@@ -18,8 +18,8 @@ public class UiGameSetupTests
     private static UiTheme[] Looks() => UiGameSetup.Looks().ToArray();
 
     [Test]
-    public void The_Package_Offers_Toy_And_Flat()
-        => CollectionAssert.IsSubsetOf(new[] { "Toy", "Flat" }, Looks().Select(t => t.name));
+    public void The_Package_Offers_Its_Four_Looks()
+        => CollectionAssert.IsSubsetOf(new[] { "Toy", "Flat", "Slash", "Arc" }, Looks().Select(t => t.name));
 
     // Paths, not assets: a test case is made long before it runs, and its object may be unloaded by then.
     private static string[] LookPaths() => Looks().Select(AssetDatabase.GetAssetPath).ToArray();
@@ -38,6 +38,7 @@ public class UiGameSetupTests
         Assert.AreEqual("GenericArt", theme.art.fallback.name);
         Assert.AreEqual(look.style.family, theme.style.family);
         Assert.AreEqual(look.style.button, theme.style.button);
+        Assert.AreEqual(look.style.shapes.Length, theme.style.shapes.Length);
         Assert.AreEqual(look.palette.Get(UiColorToken.Advance), theme.palette.Get(UiColorToken.Advance));
         Assert.AreEqual(look.motion.overshoot, theme.motion.overshoot);
     }

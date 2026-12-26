@@ -37,5 +37,18 @@ namespace ErccDev.Foundation.UI.UGUI
             var sprite = theme.style ? theme.style.Sprite(slot) : null;
             if (sprite && _graphic is Image image && image.sprite != sprite) image.sprite = sprite;
         }
+
+        // For a widget that picks the colour of its parts.
+        // A part with its own themed component gets the token, so the two never fight over the colour.
+        internal static void Paint(Graphic part, UiColorToken token, UiPalette palette)
+        {
+            if (!part || part.TryGetComponent<ThemedArt>(out var art) && art.KeepsColours) return;
+
+            if (part.TryGetComponent<ThemedGraphic>(out var graphic))   { if (graphic.Token != token) graphic.Token = token; }
+            else if (part.TryGetComponent<ThemedText>(out var text))    { if (text.Token != token) text.Token = token; }
+
+            var color = palette.Get(token);
+            if (part.color != color) part.color = color;
+        }
     }
 }

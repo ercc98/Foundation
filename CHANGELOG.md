@@ -9,11 +9,12 @@
 	- Added UiPopup: a question with two choices over the current screen, answered exactly once
 	- Added swappable art by key (UiArtSet, UiArtKeys, ThemedArt, with inspectors in the new editor assembly ErccDev.Foundation.UI.Editor); a UiThemeProvider with no theme uses Resources/UiTheme
 	- Added ThemedShape (UiShapeRule), which applies a style's tilts, lip and panel measures, and UiStyle.sheetBorder and titleOverlap
-	- Changed: UiSwitch puts its On/Off word on the side the knob leaves free
+	- Changed: UiSwitch puts its On/Off word on the side the knob leaves free, its colours are no longer overwritten by the themed components of its parts, and off uses Disabled and DisabledInk
 	- Added the Raised prefabs (UiCanvas, Screen, buttons, Panel, Chip, Stat, Stars, Reward, SettingRow, ProgressBar, Popup), their sprites and generic icons, and the Toy and Flat looks
 	- Added the GameObject > ErccDev > UI menu, ErccDev > UI > Set Up Game Theme, the capture buttons of UiPoseLayout and the palette inspector with contrast and colour warnings
 	- Added UiShape (slanted, cut, rounded and elliptical shapes drawn as a mesh with a soft edge, with art inside and a blend between two), the shape set of a UiStyle (UiShapeSlot, UiShapeDef, TryGetShape) and UiCutButton
-	- Added the UI Kit sample, the UI page and quick start, and tests for the above
+	- Added the cut prefabs in two families, Slash and Arc (the raised ones but Panel and ButtonStack, plus Page, Score and StatColumn), their looks, and Page, Score and StatColumn in the GameObject > ErccDev > UI menu
+	- Added the UI Kit sample with the four looks, the UI page and quick start, and tests for the above
 ## [2.8.1] - 24 December 2026
 	- Fixed TouchGamepadInput.IsConnected: the virtual gamepad of the Input System on-screen controls no longer counts as a real one
 ## [2.8.0] - 24 December 2026

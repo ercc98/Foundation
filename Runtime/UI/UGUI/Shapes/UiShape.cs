@@ -25,6 +25,8 @@ namespace ErccDev.Foundation.UI.UGUI
         [SerializeField] private Sprite art;
 
         private readonly UiThemeLink _link = new();
+        private bool  _landscape;
+        private float _scale;
 
         public UiShapeSlot Slot    { get => slot;    set { if (slot == value) return;    slot = value;    SetVerticesDirty(); } }
         public UiShapeSlot MorphTo { get => morphTo; set { if (morphTo == value) return; morphTo = value; SetVerticesDirty(); } }
@@ -50,10 +52,12 @@ namespace ErccDev.Foundation.UI.UGUI
         {
             base.OnEnable();
             _link.Bind(this, SetVerticesDirty);
+            Canvas.preWillRenderCanvases += FollowCanvas;
         }
 
         protected override void OnDisable()
         {
+            Canvas.preWillRenderCanvases -= FollowCanvas;
             _link.Unbind();
             base.OnDisable();
         }
@@ -64,13 +68,23 @@ namespace ErccDev.Foundation.UI.UGUI
             if (isActiveAndEnabled) _link.Bind(this, SetVerticesDirty);
         }
 
+        // Unity does not tell a rect of a fixed size that its canvas turned or changed its scale.
+        private void FollowCanvas()
+        {
+            if (_landscape == Landscape && _scale == Scale) return;
+            _landscape = Landscape;
+            _scale     = Scale;
+            SetVerticesDirty();
+        }
+
         protected override void OnPopulateMesh(VertexHelper vh)
         {
+            _landscape = Landscape;
+            _scale     = Scale;
             UiShapeMesh.Outline(Def(slot), morphTo != UiShapeSlot.None ? Def(morphTo) : null, morph, GetPixelAdjustedRect(), _outline);
 
-            float scale = canvas ? canvas.scaleFactor : 1f;
             var outer = art ? DataUtility.GetOuterUV(art) : default;
-            UiShapeMesh.Fill(vh, _outline, color, scale > 0f ? 1f / scale : 1f,
+            UiShapeMesh.Fill(vh, _outline, color, _scale > 0f ? 1f / _scale : 1f,
                              art ? Rect.MinMaxRect(outer.x, outer.y, outer.z, outer.w) : FullUv, art ? art.rect.size : Vector2.zero);
         }
 
@@ -79,6 +93,8 @@ namespace ErccDev.Foundation.UI.UGUI
             var theme = _link.Theme;
             return theme && theme.style && theme.style.TryGetShape(which, Landscape, out var def) ? def : null;
         }
+
+        private float Scale => canvas ? canvas.scaleFactor : 1f;
 
         // Of the canvas and not of the rect: a button is always wide.
         private bool Landscape

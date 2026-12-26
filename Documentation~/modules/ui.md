@@ -1,6 +1,6 @@
 # UI
 
-A themed uGUI kit: screens with Back, popups, buttons and a few widgets, ready prefabs and two looks. One theme asset changes colours, shapes, fonts, art, motion, sound and vibration. To start, see the [quick start](../ui-quick-start.md).
+A themed uGUI kit: screens with Back, popups, buttons and a few widgets, ready prefabs and four looks. One theme asset changes colours, shapes, fonts, art, motion, sound and vibration. To start, see the [quick start](../ui-quick-start.md).
 
 ## Assemblies
 
@@ -19,7 +19,7 @@ A `UiTheme` (**Create > ErccDev > UI > Theme**) groups:
 | Field | Holds |
 |---|---|
 | `palette` | A colour per role (`UiColorToken`): surfaces, ink, the three button functions, locked, chips and so on |
-| `style` | The prefab family, the sprites, the lip depth, the tilts and the panel measures |
+| `style` | The prefab family; for the raised one its sprites, lip depth, tilts and panel measures; for the cut ones their set of shapes |
 | `displayFont`, `bodyFont` | TMP fonts. Empty keeps what the prefab has |
 | `art` | A `UiArtSet` |
 | `motion` | Times in seconds and sizes of the press, entrances and exits |
@@ -39,8 +39,21 @@ Sounds play in the `UI` category of the running audio manager. A cue without a s
 |---|---|
 | `Toy` | Thick buttons that sink into a lip, tilted sheets, small overshoot |
 | `Flat` | No lip and no tilt, hairline borders, pill buttons |
+| `Slash` | Slanted shapes over a strip cut at another angle, large tilted titles in capitals, quick entrances with no overshoot |
+| `Arc` | The same screens with straight left sides and round right ones, large curves, upright titles |
 
-Both are the `Raised` family: the same prefabs with another theme.
+`Toy` and `Flat` are the `Raised` family: the same prefabs with another theme. `Slash` and `Arc` are a family each, drawn with meshes instead of sprites; the `Arc` prefabs are variants of the `Slash` ones. A game picks one family and stays in it: colours, fonts and art can change at runtime, the family cannot.
+
+### Fonts of the cut looks
+
+The package ships no fonts, so labels use TextMeshPro's default one, which is wider: they come out smaller than designed. The looks were drawn for these, all under the SIL Open Font License:
+
+| Look | `displayFont` | `bodyFont` |
+|---|---|---|
+| `Slash` | Sofia Sans Extra Condensed, Black Italic | Archivo |
+| `Arc` | Archivo Expanded, Black | Instrument Sans |
+
+Make a TMP font asset of each one and assign it to your theme. The prefabs ask for bold (and italic in `Slash`), which TextMeshPro fakes on top of the font. With a font that is already black or italic, set **Bold Weight**, **Bold Spacing** and **Italic Style** to 0 in its font asset.
 
 ## Screens
 
@@ -54,20 +67,42 @@ Both are the `Raised` family: the same prefabs with another theme.
 | Component | What it does |
 |---|---|
 | `UiButton` | A `Button` with a kind (`Advance`, `Secondary`, `Leave`), a locked state that still answers (`onLocked`), press, release and icon motion |
-| `UiSwitch` | A `Toggle` with a knob and On/Off words; `SetTexts` for other languages |
+| `UiSwitch` | A `Toggle` with a knob and On/Off words; `SetTexts` for other languages. Off uses the grey of a locked button, `Disabled` and `DisabledInk` |
 | `UiCounter` | Counts a number up (`Play`) or shows it (`Set`) |
 | `UiStars` | Reveals the earned marks one by one |
 | `UiProgressBar` | A bar from 0 to 1 |
 | `UiIdleNudge` | Moves the main button after a while without input |
 | `UiEntrance` | How one piece comes in when its screen opens |
 
+The cut families also use `UiCutButton`, the `UiButton` whose press aligns the strip behind with the face.
+
 `UiMotionSettings.Reduced` is a saved setting of the player that turns animations off.
 
 ## Prefabs
 
-**GameObject > ErccDev > UI**: `UiCanvas`, `Screen`, `ButtonLarge`, `Button`, `ButtonStack`, `ButtonIcon`, `Panel`, `Chip`, `Stat`, `Stars`, `Reward`, `SettingRow`, `ProgressBar` and `Popup`. The menu takes them from the family of the theme in use.
+**GameObject > ErccDev > UI**: `UiCanvas`, `Screen`, `ButtonLarge`, `Button`, `ButtonStack`, `ButtonIcon`, `Panel`, `Chip`, `Stat`, `Stars`, `Reward`, `SettingRow`, `ProgressBar`, `Popup`, `Page`, `Score` and `StatColumn`. The menu takes them from the family of the theme in use, and warns when that family has no such prefab:
+
+| Prefab | Families |
+|---|---|
+| `Panel`, `ButtonStack` | `Raised` |
+| `Page`: a screen with its title, a body and a back row, over a sheet that hangs from the top | `Slash`, `Arc` |
+| `Score`: a name over a large number, for the run | `Slash`, `Arc` |
+| `StatColumn`: a value over its name, for a dark surface | `Slash`, `Arc` |
+| The others | All |
+
+In the cut families, `Button` and `ButtonLarge` have an inactive `Badge` for a count, `Page` an inactive `Side` text at the right of its title, and a `SettingRow` without a slider is one with `SliderSlot` inactive. Titles and labels shrink to fit on one line, down to 15 units; a longer one is cut, so try long languages in the narrow buttons.
 
 A new `Panel` outside a layout has a fixed size; add a `ContentSizeFitter` (vertical, preferred) to fit it to its content. A button's width is its own and does not follow its label.
+
+## Shapes
+
+`UiShape` draws the shape its `Slot` has in the style: a polygon, a rectangle with a radius per corner, or an ellipse cropped to its box, with a turn, a slant and a soft edge of one pixel. It needs no `Mask` and no sprite. Its colour comes from the `ThemedGraphic` next to it.
+
+- `MorphTo` and `Morph` blend it into the shape of another slot.
+- `Art` draws a sprite inside, covering the shape without distortion. The sprite must be a full rect.
+- The shapes are in the `shapes` list of the `UiStyle`, each with an optional one for landscape. Without a style, or with a slot it lacks, the result is a plain rectangle.
+
+It is not `ThemedShape`, which applies one measure of the raised style (a tilt, the lip, a panel margin) to a rect.
 
 ## Art
 

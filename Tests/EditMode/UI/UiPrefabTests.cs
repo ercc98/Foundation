@@ -19,6 +19,14 @@ public class UiPrefabTests
         "SettingRow", "ProgressBar", "Popup"
     };
 
+    // What a screen may count on, whatever the family.
+    private static readonly string[] Shared =
+    {
+        "UiCanvas", "Screen", "ButtonLarge", "Button", "ButtonIcon", "Chip", "Stat", "Stars", "Reward", "SettingRow", "ProgressBar", "Popup"
+    };
+
+    private static readonly string[] CutOnly = { "Page", "Score", "StatColumn" };
+
     private readonly List<Object> _spawned = new();
 
     [TearDown]
@@ -34,6 +42,11 @@ public class UiPrefabTests
                         .Where(p => p.Contains(Root + "Prefabs/"))
                         .OrderBy(p => p)
                         .ToArray();
+
+    private static string[] Cut() => Prefabs().Where(p => !p.Contains("/Raised/")).ToArray();
+
+    private static IEnumerable<string> NamesOf(UiFamily family)
+        => Prefabs().Where(p => p.Contains($"/{family}/")).Select(System.IO.Path.GetFileNameWithoutExtension);
 
     // At the size of the narrow portrait screen of the design.
     private GameObject Instance(string path)
@@ -150,6 +163,118 @@ public class UiPrefabTests
         }
     }
 
+    // Its parts may have a themed component, which paints too: it must not win over the switch.
+    [Test]
+    public void A_Switch_Keeps_Its_Colours([Values] UiFamily family, [Values] bool on)
+    {
+        var theme  = UiGameSetup.Looks().First(t => t.style.family == family);
+        var row    = Instance(AssetDatabase.GetAssetPath(UiMenu.Load(family, "SettingRow")));
+        var toggle = row.GetComponentInChildren<UiSwitch>();
+        var label  = (TMP_Text)new SerializedObject(toggle).FindProperty("label").objectReferenceValue;
+        var provider = row.transform.parent.gameObject.AddComponent<UiThemeProvider>();
+
+        var face = theme.palette.Get(on ? UiColorToken.Active : UiColorToken.Disabled);
+        var ink  = theme.palette.Get(on ? UiColorToken.ActiveInk : UiColorToken.DisabledInk);
+
+        row.SetActive(false);
+        toggle.SetIsOnWithoutNotify(on);
+        provider.Theme = theme;
+        row.SetActive(true);
+        Assert.AreEqual(ink, label.color);
+        Assert.AreEqual(face, toggle.track.color);
+
+        provider.Theme = null;
+        provider.Theme = theme;
+        Assert.AreEqual(ink, label.color, "after a theme change");
+        Assert.AreEqual(face, toggle.track.color, "after a theme change");
+    }
+
+    // ---------- Cut families ----------
+
+    [Test]
+    public void Every_Family_Has_The_Shared_Prefabs()
+    {
+        CollectionAssert.IsSubsetOf(Shared, NamesOf(UiFamily.Raised));
+        CollectionAssert.AreEquivalent(Shared.Concat(CutOnly), NamesOf(UiFamily.Slash));
+        CollectionAssert.AreEquivalent(Shared.Concat(CutOnly), NamesOf(UiFamily.Arc));
+    }
+
+    [TestCaseSource(nameof(Cut))]
+    public void Cut_Prefabs_Use_No_Raised_Sprites(string path)
+    {
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        foreach (var graphic in prefab.GetComponentsInChildren<ThemedGraphic>(true))
+            Assert.AreEqual(UiSpriteSlot.None, graphic.Slot, graphic.name);
+        foreach (var image in prefab.GetComponentsInChildren<Image>(true))
+            if (image.sprite && !image.GetComponent<ThemedArt>()) Assert.AreEqual("Glow", image.sprite.name, image.name);
+        Assert.IsEmpty(prefab.GetComponentsInChildren<ThemedShape>(true));
+    }
+
+    [Test]
+    public void Arc_Prefabs_Are_Variants_Of_Slash()
+    {
+        foreach (var name in NamesOf(UiFamily.Arc))
+        {
+            var arc = UiMenu.Load(UiFamily.Arc, name);
+            Assert.AreEqual(PrefabAssetType.Variant, PrefabUtility.GetPrefabAssetType(arc), name);
+            Assert.AreEqual(UiMenu.Load(UiFamily.Slash, name), PrefabUtility.GetCorrespondingObjectFromSource(arc), name);
+        }
+    }
+
+    // Titles and large buttons always show the whole word. A narrower button may cut it, but only after giving all it has.
+    [TestCaseSource(nameof(Cut))]
+    public void Long_Labels_Shrink_And_Stay_Inside(string path)
+    {
+        const string Word = "Benutzerkontoeinstellung";   // 24 letters
+        var texts = Instance(path).GetComponentsInChildren<TMP_Text>().Where(t => IsButtonLabel(t) || IsTitle(t)).ToArray();
+        foreach (var text in texts) text.text = Word;
+        Canvas.ForceUpdateCanvases();
+
+        foreach (var text in texts)
+        {
+            text.ForceMeshUpdate();
+            var where = $"{text.transform.parent.name}/{text.name}";
+            var info  = text.textInfo;
+            Assert.AreEqual(1, info.lineCount, where);
+
+            // Not textBounds: it adds the bold spacing after the last letter, which draws nothing. The line leaves it out.
+            float width = info.lineInfo[0].maxAdvance - info.characterInfo[0].origin;
+            Assert.LessOrEqual(width, text.rectTransform.rect.width + .01f, where);
+
+            // It gives way in width first (up to 25%) and then in size, so a word may fit at its full size.
+            Assert.Less(width, text.preferredWidth, where);
+            Assert.That(text.fontSize, Is.InRange(15f, text.fontSizeMax), where);
+
+            bool whole = info.characterCount == Word.Length && char.ToLowerInvariant(info.characterInfo[Word.Length - 1].character) == Word[^1];
+            if (IsTitle(text) || path.EndsWith("/ButtonLarge.prefab")) Assert.IsTrue(whole, $"{where} is cut");
+            else if (!whole) Assert.AreEqual(15f, text.fontSize, .1f, $"{where} is cut before it is at its smallest");
+        }
+    }
+
+    private static bool IsButtonLabel(TMP_Text text) => text.name == "Label" && text.GetComponentInParent<UiButton>();
+
+    // Its own object, or the text inside a Title (Title/Text, Title/Motion/Text).
+    private static bool IsTitle(TMP_Text text)
+        => text.name == "Title" || text.transform.parent.name == "Title" || text.transform.parent.parent.name == "Title";
+
+    [TestCase(UiFamily.Slash)]
+    [TestCase(UiFamily.Arc)]
+    public void Style_Defines_Every_Shape(UiFamily family)
+    {
+        var style = UiGameSetup.Looks().Single(t => t.style.family == family).style;
+        foreach (UiShapeSlot slot in System.Enum.GetValues(typeof(UiShapeSlot)))
+        {
+            if (slot == UiShapeSlot.None) continue;
+            foreach (bool landscape in new[] { false, true })
+            {
+                var where = $"{slot}, landscape {landscape}";
+                Assert.IsTrue(style.TryGetShape(slot, landscape, out var def), where);
+                if (def.kind == UiShapeKind.Polygon) Assert.GreaterOrEqual(def.points.Length, 3, where);
+                if (def.kind == UiShapeKind.Ellipse) Assert.Greater(Mathf.Min(def.radius.x, def.radius.y), 0f, where);
+            }
+        }
+    }
+
     // ---------- Menu ----------
 
     [Test]
@@ -204,7 +329,7 @@ public class UiPrefabTests
         Assert.AreEqual(UiFamily.Arc, UiMenu.FamilyFor(canvas));
 
         UnityEngine.TestTools.LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("Arc"));
-        Assert.IsNull(UiMenu.Create("Button", canvas));
+        Assert.IsNull(UiMenu.Create("Panel", canvas));   // the cut families have Page instead
         Assert.AreEqual(0, canvas.transform.childCount);
     }
 }

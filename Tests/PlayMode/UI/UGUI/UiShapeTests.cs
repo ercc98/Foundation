@@ -260,6 +260,41 @@ public class UiShapeTests
         Assert.AreEqual(100f, Mesh(shape).XMax, Near);
     }
 
+    // The mesh the canvas really shows: the other tests build theirs by hand.
+    [UnityTest]
+    public IEnumerator It_Redraws_Itself()
+    {
+        var entry = Entry(new UiShapeDef { skew = 45f });
+        entry.hasLandscape = true;
+        entry.landscape    = new UiShapeDef();
+        var shape  = Shape(new Vector2(100, 40), entry, Entry(Rounded(5, 5, 5, 5), UiShapeSlot.Chip));
+        var canvas = shape.canvas;
+        canvas.renderMode = RenderMode.WorldSpace;
+        ((RectTransform)canvas.transform).sizeDelta = new Vector2(360, 800);
+        yield return null;
+        yield return null;
+
+        int draws = 0;
+        shape.RegisterDirtyVerticesCallback(() => draws++);
+        void Redrawn(string why) { Assert.Greater(draws, 0, why); draws = 0; }
+
+        ((RectTransform)canvas.transform).sizeDelta = new Vector2(800, 360);
+        yield return null;
+        yield return null;
+        Redrawn("rotation");
+
+        canvas.scaleFactor = 2f;
+        yield return null;
+        yield return null;
+        Redrawn("scale");
+
+        shape.Slot = UiShapeSlot.Chip;       Redrawn("slot");
+        shape.MorphTo = UiShapeSlot.Button;  Redrawn("morph target");
+        shape.Morph = .5f;                   Redrawn("morph");
+        shape.GetComponentInParent<UiThemeProvider>().Theme = _scene.Theme();
+        Redrawn("theme");
+    }
+
     [Test]
     public void A_New_Theme_Changes_The_Shape()
     {

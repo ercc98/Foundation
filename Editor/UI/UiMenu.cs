@@ -28,6 +28,11 @@ namespace ErccDev.Foundation.UI.Editor
         [MenuItem(Menu + "ProgressBar", false, 10)]   private static void ProgressBar(MenuCommand c) => Run("ProgressBar", c);
         [MenuItem(Menu + "Popup", false, 10)]         private static void Popup(MenuCommand c)       => Run("Popup", c);
 
+        // Only in the cut families.
+        [MenuItem(Menu + "Page", false, 30)]          private static void Page(MenuCommand c)        => Run("Page", c);
+        [MenuItem(Menu + "Score", false, 30)]         private static void Score(MenuCommand c)       => Run("Score", c);
+        [MenuItem(Menu + "StatColumn", false, 30)]    private static void StatColumn(MenuCommand c)  => Run("StatColumn", c);
+
         // A GameObject menu item runs once per selected object.
         private static void Run(string name, MenuCommand command)
         {

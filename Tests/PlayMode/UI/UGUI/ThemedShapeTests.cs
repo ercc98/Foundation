@@ -88,4 +88,26 @@ public class ThemedShapeTests
         yield return null;
         Assert.AreEqual(HorizontalAlignmentOptions.Right, label.horizontalAlignment);
     }
+
+    [UnityTest]
+    public IEnumerator The_Switch_Gives_Its_Colours_To_Themed_Parts()
+    {
+        var theme = _scene.Theme();
+        var root  = _scene.Node("switch", _scene.Provider(theme).transform);
+        root.SetActive(false);
+        var track = _scene.Node("track", root.transform).AddComponent<Image>();
+        var label = _scene.Node("label", root.transform).AddComponent<TextMeshProUGUI>();
+        var face  = track.gameObject.AddComponent<ThemedGraphic>();
+        var ink   = label.gameObject.AddComponent<ThemedText>();
+        var toggle = root.AddComponent<UiSwitch>();
+        toggle.track = track;
+        toggle.label = label;
+        root.SetActive(true);
+        yield return null;
+        Assert.AreEqual((UiColorToken.Disabled, UiColorToken.DisabledInk), (face.Token, ink.Token));
+
+        toggle.isOn = true;
+        yield return null;
+        Assert.AreEqual((UiColorToken.Active, UiColorToken.ActiveInk), (face.Token, ink.Token));
+    }
 }

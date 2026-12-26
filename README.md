@@ -19,7 +19,7 @@ ErccDev Foundation provides a set of reusable Unity utilities intended to speed 
 - **Tutorial** (own assembly, `ErccDev.Foundation.Tutorial`): `TutorialRunnerBase` plays a sequence of `TutorialStep` assets (condition + UI) and reports its progress with C# and EventBus events. Ready-made conditions for an EventBus event, an Input Action or a timer, plus `TutorialSignal` for buttons. Optional trigger-gated stepping, persistence, resuming from the last step, a mover object and disable on end. With Unity UI, a ready prefab highlights a target with a hole, a hand and text. See the [quick start](Documentation~/tutorial-quick-start.md) and the [tutorial page](Documentation~/modules/tutorial.md).
 - **Input** (own assembly, `ErccDev.Foundation.Input`): swipe with direction and speed, tap / double tap / long press, pan and flick, pinch, twist, 2-axis steering and gamepad, each behind its own interface. Pinch and twist can be tested with the mouse in the Editor, and touches that start over UI can be ignored. Components work with no config asset, expose UnityEvents, and can drag objects or pan and zoom the camera. With Unity UI installed you also get an on-screen joystick, touch buttons, ready prefabs and automatic touch or gamepad switching. See the [touch quick start](Documentation~/modules/touch-quick-start.md) and the [input page](Documentation~/modules/input.md).
 - **Haptics** (own assembly, `ErccDev.Foundation.Haptics`): five presets with native iOS and Android feedback and a saved user setting. See the [haptics page](Documentation~/modules/haptics.md).
-- **UI** (own assemblies): a safe area component (`ErccDev.Foundation.UI`) and, with Unity UI, a themed kit (`ErccDev.Foundation.UI.UGUI`): screens with Back, popups, buttons and widgets, ready prefabs, two looks (`Toy`, `Flat`) and swappable art. See the [quick start](Documentation~/ui-quick-start.md) and the [UI page](Documentation~/modules/ui.md).
+- **UI** (own assemblies): a safe area component (`ErccDev.Foundation.UI`) and, with Unity UI, a themed kit (`ErccDev.Foundation.UI.UGUI`): screens with Back, popups, buttons and widgets, ready prefabs, four looks in two styles (`Toy` and `Flat`, raised; `Slash` and `Arc`, cut) and swappable art. See the [quick start](Documentation~/ui-quick-start.md) and the [UI page](Documentation~/modules/ui.md).
 - **Loader** (optional, needs Addressables): Helpers for scene loading and transition orchestration, with load events.
 - **Bootstrap** (optional, needs Loader): splash screen controller base.
 - **Cameras** (optional, needs Cinemachine) / **Rendering**: Camera shake profiles and a billboard sprite renderer.
@@ -32,7 +32,7 @@ Import them from **Package Manager → ErccDev Foundation → Samples**:
 - **Save Slots**: a menu with three slots, a coin counter saved in the background, delete and back.
 - **Guided Tutorial**: the tutorial prefab with a tap, a swipe and a world object step. Needs TMP Essential Resources.
 - **Audio Basics**: music, three effects on buttons without code, volume sliders and mute.
-- **UI Kit**: home, pause over a fake run, settings and a popup, with buttons that swap the look and the brand. Needs TMP Essential Resources.
+- **UI Kit**: home, pause over a fake run, settings and a popup, with buttons that go through the four looks and swap the brand. Needs TMP Essential Resources.
 - **Deprecation Templates**: copy-paste versions of the types removed in 2.0 (`ICollectible`, `SettingsData`, `PlayerProfileData`).
 
 ## Installation (UPM via Git URL)

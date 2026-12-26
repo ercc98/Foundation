@@ -111,13 +111,8 @@ namespace ErccDev.Foundation.UI.UGUI
 
             var theme = _link.Theme;
             if (!theme || !theme.palette) return;
-            Paint(track, theme.palette.Get(isOn ? UiColorToken.Active : UiColorToken.Track));
-            Paint(label, theme.palette.Get(isOn ? UiColorToken.ActiveInk : UiColorToken.InkSoft));
-        }
-
-        private static void Paint(Graphic part, Color color)
-        {
-            if (part && part.color != color) part.color = color;
+            ThemedGraphic.Paint(track, isOn ? UiColorToken.Active    : UiColorToken.Disabled,    theme.palette);
+            ThemedGraphic.Paint(label, isOn ? UiColorToken.ActiveInk : UiColorToken.DisabledInk, theme.palette);
         }
     }
 }
