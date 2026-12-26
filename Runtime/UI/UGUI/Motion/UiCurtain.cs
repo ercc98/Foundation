@@ -30,6 +30,8 @@ namespace ErccDev.Foundation.UI.UGUI
             canvas.renderMode   = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = Order;
 
+            go.GetComponent<UiCanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;   // Reset only runs in the Editor
+
             var curtain = go.AddComponent<T>();
             curtain.Build();
             return curtain;

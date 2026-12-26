@@ -117,6 +117,7 @@ namespace ErccDev.Foundation.UI.UGUI
             Scroll.horizontal = true;
             Scroll.vertical   = false;
             Scroll.inertia    = false;   // the snap is ours
+            Scroll.scrollSensitivity = 0f;   // and the wheel would leave the cards between two
         }
 
         protected virtual void OnEnable()
@@ -192,13 +193,14 @@ namespace ErccDev.Foundation.UI.UGUI
 
             foreach (var card in _cards)
             {
-                var size = card.rect.size;
-                card.anchorMin = card.anchorMax = new Vector2(0f, .5f);
+                float wide = card.rect.width;   // the height stays the card's: it may stretch with the carousel
+                card.anchorMin        = new Vector2(0f, card.anchorMin.y);
+                card.anchorMax        = new Vector2(0f, card.anchorMax.y);
                 card.pivot            = new Vector2(.5f, .5f);
-                card.sizeDelta        = size;
-                card.anchoredPosition = new Vector2(x + size.x / 2f, 0f);
-                _stops.Add(x + size.x / 2f - _width / 2f);
-                x += size.x + gap;
+                card.sizeDelta        = new Vector2(wide, card.sizeDelta.y);
+                card.anchoredPosition = new Vector2(x + wide / 2f, 0f);
+                _stops.Add(x + wide / 2f - _width / 2f);
+                x += wide + gap;
                 Listen(card);
             }
 

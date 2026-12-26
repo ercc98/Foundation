@@ -83,6 +83,16 @@ public class UiCurtainTests
         }
     }
 
+    [Test]
+    public void Grow_Keeps_Its_Emblem_In_The_Middle()
+    {
+        var curtain = Make<GrowCurtain>(360f, 800f);
+
+        curtain.Cover(new Vector2(150f, 300f), () => { });
+
+        Assert.AreEqual(Vector2.zero, ((RectTransform)curtain.transform.Find("Emblem")).anchoredPosition);
+    }
+
     private static readonly object[] Sizes = { new[] { 360f, 800f }, new[] { 800f, 360f }, new[] { 569f, 759f } };
 
     [TestCaseSource(nameof(Sizes))]

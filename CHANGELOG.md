@@ -20,6 +20,12 @@
 	- Added ResultScreen, ResultData and ResultStat: marks, up to three counted numbers with bests highlighted, coins, an optional reward and the replay, contextual and menu buttons
 	- Added CollectionScreen, CollectionCard and ICollectionCardProvider: one card per catalog entry, refreshed on discovery; by default a hidden entry stays a dark icon and "?" until discovered
 	- Added UiToastView, a notification view that never blocks touches and hides after the toast's duration (scaled time: a toast stays while the game is paused)
+	- Added UiCurtain with GrowCurtain, SweepCurtain and BandsCurtain, their prefabs (and RollAwayCurtain), UiTheme.curtain and the shapes UiDisc and UiSlant
+	- Added the assembly ErccDev.Foundation.Loader.UGUI (needs Unity UI and Addressables) with CurtainSceneLoader
+	- Changed: Checkers.png moved to Sprites/Patterns, out of the sprite atlas, so it can tile (same GUID)
+	- Added UiCarousel, UiPageDots, ModeInfo, ModeState, ModeCard and ModeScreen (with ModeScreen.Bind and its public texts)
+	- Added UiColumnGrid, a grid layout that fits its columns to the width
+	- Added the Raised prefabs Home, Settings, Pause, Results, Collection, CollectionCard, Toast, Carousel, Modes and ModeCard, their menu entries and the UIScreens scene of the UI Kit sample
 ## [2.8.1] - 24 December 2026
 	- Fixed TouchGamepadInput.IsConnected: the virtual gamepad of the Input System on-screen controls no longer counts as a real one
 ## [2.8.0] - 24 December 2026

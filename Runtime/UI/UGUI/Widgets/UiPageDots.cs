@@ -4,7 +4,8 @@ using UnityEngine.UI;
 
 namespace ErccDev.Foundation.UI.UGUI
 {
-    /// <summary>One dot per card of a carousel, the current one wider. Only information: it catches no touches.</summary>
+    /// <summary>One dot per card of a carousel, the current one wider. Only information: it catches no touches.
+    /// A dot with an Outline gets the ring colour of the theme.</summary>
     [AddComponentMenu("ErccDev/UI/Page Dots")]
     public class UiPageDots : MonoBehaviour
     {
@@ -75,7 +76,10 @@ namespace ErccDev.Foundation.UI.UGUI
                 shown.rectTransform.sizeDelta = size;
                 if (shown.TryGetComponent<LayoutElement>(out var layout)) layout.preferredWidth = size.x;
 
-                if (theme && theme.palette) ThemedGraphic.Paint(shown, on ? UiColorToken.DotOn : UiColorToken.Dot, theme.palette);
+                if (!theme || !theme.palette) continue;
+
+                ThemedGraphic.Paint(shown, on ? UiColorToken.DotOn : UiColorToken.Dot, theme.palette);
+                if (shown.TryGetComponent<Outline>(out var ring)) ring.effectColor = theme.palette.Get(UiColorToken.DotRing);
             }
         }
     }

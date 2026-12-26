@@ -20,6 +20,12 @@ namespace ErccDev.Foundation.UI.UGUI
         [SerializeField] internal bool readsBack = true;
         public UnityEvent onBackAtRoot = new();
 
+        /// <summary>Above zero, no navigator reads keys: a curtain holds them, as it holds the touches.</summary>
+        internal static int InputHolds;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => InputHolds = 0;
+
         private readonly List<UiScreen> _stack   = new();
         private readonly List<UiScreen> _removed = new();
         private List<UiScreen> _shown = new();
@@ -134,10 +140,17 @@ namespace ErccDev.Foundation.UI.UGUI
         {
             Sweep();
 
+            var events = EventSystem.current;
+            if (InputHolds > 0)
+            {
+                _keyPressed = false;
+                if (events && !events.alreadySelecting) events.SetSelectedGameObject(null);
+                return;
+            }
+
             if (_keyPressed)
             {
                 _keyPressed = false;
-                var events = EventSystem.current;
                 if (events && !events.currentSelectedGameObject) Focus();
             }
 

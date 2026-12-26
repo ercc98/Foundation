@@ -48,7 +48,8 @@ namespace ErccDev.Foundation.UI.UGUI
                 else
                 {
                     float u = (t - RollAt) / (1f - RollAt);
-                    Pose(new Vector2((Area.width / 2f + small + 2f) * u * u, 0f), small, 1f);
+                    var away = new Vector2((Area.width / 2f + small + 2f) * u * u, 0f);
+                    Pose(away, small, 1f, away);   // the emblem leaves with the disc
                 }
             }, opened);
         }
@@ -67,12 +68,12 @@ namespace ErccDev.Foundation.UI.UGUI
             return far.magnitude / Mathf.Cos(Mathf.PI / UiDisc.Segments) + 1f;
         }
 
-        private void Pose(Vector2 center, float radius, float emblemScale)
+        private void Pose(Vector2 center, float radius, float emblemScale, Vector2 emblemAt = default)
         {
             if (disc) disc.Set(center, radius);
             if (!emblem) return;
             var rect = (RectTransform)emblem.transform;
-            rect.anchoredPosition = center;
+            rect.anchoredPosition = emblemAt;
             rect.localScale       = Vector3.one * emblemScale;
         }
     }

@@ -146,6 +146,37 @@ public class CurtainSceneLoaderTests
     }
 
     [UnityTest]
+    public IEnumerator A_Second_Cover_Leaves_No_Wait_Behind()
+    {
+        _loader.LoadSceneAsync("Level");
+        Curtain.covered();
+        yield return Frames(5);
+
+        _loader.LoadSceneAsync("Other");   // the first opening never answers: its wait goes with it
+        Curtain.covered();
+        yield return Frames(5);
+        Curtain.opened();
+
+        yield return new WaitForSecondsRealtime(4f);
+        LogAssert.NoUnexpectedReceived();
+    }
+
+    [UnityTest]
+    public IEnumerator Keys_Are_Held_While_Covering_And_Loading()
+    {
+        _loader.finish = false;
+        _loader.LoadSceneAsync("Level");
+        Assert.AreEqual(1, ScreenNavigator.InputHolds);
+        Curtain.covered();
+        yield return Frames(2);
+        Assert.AreEqual(1, ScreenNavigator.InputHolds);
+
+        _loader.finish = true;
+        yield return Frames(5);
+        Assert.AreEqual(0, ScreenNavigator.InputHolds);
+    }
+
+    [UnityTest]
     public IEnumerator Curtain_Opens_When_The_Load_Fails()
     {
         _loader.real = true;
@@ -222,5 +253,6 @@ public class CurtainSceneLoaderTests
         yield return Frames(1);
 
         Assert.IsFalse(Curtain.gameObject.activeSelf);
+        Assert.AreEqual(0, ScreenNavigator.InputHolds);
     }
 }

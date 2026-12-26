@@ -50,6 +50,25 @@ public class ScreenNavigatorTests : InputTestFixture
     private static CanvasGroup Group(UiScreen screen) => screen.GetComponent<CanvasGroup>();
     private static IEnumerator Settle() => UiTestScene.Wait(.5f);
 
+    [UnityTest]
+    public IEnumerator Back_Waits_While_The_Input_Is_Held()
+    {
+        var keyboard = InputSystem.AddDevice<Keyboard>();
+        _navigator.Push(New("home"));
+        _navigator.Push(New("next"));
+        yield return null;
+
+        ScreenNavigator.InputHolds++;
+        try
+        {
+            Press(keyboard.escapeKey, queueEventOnly: true);
+            yield return null;
+            yield return null;
+            Assert.AreEqual(2, _navigator.Depth);
+        }
+        finally { ScreenNavigator.InputHolds--; }
+    }
+
     [Test]
     public void Push_Twice_In_A_Frame_Adds_One_Screen()
     {

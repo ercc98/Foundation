@@ -26,7 +26,7 @@ namespace ErccDev.Foundation.Loader.UGUI
         private UiCurtain  _curtain;
         private GameObject _blocker;
         private Coroutine  _change;
-        private bool       _covering, _closed;
+        private bool       _covering, _closed, _holding;
 
         internal UiCurtain Curtain => _curtain;
 
@@ -140,7 +140,7 @@ namespace ErccDev.Foundation.Loader.UGUI
             return _curtain;
         }
 
-        // Catches every touch while covering and loading, whatever the curtain draws.
+        // Catches every touch while covering and loading, whatever the curtain draws, and holds the keys of the screens.
         private void Block(bool on)
         {
             if (on && !_blocker)
@@ -153,6 +153,8 @@ namespace ErccDev.Foundation.Loader.UGUI
             }
 
             if (_blocker) _blocker.SetActive(on);
+            if (on != _holding) ScreenNavigator.InputHolds += on ? 1 : -1;
+            _holding = on;
             if (on && EventSystem.current && !EventSystem.current.alreadySelecting) EventSystem.current.SetSelectedGameObject(null);
         }
 

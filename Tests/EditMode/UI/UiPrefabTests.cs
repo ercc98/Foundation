@@ -16,8 +16,12 @@ public class UiPrefabTests
     private static readonly string[] Names =
     {
         "UiCanvas", "Screen", "ButtonLarge", "Button", "ButtonStack", "ButtonIcon", "Panel", "Chip", "Stat", "Stars", "Reward",
-        "SettingRow", "ProgressBar", "Popup"
+        "SettingRow", "ProgressBar", "Popup", "Home", "Settings", "Pause", "Results", "Collection", "CollectionCard", "Toast",
+        "Carousel", "Modes", "ModeCard"
     };
+
+    // One prefab for every family.
+    private static readonly string[] ForAll = { "GrowCurtain", "RollAwayCurtain", "SweepCurtain", "BandsCurtain", "CurtainSceneLoader" };
 
     // What a screen may count on, whatever the family.
     private static readonly string[] Shared =
@@ -43,7 +47,7 @@ public class UiPrefabTests
                         .OrderBy(p => p)
                         .ToArray();
 
-    private static string[] Cut() => Prefabs().Where(p => !p.Contains("/Raised/")).ToArray();
+    private static string[] Cut() => Prefabs().Where(p => !p.Contains("/Raised/") && !p.Contains("/Shared/")).ToArray();
 
     private static IEnumerable<string> NamesOf(UiFamily family)
         => Prefabs().Where(p => p.Contains($"/{family}/")).Select(System.IO.Path.GetFileNameWithoutExtension);
@@ -64,6 +68,26 @@ public class UiPrefabTests
     public void Every_Prefab_Of_The_Raised_Family_Is_Shipped()
         => CollectionAssert.IsSubsetOf(Names.Select(n => Root + "Prefabs/Raised/" + n + ".prefab"),
                                        Prefabs().Select(p => p.Substring(p.IndexOf(Root))));
+
+    [Test]
+    public void The_Shared_Prefabs_Are_Shipped()
+        => CollectionAssert.IsSubsetOf(ForAll.Select(n => Root + "Prefabs/Shared/" + n + ".prefab"),
+                                       Prefabs().Select(p => p.Substring(p.IndexOf(Root))));
+
+    [Test]
+    public void Every_Look_Has_A_Curtain()
+    {
+        foreach (var look in UiGameSetup.Looks()) Assert.IsNotNull(look.curtain, look.name);
+    }
+
+    [Test]
+    public void The_Menu_Puts_A_Shared_Prefab_At_The_Root()
+    {
+        var made = UiMenu.Create("CurtainSceneLoader", null);
+        _spawned.Add(made);
+
+        Assert.IsNull(made.transform.parent);
+    }
 
     [TestCaseSource(nameof(Prefabs))]
     public void Has_No_Missing_Scripts_Or_References(string path)
@@ -187,6 +211,28 @@ public class UiPrefabTests
         provider.Theme = theme;
         Assert.AreEqual(ink, label.color, "after a theme change");
         Assert.AreEqual(face, toggle.track.color, "after a theme change");
+    }
+
+    [TestCase("Pause")]
+    [TestCase("Results")]
+    public void Panel_Rows_Keep_Their_Height_And_A_Gap(string name)
+    {
+        var screen = Instance(AssetDatabase.GetAssetPath(UiMenu.Load(UiFamily.Raised, name)));
+        var body   = (RectTransform)screen.GetComponentsInChildren<Transform>().First(t => t.name == "Stats").parent;
+        LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)screen.transform);
+
+        float above = float.NaN;
+        foreach (RectTransform row in body)
+        {
+            var element = row.GetComponent<LayoutElement>();
+            if (!row.gameObject.activeSelf || element && element.ignoreLayout || row.name == "Backing" || row.name == "Card") continue;
+
+            float top = row.localPosition.y + row.rect.yMax;
+            if (!float.IsNaN(above)) Assert.GreaterOrEqual(above - top, 7.9f, $"{row.name} touches the row above");
+            above = row.localPosition.y + row.rect.yMin;
+
+            if (row.name == "Stats" || row.name == "Row") Assert.LessOrEqual(row.rect.height, element.preferredHeight + .5f, row.name);
+        }
     }
 
     // ---------- Cut families ----------

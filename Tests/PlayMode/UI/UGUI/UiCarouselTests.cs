@@ -73,6 +73,14 @@ public class UiCarouselTests : InputTestFixture
 
     private IEnumerator Settle() => UiTestScene.Wait(.5f);
 
+    [Test]
+    public void The_Wheel_Does_Not_Leave_A_Card_Off_Centre()
+    {
+        Build();
+
+        Assert.AreEqual(0f, _carousel.GetComponent<ScrollRect>().scrollSensitivity);
+    }
+
     [UnityTest]
     public IEnumerator First_And_Last_Card_Can_Be_Centred([Values(360f, 800f, 250f)] float width)
     {
@@ -266,5 +274,23 @@ public class UiCarouselTests : InputTestFixture
         var widths = new List<float>();
         foreach (var image in holder.GetComponentsInChildren<Image>()) widths.Add(image.rectTransform.sizeDelta.x);
         CollectionAssert.AreEqual(new[] { 13f, 32f, 13f }, widths);
+    }
+
+    [UnityTest]
+    public IEnumerator Dots_With_An_Outline_Take_The_Ring_Colour()
+    {
+        Build();
+        var theme = _scene.Theme();
+        theme.palette.Set(UiColorToken.DotRing, Color.magenta);
+        var holder = _scene.Provider(theme, _carousel.transform.parent).gameObject;
+        var template = _scene.Node("dot", holder.transform, typeof(Image), typeof(Outline)).GetComponent<Image>();
+        template.gameObject.SetActive(false);
+        var dots = holder.AddComponent<UiPageDots>();
+        dots.dot = template;
+        dots.Bind(_carousel);
+        yield return null;
+
+        foreach (var ring in holder.GetComponentsInChildren<Outline>()) Assert.AreEqual(Color.magenta, ring.effectColor);
+        Assert.AreEqual(3, holder.GetComponentsInChildren<Outline>().Length);
     }
 }

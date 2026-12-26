@@ -48,6 +48,10 @@ graph TD
     UIUGUI --> UGUI
     UIUGUI --> InputSystem
     UIEditor["ErccDev.Foundation.UI.Editor<br/>(Editor only)"] --> UIUGUI
+    Screens["ErccDev.Foundation.UI.Screens"] --> UIUGUI
+    Screens --> Core
+    LoaderUGUI["ErccDev.Foundation.Loader.UGUI"] --> Loader
+    LoaderUGUI --> UIUGUI
     InputHaptics["ErccDev.Foundation.Input.Haptics"] --> Input
     InputHaptics --> Haptics
     Game -.-> InputHaptics
@@ -63,6 +67,7 @@ graph TD
 - Haptics depends on nothing else in Foundation. Cameras uses it, and Input.Haptics is the one bridge between it and Input.
 - UI holds the safe area component and depends on nothing. No runtime or editor asmdef references it (tests aside); prefabs use it.
 - UI.UGUI is the themed UI kit. It references Audio and Haptics for its cues, never the core. UI.Editor (Editor only) holds its menus and inspectors. Both compile only with Unity UI.
+- UI.Screens holds the ready screens: it joins the kit and the core, so neither needs the other. Loader.UGUI joins Loader and the kit, and compiles only with Unity UI and Addressables.
 - Input.Editor (Editor only) adds the touch control menu, and compiles only with Unity UI.
 - Tutorial is its own assembly too, always compiled. It depends on Shared, on Save and on the Input System, but not on the core nor the Input assembly.
 - Tutorial.UGUI holds the ready overlay and prefab, and Tutorial.Editor (Editor only) its menu. Both compile only with Unity UI. The prefab uses the UI assembly's safe area component.

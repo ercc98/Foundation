@@ -2,7 +2,7 @@
 
 One page from an empty scene to a screen that opens another one. It needs Unity UI (`com.unity.ugui`) and TextMeshPro's resources (**Window > TextMeshPro > Import TMP Essential Resources**). The details are in the [UI page](modules/ui.md).
 
-The **UI Kit** sample (Package Manager > ErccDev Foundation > Samples) shows the result: home, a fake run with pause, settings and a popup, in the four looks.
+The **UI Kit** sample (Package Manager > ErccDev Foundation > Samples) shows the result: home, a fake run with pause, settings and a popup, in the four looks. Its `UIScreens` scene shows the [ready screens](modules/ui.md#ready-screens) with a choice of curtain.
 
 ## Six steps
 
