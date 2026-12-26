@@ -56,6 +56,7 @@ namespace ErccDev.Foundation.UI.Editor
 #endif
 
         private const string SharedFolder = "Shared";
+        private const string LoaderName = "CurtainSceneLoader", LoaderFolder = "Runtime/Loader/UGUI/Prefabs/";
         private static readonly string[] SharedNames = { "GrowCurtain", "RollAwayCurtain", "SweepCurtain", "BandsCurtain", "CurtainSceneLoader" };
 
         // A GameObject menu item runs once per selected object.
@@ -99,6 +100,12 @@ namespace ErccDev.Foundation.UI.Editor
         internal static GameObject Load(UiFamily family, string name)
         {
             var end = Folder + (SharedNames.Contains(name) ? SharedFolder : family.ToString()) + "/" + name + ".prefab";
+            if (name == LoaderName)
+#if FOUNDATION_ADDRESSABLES
+                end = LoaderFolder + name + ".prefab";   // next to its script
+#else
+                return null;
+#endif
             var path = AssetDatabase.FindAssets(name + " t:Prefab")
                                     .Select(AssetDatabase.GUIDToAssetPath)
                                     .FirstOrDefault(p => p.EndsWith(end));

@@ -83,7 +83,7 @@ namespace ErccDev.Foundation.Loader.UGUI
                     _curtain.Cover(LastTouch(), () => covered = true);
                     if (!covered) yield return Until(() => covered, UiMotion.Of(Theme).cover);
                     _covering = false;
-                    _closed   = true;
+                    _closed   = true;   // until it opens: a request in between does not cover again
                 }
 
                 load();
@@ -101,7 +101,6 @@ namespace ErccDev.Foundation.Loader.UGUI
 
         private IEnumerator Reveal()
         {
-            // Closed until it starts to open: a request before that does not cover again.
             bool opened = false;
             _curtain.Open(() => opened = true);
             if (!opened) yield return Until(() => opened, UiMotion.Of(Theme).open);
