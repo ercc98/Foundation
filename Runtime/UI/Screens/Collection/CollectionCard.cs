@@ -16,6 +16,8 @@ namespace ErccDev.Foundation.UI.Screens
         [SerializeField] internal UiProgressBar progress;
         [Tooltip("Owned when the entry is owned.")]
         [SerializeField] internal Graphic back;
+        [Tooltip("Shown while the entry is not owned.")]
+        [SerializeField] internal GameObject lockMark;
         [Tooltip("The icon of a hidden entry that was not discovered.")]
         [SerializeField] internal Color hiddenTint = new(0f, 0f, 0f, .6f);
 
@@ -48,6 +50,8 @@ namespace ErccDev.Foundation.UI.Screens
                 progress.gameObject.SetActive(info.showProgress);
                 progress.Set(info.progress01);
             }
+
+            if (lockMark) lockMark.SetActive(!info.owned);
 
             _back ??= new UiTint(back);
             _back.Set(info.owned, UiColorToken.Owned, palette);

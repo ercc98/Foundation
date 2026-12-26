@@ -7,6 +7,6 @@ namespace ErccDev.Foundation.UI.UGUI
     public enum UiShapeSlot
     {
         None, Button, Strip, StripPressed, Chip, Badge, Row, Switch, Track, Picture, Mark, MarkBack, Slab, SlabSide, Blade, BladeUnder, Page, PageUnder,
-        Sheet, SheetBack, Toast, ModeCard, Place
+        Sheet, SheetBack, Toast, ModeCard, Place, ModeInfo
     }
 }

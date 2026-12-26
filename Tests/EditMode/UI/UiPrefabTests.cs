@@ -31,6 +31,11 @@ public class UiPrefabTests
 
     private static readonly string[] CutOnly = { "Page", "Score", "StatColumn" };
 
+    private static readonly string[] Screens =
+    {
+        "Home", "Settings", "Pause", "Results", "Collection", "CollectionCard", "Toast", "Carousel", "Modes", "ModeCard"
+    };
+
     private readonly List<Object> _spawned = new();
 
     [TearDown]
@@ -228,11 +233,10 @@ public class UiPrefabTests
         Assert.AreEqual(face, toggle.track.color, "after a theme change");
     }
 
-    [TestCase("Pause")]
-    [TestCase("Results")]
-    public void Panel_Rows_Keep_Their_Height_And_A_Gap(string name)
+    [Test]
+    public void Panel_Rows_Keep_Their_Height_And_A_Gap([Values] UiFamily family, [Values("Pause", "Results")] string name)
     {
-        var screen = Instance(AssetDatabase.GetAssetPath(UiMenu.Load(UiFamily.Raised, name)));
+        var screen = Instance(AssetDatabase.GetAssetPath(UiMenu.Load(family, name)));
         var body   = (RectTransform)screen.GetComponentsInChildren<Transform>().First(t => t.name == "Stats").parent;
         LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)screen.transform);
 
@@ -256,8 +260,9 @@ public class UiPrefabTests
     public void Every_Family_Has_The_Shared_Prefabs()
     {
         CollectionAssert.IsSubsetOf(Shared, NamesOf(UiFamily.Raised));
-        CollectionAssert.AreEquivalent(Shared.Concat(CutOnly), NamesOf(UiFamily.Slash));
-        CollectionAssert.AreEquivalent(Shared.Concat(CutOnly), NamesOf(UiFamily.Arc));
+        CollectionAssert.IsSubsetOf(Screens, NamesOf(UiFamily.Raised));
+        CollectionAssert.AreEquivalent(Shared.Concat(CutOnly).Concat(Screens), NamesOf(UiFamily.Slash));
+        CollectionAssert.AreEquivalent(Shared.Concat(CutOnly).Concat(Screens), NamesOf(UiFamily.Arc));
     }
 
     [TestCaseSource(nameof(Cut))]

@@ -26,6 +26,8 @@
 	- Added UiCarousel, UiPageDots, ModeInfo, ModeState, ModeCard and ModeScreen (with ModeScreen.Bind and its public texts)
 	- Added UiColumnGrid, a grid layout that fits its columns to the width
 	- Added the Raised prefabs Home, Settings, Pause, Results, Collection, CollectionCard, Toast, Carousel, Modes and ModeCard, their menu entries and the UIScreens scene of the UI Kit sample
+	- Added the ready screens (Home, Settings, Pause, Results, Collection, CollectionCard, Toast, Carousel, Modes and ModeCard) in the Slash and Arc families, their menu entries and the ModeInfo shape slot; the UIScreens scene now shows them in the four looks
+	- Added two optional parts: the Rule Root of ResultScreen, hidden with an empty rule, and the Lock Mark of CollectionCard, shown while the entry is not owned
 ## [2.8.1] - 24 December 2026
 	- Fixed TouchGamepadInput.IsConnected: the virtual gamepad of the Input System on-screen controls no longer counts as a real one
 ## [2.8.0] - 24 December 2026

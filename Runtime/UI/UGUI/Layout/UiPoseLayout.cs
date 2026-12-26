@@ -29,7 +29,7 @@ namespace ErccDev.Foundation.UI.UGUI
         private void OnDisable()                       => _applied = false;
         private void OnRectTransformDimensionsChange() { if (isActiveAndEnabled) Apply(); }
 
-        private void Apply()
+        internal void Apply()
         {
             var size = ((RectTransform)transform).rect.size;
             if (size.x <= 0f || size.y <= 0f) return;

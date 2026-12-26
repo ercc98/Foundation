@@ -22,6 +22,8 @@ namespace ErccDev.Foundation.UI.Screens
         [SerializeField] internal UiStars stars;
         [SerializeField] internal ResultStatView[] stats;
         [SerializeField] internal TMP_Text rule, earned;
+        [Tooltip("Hidden with the rule text, for a strip behind it; empty hides the text itself.")]
+        [SerializeField] internal GameObject ruleRoot;
         [Tooltip("Hidden with the coins text; empty hides the text itself.")]
         [SerializeField] internal GameObject earnedRoot;
         [SerializeField] internal GameObject reward;
@@ -61,7 +63,7 @@ namespace ErccDev.Foundation.UI.Screens
                 if (i < count) stats[i].Fill(_data.stats[i], theme ? theme.palette : null);
                 else stats[i].Hide();
 
-            Line(rule, _data.rule, null);
+            Line(rule, _data.rule, ruleRoot);
             Line(earned, _data.earned, earnedRoot);
 
             bool rewarded = !string.IsNullOrEmpty(_data.rewardTitle);

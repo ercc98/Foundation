@@ -108,6 +108,19 @@ public class CollectionScreenTests
     }
 
     [Test]
+    public void The_Lock_Marks_Only_What_Is_Not_Owned()
+    {
+        _screen.card.lockMark = _scene.Node("lock", _screen.card.transform);
+        _collection.Discover("fox");
+
+        _screen.Bind(_catalog, _collection);
+
+        var cards = _screen.content.GetComponentsInChildren<CollectionCard>();
+        Assert.IsFalse(cards[0].lockMark.activeSelf);
+        Assert.IsTrue(cards[1].lockMark.activeSelf);
+    }
+
+    [Test]
     public void One_Card_Per_Catalog_Entry_In_Order()
     {
         _screen.Bind(_catalog, _collection);
