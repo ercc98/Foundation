@@ -30,6 +30,9 @@ namespace ErccDev.Foundation.UI.UGUI
             _loaded  = false;
         }
 
+        /// <summary>The theme of the project, for what lives outside any canvas.</summary>
+        internal static UiTheme Project => ProjectTheme;
+
         // Cached in play only: in the Editor the asset may appear at any moment.
         private static UiTheme ProjectTheme
         {
